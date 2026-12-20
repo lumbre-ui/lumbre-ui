@@ -2,13 +2,14 @@
 
 Status: **experimental**.
 
-> **Implementation status:** this phase publishes the controlled v1 contract
-> and its TypeScript types from `@lumbre-ui/components/scheduler`. The
-> `<lm-scheduler>`, `<lm-scheduler-resource>`, `<lm-scheduler-event>` and
-> `<lm-scheduler-slot>` elements, their individual package entries, size
-> budgets, demos, translations and wrapper outputs are deferred to later phases
-> and are not yet importable. The markup, interaction and CSS sections below
-> describe the target contract those elements will implement.
+> **Implementation status:** this phase publishes the controlled v1 contract,
+> its TypeScript types and the framework-free scheduling utilities from
+> `@lumbre-ui/components/scheduler`. The `<lm-scheduler>`,
+> `<lm-scheduler-resource>`, `<lm-scheduler-event>` and `<lm-scheduler-slot>`
+> elements, their individual package entries, size budgets, demos, translations
+> and wrapper outputs are deferred to later phases and are not yet importable.
+> The markup, interaction and CSS sections below describe the target contract
+> those elements will implement.
 
 `<lm-scheduler>` is a presentational scheduling surface for appointments,
 rooms, shifts and availability. It renders configurable **day**, **week**,
@@ -35,7 +36,8 @@ internally and they are also available for custom compositions.
 
 ## Installation
 
-The v1 contract types are exported from the `scheduler` package entry:
+The v1 contract types, pure scheduling utilities and geometry engine are
+exported from the `scheduler` package entry:
 
 ```ts
 import type {
@@ -50,12 +52,16 @@ import type {
   SchedulerSlot,
   SchedulerView,
 } from '@lumbre-ui/components/scheduler';
+import {
+  generateSchedulerTimeSlots,
+  layoutOverlapColumns,
+  schedulerViewRange,
+} from '@lumbre-ui/components/scheduler';
 ```
 
-This entry is types-only in the current phase and does not register
-`lm-scheduler`, `lm-scheduler-resource`, `lm-scheduler-event` or
-`lm-scheduler-slot`. The elements and the individual piece entries
-(`@lumbre-ui/components/scheduler-resource`,
+This entry does not register `lm-scheduler`, `lm-scheduler-resource`,
+`lm-scheduler-event` or `lm-scheduler-slot` yet. The elements and the
+individual piece entries (`@lumbre-ui/components/scheduler-resource`,
 `@lumbre-ui/components/scheduler-event`,
 `@lumbre-ui/components/scheduler-slot`) are deferred to later phases. When the
 elements ship, importing `@lumbre-ui/components/scheduler` will register
@@ -343,6 +349,68 @@ Events: none. Interaction and validation belong to `lm-scheduler`.
 | `--lm-scheduler-slot-pending`       | Pending slot accent                              |
 | `--lm-scheduler-selection-bg`       | Range selection preview background               |
 | `--lm-scheduler-now-color`          | Current-time marker color                        |
+
+## Pure utilities
+
+The scheduler entry exports framework-free, SSR-safe functions with no DOM or
+calendar dependency. They are usable independently, and `lm-scheduler` composes
+them for rendering and interactions.
+
+Date and range math:
+
+- `parseSchedulerDate`, `isSchedulerDate`, `addSchedulerDays`,
+  `addSchedulerMonths`, `compareSchedulerDates`, `schedulerDateWeekday`,
+  `schedulerDaysInMonth`, `startOfSchedulerWeek`, `endOfSchedulerWeek`,
+  `startOfSchedulerMonth`, `endOfSchedulerMonth`, `schedulerMonthGrid`
+- `normalizeSchedulerDateRange`, `enumerateSchedulerDates`,
+  `schedulerDateRangeDayCount`, `schedulerDateRangeContains`,
+  `schedulerDateRangesOverlap`, `clampSchedulerDate`
+- `schedulerViewRange` for day/week/month/agenda spans, `stepSchedulerDate`,
+  `shiftSchedulerDateRange` and `schedulerEventDateSpan`
+
+Time zone and DST conversions (using `Intl`, no Temporal polyfill):
+
+- `isValidSchedulerTimeZone`, `resolveSchedulerTimeZone`,
+  `parseSchedulerInstant`, `isSchedulerInstant`
+- `instantToZonedParts`, `instantToZonedDate`, `instantToZonedMinutes`,
+  `zonedOffsetMinutes`, `todayInTimeZone`
+- `resolveZonedLocalDateTime`, `localDateTimeToInstant`,
+  `localDateMinutesToInstant`. Repeated fall-back wall times return both
+  instants earliest first; skipped spring-forward wall times return none.
+
+Geometry, snapping and layout:
+
+- `SCHEDULER_DAY_MINUTES`, `generateSchedulerTimeSlots`,
+  `findSchedulerTimeSlot`, `minutesToPixels`, `pixelsToMinutes`,
+  `pixelsPerMinuteForHeight`, `clipSchedulerMinuteRange`,
+  `positionSchedulerMinuteRange`
+- `snapSchedulerMinutes`, `snapSchedulerWallMinutes`, `snapSchedulerTimeRange`,
+  `moveSchedulerTimeRange`, `resizeSchedulerTimeRange`
+- `layoutSchedulerOverlaps`, `layoutOverlapColumns`, `layoutOverlapStack` and
+  `layoutSchedulerAllDayRows`
+- `eventDaySegments` for timed multi-day clipping, local-midnight boundaries,
+  DST wall-clock projection and all-day spanning
+- `buildSchedulerLanes`, `resourceLaneFor`, `assignSchedulerLanes` for declared
+  and unassigned resource lanes
+
+Clocks, availability and working hours:
+
+- `parseSchedulerClock`, `formatSchedulerClock`,
+  `mergeSchedulerMinuteRanges`, `intersectSchedulerMinuteRanges`,
+  `schedulerMinuteRangesOverlap`, `isSchedulerRangeWithinWindows`
+- `workingHourWindows` for weekday/local wall-clock rules,
+  `availableSlotWindows` for available controlled slots,
+  `schedulerAvailabilityBounds` for their intersection
+
+```ts
+const range = schedulerViewRange('week', '2026-12-20', { firstDayOfWeek: 1 });
+const slots = generateSchedulerTimeSlots({ slotMinutes: 30 });
+const boxes = layoutOverlapColumns([
+  { id: 'a', startMinutes: 540, endMinutes: 660 },
+  { id: 'b', startMinutes: 570, endMinutes: 630 },
+]);
+// boxes[0] and boxes[1] each get width 0.5; boxes[1] gets offset 0.5.
+```
 
 ## Model contract
 

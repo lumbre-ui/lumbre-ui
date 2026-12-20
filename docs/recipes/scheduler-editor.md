@@ -40,10 +40,11 @@ Keep the model and the draft in the host. The scheduler never mutates arrays or
 objects passed as `events`, `resources` or `slots`.
 
 ```ts
-import type {
-  SchedulerChangeDetail,
-  SchedulerEvent,
-  SchedulerSlot,
+import {
+  addSchedulerDays,
+  localDateTimeToInstant,
+  type SchedulerChangeDetail,
+  type SchedulerEvent,
 } from '@lumbre-ui/components/scheduler';
 
 type EventDraft = {
@@ -88,7 +89,7 @@ function draftToEvent(value: EventDraft): SchedulerEvent {
       ...base,
       id: value.id ?? crypto.randomUUID(),
       start: value.startDate,
-      end: addDays(value.endDate || value.startDate, 1), // store exclusive end
+      end: addSchedulerDays(value.endDate || value.startDate, 1), // store exclusive end
     };
   }
 
@@ -101,10 +102,10 @@ function draftToEvent(value: EventDraft): SchedulerEvent {
 }
 ```
 
-`localDateTimeToInstant` and `addDays` are host helpers (or shared scheduling
-utilities): resolve the wall-clock date/time in the selected IANA zone with
-`Intl`, handle the documented DST policy, and return an ISO string with `Z` or
-an explicit offset. For all-day events `end` is exclusive, so a one-day event
+`localDateTimeToInstant` resolves the wall-clock date/time in the selected IANA
+zone with `Intl` and returns an absolute ISO instant or `null` when the local
+time is skipped by a spring-forward transition; repeated fall-back times use the
+earlier occurrence. For all-day events `end` is exclusive, so a one-day event
 ending on the same date is stored as the next calendar date.
 
 Recurrence is also host-owned. If the editor exposes a repeat rule, store the
