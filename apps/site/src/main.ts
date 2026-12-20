@@ -52,7 +52,7 @@ function topbar(section: Section): TemplateResult {
         <span class="site-brand-mark" aria-hidden="true">L</span>
         <span>Lumbre UI</span>
       </a>
-      <span class="site-version" aria-label=${`Version ${version}`}>v${version}</span>
+      <span class="site-version">v${version}</span>
       <nav aria-label="Site">
         <a href=${siteHref('/docs')} aria-current=${section === 'docs' ? 'page' : undefined}
           >Docs</a
