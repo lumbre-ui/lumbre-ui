@@ -69,7 +69,7 @@ describe('radar renderer', () => {
     if (first?.kind !== 'circle') return;
     // 100 on the top axis sits at radius 146 above the center (360, 180).
     expect(first.cx).toBeCloseTo(360, 1);
-    expect(first.cy).toBe(34, 1);
+    expect(first.cy).toBeCloseTo(34, 1);
     const second = vertices[1];
     if (second?.kind !== 'circle') return;
     // 0 sits at the center.
