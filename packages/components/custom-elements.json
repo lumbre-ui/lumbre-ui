@@ -40385,6 +40385,219 @@
     },
     {
       "kind": "javascript-module",
+      "path": "packages/components/src/scheduler/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SchedulerChangeDetail",
+          "declaration": {
+            "name": "SchedulerChangeDetail",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerChangeKind",
+          "declaration": {
+            "name": "SchedulerChangeKind",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerChangeProposal",
+          "declaration": {
+            "name": "SchedulerChangeProposal",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerDateChangeDetail",
+          "declaration": {
+            "name": "SchedulerDateChangeDetail",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerDateRange",
+          "declaration": {
+            "name": "SchedulerDateRange",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerEvent",
+          "declaration": {
+            "name": "SchedulerEvent",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerEventMap",
+          "declaration": {
+            "name": "SchedulerEventMap",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerEventStatus",
+          "declaration": {
+            "name": "SchedulerEventStatus",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerEventTarget",
+          "declaration": {
+            "name": "SchedulerEventTarget",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerInteractionSource",
+          "declaration": {
+            "name": "SchedulerInteractionSource",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerMetadata",
+          "declaration": {
+            "name": "SchedulerMetadata",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerNavigationSource",
+          "declaration": {
+            "name": "SchedulerNavigationSource",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerOpenDetail",
+          "declaration": {
+            "name": "SchedulerOpenDetail",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerOverlapStrategy",
+          "declaration": {
+            "name": "SchedulerOverlapStrategy",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerRangeTarget",
+          "declaration": {
+            "name": "SchedulerRangeTarget",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerResource",
+          "declaration": {
+            "name": "SchedulerResource",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSelectDetail",
+          "declaration": {
+            "name": "SchedulerSelectDetail",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSelection",
+          "declaration": {
+            "name": "SchedulerSelection",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSlot",
+          "declaration": {
+            "name": "SchedulerSlot",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSlotStatus",
+          "declaration": {
+            "name": "SchedulerSlotStatus",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSlotTarget",
+          "declaration": {
+            "name": "SchedulerSlotTarget",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerTarget",
+          "declaration": {
+            "name": "SchedulerTarget",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerTone",
+          "declaration": {
+            "name": "SchedulerTone",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerView",
+          "declaration": {
+            "name": "SchedulerView",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerViewChangeDetail",
+          "declaration": {
+            "name": "SchedulerViewChangeDetail",
+            "module": "./scheduler-types.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/scheduler/scheduler-types.ts",
+      "declarations": [],
+      "exports": []
+    },
+    {
+      "kind": "javascript-module",
       "path": "packages/components/src/scrollbar/index.ts",
       "declarations": [],
       "exports": [

@@ -54,6 +54,15 @@ Decision values:
 | `lm-card`      | Surface with header, actions, body and footer regions                                | Grids, lists, panels, `lm-kanban`   | Review              |
 | `lm-kanban`    | Accessible Kanban board over `lm-column` and `lm-card` with opt-in column reordering | Column, card, menu, dialog          | Keep (experimental) |
 
+## Scheduling
+
+| Tag                     | Use                                                                 | Composes with                                      | Decision            |
+| ----------------------- | ------------------------------------------------------------------- | -------------------------------------------------- | ------------------- |
+| `lm-scheduler`          | Controlled day/week/month/agenda scheduler with resources and slots | Scheduler resource, event, slot, pickers, overlays | Keep (experimental) |
+| `lm-scheduler-resource` | Presentational resource lane with heading and body slot             | Scheduler, scheduler event, scheduler slot         | Keep (experimental) |
+| `lm-scheduler-event`    | Presentational timed or all-day event block                         | Scheduler, scheduler resource, scheduler slot      | Keep (experimental) |
+| `lm-scheduler-slot`     | Presentational availability or booking slot                         | Scheduler, scheduler resource, scheduler event     | Keep (experimental) |
+
 ## Forms
 
 | Tag                    | Use                                                    | Composes with                 | Decision            |
