@@ -1,38 +1,38 @@
 # Scheduler
 
-Status: **experimental**.
+Status: **experimental — type contract only**.
 
-`<lm-scheduler>` is a presentational agenda and booking surface with a
-host-controlled model. It renders day, week, month and agenda views with resource
-lanes, timed and all-day events, overlapping events, bookable availability
-slots, navigation, a current-time marker and an accessible agenda list. The host
-owns `events`, `resources` and `slots`, validates business rules, expands
-recurring rules and opens the event editor; the component never persists state.
+The scheduler contract is planned in [ADR 0015](../adr/0015-scheduler.md) and
+its TypeScript model types are available now. The runtime components are not
+implemented at this head: `@lumbre-ui/components/scheduler` exports only type
+declarations, defines no custom elements and has no
+`@lumbre-ui/components/scheduler/model` entry point. The API described below is
+the planned contract for `lm-scheduler`.
 
-The family is composed of `<lm-scheduler>`, `<lm-scheduler-resource>`,
+The planned `<lm-scheduler>` is a presentational agenda and booking surface with
+a host-controlled model. It will render day, week, month and agenda views with
+resource lanes, timed and all-day events, overlapping events, bookable
+availability slots, navigation, a current-time marker and an accessible agenda
+list. The host owns `events`, `resources` and `slots`, validates business rules,
+expands recurring rules and opens the event editor; the component never persists
+state.
+
+The planned family is composed of `<lm-scheduler>`, `<lm-scheduler-resource>`,
 `<lm-scheduler-event>` and `<lm-scheduler-slot>`. It is separate from the Gantt
 contract ([issue #350](https://github.com/lumbre-ui/lumbre-ui/issues/350)),
-which plans tasks, dependencies and progress at day/week scale. The full design
-decisions are in [ADR 0015](../adr/0015-scheduler.md).
+which plans tasks, dependencies and progress at day/week scale.
 
-## Installation
+## Current type exports
 
-```ts
-import '@lumbre-ui/tokens/tokens.css';
-import '@lumbre-ui/components/scheduler';
-```
-
-Importing `@lumbre-ui/components/scheduler` registers `lm-scheduler`,
-`lm-scheduler-resource`, `lm-scheduler-event` and `lm-scheduler-slot`. Pure
-date, geometry, overlap and snapping helpers are exported separately from
-`@lumbre-ui/components/scheduler/model` without importing Lit or registering
-elements.
-
-Public model and event types are exported from the same entry point:
+At this head, the `@lumbre-ui/components/scheduler` entry point exports only the
+model and event detail types:
 
 ```ts
 import type {
+  SchedulerDateRange,
   SchedulerEvent,
+  SchedulerEventDraft,
+  SchedulerRangeChangeDetail,
   SchedulerResource,
   SchedulerScheduleChangeDetail,
   SchedulerSelectionDetail,
@@ -40,7 +40,18 @@ import type {
 } from '@lumbre-ui/components/scheduler';
 ```
 
-## Examples
+The runtime elements and the pure date, geometry, overlap and snapping helpers
+(`@lumbre-ui/components/scheduler/model`) are planned, not yet exported. When
+they ship, importing `@lumbre-ui/components/scheduler` will register
+`lm-scheduler`, `lm-scheduler-resource`, `lm-scheduler-event` and
+`lm-scheduler-slot`, and the pure helpers will be exported from
+`@lumbre-ui/components/scheduler/model` without importing Lit or registering
+elements.
+
+## Planned examples
+
+The examples below describe the planned runtime contract and will work once the
+elements ship.
 
 Week agenda with resource lanes and overlapping events:
 
@@ -178,7 +189,7 @@ Host feedback for a list row can compose `lm-badge`, `lm-menu` and
 `lm-button`; `lm-scheduler` emits the same operations from its keyboard and
 menu actions.
 
-## API
+## Planned API
 
 ### `lm-scheduler`
 
@@ -473,12 +484,12 @@ Use existing primitives for the event editor instead of a scheduler-owned form:
   XLIFF catalog; dates, times, weekdays, offsets and numbers use locale-aware
   `Intl`-based formatting.
 
-## Size and dependencies
+## Size and dependencies (planned)
 
-No calendar library is added to the component aggregate. Pure helpers live in
-`@lumbre-ui/components/scheduler/model` and the public elements in
-`@lumbre-ui/components/scheduler`, each with a size budget. Virtualization is
-not part of v1.
+No calendar library will be added to the component aggregate. Once the runtime
+ships, pure helpers will live in `@lumbre-ui/components/scheduler/model` and the
+public elements in `@lumbre-ui/components/scheduler`, each with a size budget.
+Virtualization is not part of v1.
 
 ## Related
 
