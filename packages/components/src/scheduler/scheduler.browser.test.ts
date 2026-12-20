@@ -76,6 +76,8 @@ describe('lm-scheduler in the browser', () => {
       await scheduler.updateComplete;
       for (const theme of ['light', 'dark'] as const) {
         document.documentElement.dataset.lmTheme = theme;
+        await scheduler.updateComplete;
+        await new Promise((resolve) => setTimeout(resolve, 150));
         await expectAxeClean();
       }
     }
