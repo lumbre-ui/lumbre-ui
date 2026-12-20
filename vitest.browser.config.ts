@@ -67,6 +67,7 @@ export default defineConfig({
       { find: '@lumbre-ui/core/phone', replacement: resolve('./packages/core/src/phone.ts') },
       { find: '@lumbre-ui/core/history', replacement: resolve('./packages/core/src/history.ts') },
       { find: '@lumbre-ui/core/repl', replacement: resolve('./packages/core/src/repl.ts') },
+      { find: '@lumbre-ui/core/kanban', replacement: resolve('./packages/core/src/kanban.ts') },
       { find: '@lumbre-ui/core', replacement: resolve('./packages/core/src/index.ts') },
       {
         find: '@lumbre-ui/components/media-player/hls',

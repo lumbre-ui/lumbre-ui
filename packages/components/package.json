@@ -67,6 +67,7 @@
     "./dist/image-editor/index.js",
     "./dist/image-preview/index.js",
     "./dist/input/index.js",
+    "./dist/kanban/index.js",
     "./dist/keyboard/index.js",
     "./dist/list/index.js",
     "./dist/markdown/index.js",
@@ -329,6 +330,10 @@
     "./input": {
       "types": "./dist/input/index.d.ts",
       "import": "./dist/input/index.js"
+    },
+    "./kanban": {
+      "types": "./dist/kanban/index.d.ts",
+      "import": "./dist/kanban/index.js"
     },
     "./keyboard": {
       "types": "./dist/keyboard/index.d.ts",

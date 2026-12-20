@@ -25739,6 +25739,14 @@
           "name": "*",
           "declaration": {
             "name": "*",
+            "module": "packages/components/src/kanban/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "*",
+          "declaration": {
+            "name": "*",
             "module": "packages/components/src/keyboard/index.js"
           }
         },
@@ -27132,6 +27140,1290 @@
           "declaration": {
             "name": "LmInput",
             "module": "packages/components/src/input/input.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/kanban/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "LmKanban",
+          "declaration": {
+            "name": "LmKanban",
+            "module": "./kanban.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanCardActivateDetail",
+          "declaration": {
+            "name": "KanbanCardActivateDetail",
+            "module": "./kanban.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanCardMoveDetail",
+          "declaration": {
+            "name": "KanbanCardMoveDetail",
+            "module": "./kanban.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanCardPosition",
+          "declaration": {
+            "name": "KanbanCardPosition",
+            "module": "./kanban.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanMoveSource",
+          "declaration": {
+            "name": "KanbanMoveSource",
+            "module": "./kanban.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "LmKanbanColumn",
+          "declaration": {
+            "name": "LmKanbanColumn",
+            "module": "./kanban-column.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanColumnCollapseDetail",
+          "declaration": {
+            "name": "KanbanColumnCollapseDetail",
+            "module": "./kanban-column.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "LmKanbanCard",
+          "declaration": {
+            "name": "LmKanbanCard",
+            "module": "./kanban-card.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanDndController",
+          "declaration": {
+            "name": "KanbanDndController",
+            "package": "@lumbre-ui/core/kanban"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanDndControllerOptions",
+          "declaration": {
+            "name": "KanbanDndControllerOptions",
+            "package": "@lumbre-ui/core/kanban"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanDndMove",
+          "declaration": {
+            "name": "KanbanDndMove",
+            "package": "@lumbre-ui/core/kanban"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanDndPoint",
+          "declaration": {
+            "name": "KanbanDndPoint",
+            "package": "@lumbre-ui/core/kanban"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanDndPosition",
+          "declaration": {
+            "name": "KanbanDndPosition",
+            "package": "@lumbre-ui/core/kanban"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanDndTarget",
+          "declaration": {
+            "name": "KanbanDndTarget",
+            "package": "@lumbre-ui/core/kanban"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/kanban/kanban-card.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A card inside `lm-kanban-column`.\n\nThe card is the interactive and draggable unit. The board assigns its\n`listitem` role, roving tabindex, keyboard movement and activation; the card\nreflects its own selected, disabled and dragging states. The card renders a\ndecorative drag handle in its shadow root and an `actions` slot for controls\nsupplied by the application.",
+          "name": "LmKanbanCard",
+          "cssProperties": [
+            {
+              "description": "Surface background.",
+              "name": "--lm-kanban-card-bg"
+            },
+            {
+              "description": "Text color.",
+              "name": "--lm-kanban-card-fg"
+            },
+            {
+              "description": "Border color.",
+              "name": "--lm-kanban-card-border"
+            },
+            {
+              "description": "Inner padding.",
+              "name": "--lm-kanban-card-padding"
+            },
+            {
+              "description": "Corner radius.",
+              "name": "--lm-kanban-card-radius"
+            },
+            {
+              "description": "Space between header and content.",
+              "name": "--lm-kanban-card-gap"
+            },
+            {
+              "description": "Surface shadow.",
+              "name": "--lm-kanban-card-shadow"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The card surface.",
+              "name": "base"
+            },
+            {
+              "description": "The drag handle.",
+              "name": "drag-handle"
+            },
+            {
+              "description": "The action controls wrapper.",
+              "name": "actions"
+            },
+            {
+              "description": "The card content wrapper.",
+              "name": "content"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Card content.",
+              "name": ""
+            },
+            {
+              "description": "Optional action controls shown in the card header.",
+              "name": "actions"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "selected",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the card is visually marked as the current card.",
+              "default": "false",
+              "attribute": "selected",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "dragging",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the card is being dragged. Managed by `lm-kanban`.",
+              "default": "false",
+              "attribute": "dragging",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "syncAccessibility",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the card is visually marked as the current card.",
+              "default": "false",
+              "fieldName": "selected"
+            },
+            {
+              "name": "dragging",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the card is being dragged. Managed by `lm-kanban`.",
+              "default": "false",
+              "fieldName": "dragging"
+            }
+          ],
+          "superclass": {
+            "name": "LumbreItemElement",
+            "package": "@lumbre-ui/core"
+          },
+          "tagName": "lm-kanban-card",
+          "customElement": true,
+          "summary": "Kanban card surface with drag handle, actions and states."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "LmKanbanCard",
+          "declaration": {
+            "name": "LmKanbanCard",
+            "module": "packages/components/src/kanban/kanban-card.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/kanban/kanban-column.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A column inside `lm-kanban`.\n\nColumns group cards under an accessible title, expose a card count and an\noptional WIP limit, act as drop targets and can collapse. Header actions and\nempty states are supplied through slots. The collapsible state is local to\nthe column and can be vetoed with the cancelable collapse request.",
+          "name": "LmKanbanColumn",
+          "cssProperties": [
+            {
+              "description": "Column width; defaults to a container-responsive size.",
+              "name": "--lm-kanban-column-size"
+            },
+            {
+              "description": "Column background.",
+              "name": "--lm-kanban-column-bg"
+            },
+            {
+              "description": "Column text color.",
+              "name": "--lm-kanban-column-fg"
+            },
+            {
+              "description": "Column border color.",
+              "name": "--lm-kanban-column-border"
+            },
+            {
+              "description": "Column inner padding.",
+              "name": "--lm-kanban-column-padding"
+            },
+            {
+              "description": "Column corner radius.",
+              "name": "--lm-kanban-column-radius"
+            },
+            {
+              "description": "Space between cards.",
+              "name": "--lm-kanban-gap"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The column surface.",
+              "name": "base"
+            },
+            {
+              "description": "The header row.",
+              "name": "header"
+            },
+            {
+              "description": "The collapse toggle.",
+              "name": "collapse"
+            },
+            {
+              "description": "The title wrapper.",
+              "name": "heading"
+            },
+            {
+              "description": "The card count indicator.",
+              "name": "count"
+            },
+            {
+              "description": "The header actions wrapper.",
+              "name": "actions"
+            },
+            {
+              "description": "The cards list.",
+              "name": "list"
+            },
+            {
+              "description": "The empty-column message.",
+              "name": "empty"
+            }
+          ],
+          "slots": [
+            {
+              "description": "`lm-kanban-card` children.",
+              "name": ""
+            },
+            {
+              "description": "Visible and accessible column title; wins over `label`.",
+              "name": "header"
+            },
+            {
+              "description": "Header actions.",
+              "name": "actions"
+            },
+            {
+              "description": "Replaces the default empty-column message.",
+              "name": "empty"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Stable column identifier used by events.",
+              "default": "''",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Visible and accessible column title fallback.",
+              "default": "''",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "wipLimit",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Maximum number of cards allowed through drops; zero or absent means no limit.",
+              "default": "undefined",
+              "attribute": "wip-limit"
+            },
+            {
+              "kind": "field",
+              "name": "collapsible",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the collapse toggle.",
+              "default": "false",
+              "attribute": "collapsible",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "collapsed",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the card list is hidden.",
+              "default": "false",
+              "attribute": "collapsed",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "listId",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "observer",
+              "type": {
+                "text": "MutationObserver | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "collapsedObserved",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "cards",
+              "type": {
+                "text": "LmKanbanCard[]"
+              },
+              "description": "Direct card children in DOM order.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "text",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible column title derived from the header slot, label or localized fallback.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "syncCards",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "handleSlotChange",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "requestCollapse",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "countText",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "countLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "description": "Cancelable collapse request. `detail` has `value` and `collapsed`.",
+              "name": "lm-column-collapse-request"
+            },
+            {
+              "description": "Emitted after the collapsed state changes. `detail` has `value` and `collapsed`.",
+              "name": "lm-column-collapse"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "Stable column identifier used by events.",
+              "default": "''",
+              "fieldName": "value"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Visible and accessible column title fallback.",
+              "default": "''",
+              "fieldName": "label"
+            },
+            {
+              "name": "wip-limit",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Maximum number of cards allowed through drops; zero or absent means no limit.",
+              "default": "undefined",
+              "fieldName": "wipLimit"
+            },
+            {
+              "name": "collapsible",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the collapse toggle.",
+              "default": "false",
+              "fieldName": "collapsible"
+            },
+            {
+              "name": "collapsed",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the card list is hidden.",
+              "default": "false",
+              "fieldName": "collapsed"
+            }
+          ],
+          "superclass": {
+            "name": "LumbreElement",
+            "package": "@lumbre-ui/core"
+          },
+          "tagName": "lm-kanban-column",
+          "customElement": true,
+          "summary": "Kanban column with header, WIP limit, collapse and empty state."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "LmKanbanColumn",
+          "declaration": {
+            "name": "LmKanbanColumn",
+            "module": "packages/components/src/kanban/kanban-column.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/kanban/kanban.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A horizontal Kanban board composed of `lm-kanban-column` and\n`lm-kanban-card` children.\n\nThe board coordinates pointer drag-and-drop, keyboard moves, roving focus,\naccessible announcements and column collapse. Slots are declarative: the\nhost renders the columns and cards, and the board emits cancelable and pure\nevents so the host can update and persist its model.",
+          "name": "LmKanban",
+          "cssProperties": [
+            {
+              "description": "Space between columns.",
+              "name": "--lm-kanban-gap"
+            },
+            {
+              "description": "Shared column width fallback.",
+              "name": "--lm-kanban-column-size"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The board wrapper.",
+              "name": "base"
+            },
+            {
+              "description": "The horizontal scroll container.",
+              "name": "scroll"
+            },
+            {
+              "description": "The flex row of columns.",
+              "name": "board"
+            },
+            {
+              "description": "The pointer drop insertion marker.",
+              "name": "drop-indicator"
+            },
+            {
+              "description": "The polite live region.",
+              "name": "status"
+            }
+          ],
+          "slots": [
+            {
+              "description": "`lm-kanban-column` children.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible name of the board.",
+              "default": "''",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "announcement",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "announcement"
+            },
+            {
+              "kind": "field",
+              "name": "activeCards",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new WeakMap<LmKanbanColumn, LmKanbanCard>()"
+            },
+            {
+              "kind": "field",
+              "name": "dnd",
+              "type": {
+                "text": "KanbanDndController | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "observer",
+              "type": {
+                "text": "MutationObserver | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "dragCard",
+              "type": {
+                "text": "LmKanbanCard | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "suppressClick",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "suppressTimer",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "columns",
+              "type": {
+                "text": "LmKanbanColumn[]"
+              },
+              "description": "Direct column children in DOM order.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "cards",
+              "type": {
+                "text": "LmKanbanCard[]"
+              },
+              "description": "Cards of every column in DOM order.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "moveCard",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "index",
+                  "optional": true,
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Moves a card to a column by value. When `index` is omitted the card moves\nto the end of the target column. Emits the same events as user moves and\nreturns whether the move was applied."
+            },
+            {
+              "kind": "method",
+              "name": "focusCard",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Focuses and reveals a card by value. Returns false when it is unavailable."
+            },
+            {
+              "kind": "method",
+              "name": "scrollViewport",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLElement | null"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "sync",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "columnOf",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "LmKanbanColumn | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmKanbanCard"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "cardFromPath",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "LmKanbanCard | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "path",
+                  "type": {
+                    "text": "readonly EventTarget[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "isInteractivePath",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "path",
+                  "type": {
+                    "text": "readonly EventTarget[]"
+                  }
+                },
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmKanbanCard"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "focusCardElement",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmKanbanCard"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "emitActivate",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmKanbanCard"
+                  }
+                },
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmKanbanColumn"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "announce",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "handleSlotChange",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleFocusIn",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleClick",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleKeydown",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "focusVertical",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmKanbanCard"
+                  }
+                },
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmKanbanColumn"
+                  }
+                },
+                {
+                  "name": "step",
+                  "type": {
+                    "text": "1 | -1"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "focusHorizontal",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmKanbanCard"
+                  }
+                },
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmKanbanColumn"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "focusEdge",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmKanbanColumn"
+                  }
+                },
+                {
+                  "name": "first",
+                  "type": {
+                    "text": "boolean"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleMoveKey",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                },
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmKanbanCard"
+                  }
+                },
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmKanbanColumn"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "moveCardTo",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmKanbanCard"
+                  }
+                },
+                {
+                  "name": "targetColumn",
+                  "type": {
+                    "text": "LmKanbanColumn"
+                  }
+                },
+                {
+                  "name": "targetIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "KanbanMoveSource"
+                  }
+                },
+                {
+                  "name": "focus",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleDragStart",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmKanbanCard"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleDragMove",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmKanbanCard"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                },
+                {
+                  "name": "start",
+                  "type": {
+                    "text": "KanbanDndPoint"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleTargetChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "KanbanDndTarget | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "hideIndicator",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "positionIndicator",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "KanbanDndTarget"
+                  }
+                },
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmKanbanColumn"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleDrop",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "KanbanDndTarget | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleCancel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "handleDragEnd",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "handleColumnCollapse",
+              "privacy": "private",
+              "readonly": true
+            }
+          ],
+          "events": [
+            {
+              "description": "Cancelable before a card moves. `detail` has `value`, `from`, `to` and `source`.",
+              "name": "lm-before-card-move"
+            },
+            {
+              "description": "Emitted after a card moves. `detail` has `value`, `from`, `to` and `source`.",
+              "name": "lm-card-move"
+            },
+            {
+              "description": "Emitted when a card is activated. `detail` has `value` and `column`.",
+              "name": "lm-card-activate"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible name of the board.",
+              "default": "''",
+              "fieldName": "label"
+            },
+            {
+              "name": "announcement",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "announcement"
+            }
+          ],
+          "superclass": {
+            "name": "LumbreElement",
+            "package": "@lumbre-ui/core"
+          },
+          "tagName": "lm-kanban",
+          "customElement": true,
+          "summary": "Accessible Kanban board with draggable columns and cards."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "LmKanban",
+          "declaration": {
+            "name": "LmKanban",
+            "module": "packages/components/src/kanban/kanban.ts"
           }
         }
       ]

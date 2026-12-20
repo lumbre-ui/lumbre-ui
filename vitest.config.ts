@@ -25,6 +25,10 @@ export default defineConfig({
         replacement: fileURLToPath(new URL('./packages/core/src/repl.ts', import.meta.url)),
       },
       {
+        find: '@lumbre-ui/core/kanban',
+        replacement: fileURLToPath(new URL('./packages/core/src/kanban.ts', import.meta.url)),
+      },
+      {
         find: '@lumbre-ui/core',
         replacement: fileURLToPath(new URL('./packages/core/src/index.ts', import.meta.url)),
       },

@@ -138,6 +138,7 @@ export default defineConfig({
           new URL('./src/image-preview/index.ts', import.meta.url),
         ),
         'input/index': fileURLToPath(new URL('./src/input/index.ts', import.meta.url)),
+        'kanban/index': fileURLToPath(new URL('./src/kanban/index.ts', import.meta.url)),
         'keyboard/index': fileURLToPath(new URL('./src/keyboard/index.ts', import.meta.url)),
         'list/index': fileURLToPath(new URL('./src/list/index.ts', import.meta.url)),
         'markdown/index': fileURLToPath(new URL('./src/markdown/index.ts', import.meta.url)),

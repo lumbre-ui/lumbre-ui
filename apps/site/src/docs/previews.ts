@@ -63,6 +63,7 @@ const entries = {
   'image-editor': () => import('@lumbre-ui/components/image-editor'),
   'image-preview': () => import('@lumbre-ui/components/image-preview'),
   input: () => import('@lumbre-ui/components/input'),
+  kanban: () => import('@lumbre-ui/components/kanban'),
   keyboard: () => import('@lumbre-ui/components/keyboard'),
   list: () => import('@lumbre-ui/components/list'),
   map: () => import('@lumbre-ui/components/map'),
@@ -399,6 +400,51 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
   input: {
     markup: `<lm-input label="Email" name="email" type="email" placeholder="you@example.com"></lm-input>`,
     load: entries.input,
+  },
+  kanban: {
+    markup: `<lm-kanban label="Project board" style="max-inline-size: 48rem">
+      <lm-kanban-column value="todo" label="To do" collapsible>
+        <lm-kanban-card value="a" label="Write release notes">
+          <h3>Write release notes</h3>
+          <p>Cover the new chart renderers.</p>
+        </lm-kanban-card>
+        <lm-kanban-card value="b" label="Review PR">
+          <h3>Review PR</h3>
+          <p>Check keyboard navigation and axe.</p>
+        </lm-kanban-card>
+      </lm-kanban-column>
+      <lm-kanban-column value="doing" label="In progress" wip-limit="2">
+        <lm-kanban-card value="c" label="Fix focus ring">
+          <h3>Fix focus ring</h3>
+        </lm-kanban-card>
+      </lm-kanban-column>
+      <lm-kanban-column value="done" label="Done"></lm-kanban-column>
+    </lm-kanban>`,
+    load: entries.kanban,
+  },
+  'kanban-column': {
+    markup: `<lm-kanban label="Column preview" style="max-inline-size: 48rem">
+      <lm-kanban-column value="todo" label="To do" collapsible>
+        <lm-kanban-card value="a" label="Write tests"><h3>Write tests</h3></lm-kanban-card>
+      </lm-kanban-column>
+      <lm-kanban-column value="done" label="Done"><p>Drop a card here.</p></lm-kanban-column>
+    </lm-kanban>`,
+    load: entries.kanban,
+  },
+  'kanban-card': {
+    markup: `<lm-kanban label="Card preview" style="max-inline-size: 30rem">
+      <lm-kanban-column value="todo" label="To do">
+        <lm-kanban-card value="a" label="Write release notes" selected>
+          <h3>Write release notes</h3>
+          <p>Cover the new chart renderers.</p>
+          <lm-badge slot="actions" tone="warning">High</lm-badge>
+        </lm-kanban-card>
+        <lm-kanban-card value="b" label="Blocked task" disabled>
+          <h3>Blocked task</h3>
+        </lm-kanban-card>
+      </lm-kanban-column>
+    </lm-kanban>`,
+    load: () => Promise.all([entries.kanban(), entries.badge()]),
   },
   keyboard: {
     markup: `<lm-keyboard label="Numeric keypad">

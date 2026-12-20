@@ -1070,6 +1070,58 @@
   <source>Exit fullscreen</source>
   <target state="translated">Salir de pantalla completa</target>
 </trans-unit>
+<trans-unit id="kanban.column.label">
+  <source>Column</source>
+  <target state="translated">Columna</target>
+</trans-unit>
+<trans-unit id="kanban.column.overLimit">
+  <source>over limit</source>
+  <target state="translated">por encima del límite</target>
+</trans-unit>
+<trans-unit id="kanban.column.count">
+  <source>Cards</source>
+  <target state="translated">Tarjetas</target>
+</trans-unit>
+<trans-unit id="kanban.column.expand">
+  <source>Expand column</source>
+  <target state="translated">Expandir columna</target>
+</trans-unit>
+<trans-unit id="kanban.column.collapse">
+  <source>Collapse column</source>
+  <target state="translated">Contraer columna</target>
+</trans-unit>
+<trans-unit id="kanban.column.empty">
+  <source>No cards</source>
+  <target state="translated">Sin tarjetas</target>
+</trans-unit>
+<trans-unit id="kanban.label">
+  <source>Kanban board</source>
+  <target state="translated">Tablero Kanban</target>
+</trans-unit>
+<trans-unit id="kanban.wipLimit">
+  <source>WIP limit reached in</source>
+  <target state="translated">Límite WIP alcanzado en</target>
+</trans-unit>
+<trans-unit id="kanban.card.label">
+  <source>Card</source>
+  <target state="translated">Tarjeta</target>
+</trans-unit>
+<trans-unit id="kanban.cardMoved">
+  <source>Moved</source>
+  <target state="translated">Movido</target>
+</trans-unit>
+<trans-unit id="kanban.moveCanceled">
+  <source>Move canceled</source>
+  <target state="translated">Movimiento cancelado</target>
+</trans-unit>
+<trans-unit id="kanban.columnCollapsed">
+  <source>Column collapsed</source>
+  <target state="translated">Columna contraída</target>
+</trans-unit>
+<trans-unit id="kanban.columnExpanded">
+  <source>Column expanded</source>
+  <target state="translated">Columna expandida</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

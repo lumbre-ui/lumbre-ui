@@ -36,6 +36,7 @@ export const SECTION_LOADERS: Record<string, () => Promise<SectionModule>> = {
   'image-preview': () => import('./sections/image-preview.js'),
   'bitmap-editor': () => import('./sections/bitmap-editor.js'),
   input: () => import('./sections/input.js'),
+  kanban: () => import('./sections/kanban.js'),
   keyboard: () => import('./sections/keyboard.js'),
   'layout-primitives': () => import('./sections/layout-primitives.js'),
   list: () => import('./sections/list.js'),

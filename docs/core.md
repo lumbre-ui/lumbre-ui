@@ -635,6 +635,52 @@ const relocation = new RelocationGesture({
 - Target discovery, visual feedback, keyboard moves and state live in the host.
 - `lm-panel-group` uses it for panel relocation between zones.
 
+## KanbanDndController
+
+`@lumbre-ui/core/kanban` is an opt-in entry point for pointer drag-and-drop
+between columns. It is not part of the aggregate export, so it never ships
+unless imported.
+
+```ts
+import { KanbanDndController } from '@lumbre-ui/core/kanban';
+
+const dnd = new KanbanDndController({
+  board,
+  columns: () => [...board.querySelectorAll('[data-column]')],
+  cards: (column) => [...column.querySelectorAll('[data-card]')],
+  columnValue: (column) => column.dataset.column ?? '',
+  cardValue: (card) => card.dataset.card ?? '',
+  onTargetChange: (target) => showDropIndicator(target),
+  onDrop: (target) => moveCard(target),
+  onDragEnd: () => clearDragVisuals(),
+});
+```
+
+It composes `RelocationGesture` with column/card geometry and auto-scroll.
+Pointer drags start from a handle (`[part~="drag-handle"]` in the card shadow
+root or `[data-drag-handle]` in its light DOM), use a 4 px threshold and cancel
+with Escape or `pointercancel`.
+
+| Member / callback            | Description                                                                 |
+| ---------------------------- | --------------------------------------------------------------------------- |
+| `columns`                    | Columns in DOM order                                                        |
+| `cards(column)`              | Cards in DOM order for a column                                             |
+| `columnValue`/`cardValue`    | Stable identifiers for targets and events                                   |
+| `handle(card)`               | Drag handle; defaults to shadow part or `data-drag-handle`                  |
+| `canDrag`/`canTargetColumn`  | Restrict cards or columns that can participate                              |
+| `onDragStart/onDragMove`     | Start visual state and move the dragged card preview                        |
+| `onTargetChange`             | Resolved `{ card, from, to, columnElement, before }` target or `null`       |
+| `onDrop`                     | Final target on pointerup, or `null` outside valid targets                  |
+| `onCancel`                   | Escape or `pointercancel`; details include the reason and dragged card      |
+| `onDragEnd`                  | Always runs after drop or cancel to clear visual state                      |
+| `scrollContainer`            | Optional auto-scroll container; defaults to the nearest scrollable ancestor |
+| `active` / `card` / `target` | Current pointer state                                                       |
+
+The controller never mutates the board or resolves WIP limits; the consumer
+owns DOM moves, focus, keyboard support, announcements and data persistence.
+`lm-kanban` builds its pointer behavior on this controller and adds the
+component semantics.
+
 ## CommandHistory
 
 `@lumbre-ui/core/history` is an opt-in entry point for reversible state. It is

@@ -21,6 +21,7 @@ function sourceAliases() {
     { find: '@lumbre-ui/core/phone', replacement: source('core/src/phone.ts') },
     { find: '@lumbre-ui/core/history', replacement: source('core/src/history.ts') },
     { find: '@lumbre-ui/core/repl', replacement: source('core/src/repl.ts') },
+    { find: '@lumbre-ui/core/kanban', replacement: source('core/src/kanban.ts') },
     { find: '@lumbre-ui/core', replacement: source('core/src/index.ts') },
     { find: '@lumbre-ui/router', replacement: source('router/src/index.ts') },
     {

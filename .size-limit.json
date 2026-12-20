@@ -36,6 +36,12 @@
     "ignore": ["lit", "lit/*"]
   },
   {
+    "name": "@lumbre-ui/core/kanban",
+    "path": "packages/core/dist/kanban.js",
+    "limit": "4 kB",
+    "ignore": ["lit", "lit/*"]
+  },
+  {
     "name": "@lumbre-ui/router",
     "path": "packages/router/dist/index.js",
     "limit": "4 kB",
@@ -345,6 +351,12 @@
     "name": "lm-input",
     "path": "packages/components/dist/input/index.js",
     "limit": "4 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
+    "name": "lm-kanban",
+    "path": "packages/components/dist/kanban/index.js",
+    "limit": "8 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
