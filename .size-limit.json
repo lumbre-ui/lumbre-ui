@@ -492,6 +492,12 @@
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
+    "name": "@lumbre-ui/components/scheduler",
+    "path": "packages/components/dist/scheduler/index.js",
+    "limit": "12 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
     "name": "lm-scrollbar",
     "path": "packages/components/dist/scrollbar/index.js",
     "limit": "2 kB",
