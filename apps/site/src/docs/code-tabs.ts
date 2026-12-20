@@ -70,6 +70,7 @@ export const TABBED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   'components/relative-time',
   'components/prompt',
   'components/row',
+  'components/scheduler',
   'components/scrollbar',
   'components/select',
   'components/skeleton',

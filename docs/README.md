@@ -97,6 +97,7 @@ The same pages are published by `apps/site` (`bun run dev`, route `/docs`), whic
 - [Radio](./components/radio.md)
 - [Relative time](./components/relative-time.md)
 - [Row](./components/row.md)
+- [Scheduler](./components/scheduler.md)
 - [Scrollbar](./components/scrollbar.md)
 - [Select](./components/select.md)
 - [Skeleton](./components/skeleton.md)

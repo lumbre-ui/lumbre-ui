@@ -167,6 +167,7 @@ export default defineConfig({
           new URL('./src/relative-time/index.ts', import.meta.url),
         ),
         'row/index': fileURLToPath(new URL('./src/row/index.ts', import.meta.url)),
+        'scheduler/index': fileURLToPath(new URL('./src/scheduler/index.ts', import.meta.url)),
         'scrollbar/index': fileURLToPath(new URL('./src/scrollbar/index.ts', import.meta.url)),
         'select/index': fileURLToPath(new URL('./src/select/index.ts', import.meta.url)),
         'skeleton/index': fileURLToPath(new URL('./src/skeleton/index.ts', import.meta.url)),

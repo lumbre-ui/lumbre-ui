@@ -40021,6 +40021,179 @@
     },
     {
       "kind": "javascript-module",
+      "path": "packages/components/src/scheduler/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SchedulerChangeAction",
+          "declaration": {
+            "name": "SchedulerChangeAction",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerContext",
+          "declaration": {
+            "name": "SchedulerContext",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerDateRange",
+          "declaration": {
+            "name": "SchedulerDateRange",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerEvent",
+          "declaration": {
+            "name": "SchedulerEvent",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerEventDraft",
+          "declaration": {
+            "name": "SchedulerEventDraft",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerEventStatus",
+          "declaration": {
+            "name": "SchedulerEventStatus",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerInteractionSource",
+          "declaration": {
+            "name": "SchedulerInteractionSource",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerOverlapMode",
+          "declaration": {
+            "name": "SchedulerOverlapMode",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerPointerType",
+          "declaration": {
+            "name": "SchedulerPointerType",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerRangeChangeDetail",
+          "declaration": {
+            "name": "SchedulerRangeChangeDetail",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerRangeChangeSource",
+          "declaration": {
+            "name": "SchedulerRangeChangeSource",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerRecurrence",
+          "declaration": {
+            "name": "SchedulerRecurrence",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerResource",
+          "declaration": {
+            "name": "SchedulerResource",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerScheduleChangeDetail",
+          "declaration": {
+            "name": "SchedulerScheduleChangeDetail",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSelectionDetail",
+          "declaration": {
+            "name": "SchedulerSelectionDetail",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSize",
+          "declaration": {
+            "name": "SchedulerSize",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSlot",
+          "declaration": {
+            "name": "SchedulerSlot",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSlotStatus",
+          "declaration": {
+            "name": "SchedulerSlotStatus",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerTone",
+          "declaration": {
+            "name": "SchedulerTone",
+            "module": "./types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerView",
+          "declaration": {
+            "name": "SchedulerView",
+            "module": "./types.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/scheduler/types.ts",
+      "declarations": [],
+      "exports": []
+    },
+    {
+      "kind": "javascript-module",
       "path": "packages/components/src/scrollbar/index.ts",
       "declarations": [],
       "exports": [
