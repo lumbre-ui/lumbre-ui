@@ -102,4 +102,20 @@ describe('lm-column', () => {
     await column.updateComplete;
     expect(column.shadowRoot?.querySelector('[part="empty"]')?.hasAttribute('hidden')).toBe(false);
   });
+  it('shows the relocation handle and dragging state only when enabled', async () => {
+    const column = createColumn();
+    column.value = 'todo';
+    const handle = () => column.shadowRoot?.querySelector<HTMLElement>('[part="drag-handle"]');
+    await column.updateComplete;
+    expect(handle()?.hasAttribute('hidden')).toBe(true);
+
+    column.dragHandle = true;
+    await column.updateComplete;
+    expect(handle()?.hasAttribute('hidden')).toBe(false);
+    expect(column.hasAttribute('drag-handle')).toBe(true);
+
+    column.dragging = true;
+    await column.updateComplete;
+    expect(column.hasAttribute('dragging')).toBe(true);
+  });
 });

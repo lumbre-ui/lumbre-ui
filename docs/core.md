@@ -662,23 +662,26 @@ const dnd = new DndController({
 It composes `RelocationGesture` with container/item geometry and auto-scroll.
 Pointer drags start from a handle (`[part~="drag-handle"]` in the item shadow
 root or `[data-drag-handle]` in its light DOM), use a 4 px threshold and cancel
-with Escape or `pointercancel`.
+with Escape or `pointercancel`. While a drag is active, scroll events and
+auto-scroll call `onDragScroll` with the cumulative scroll offset and re-resolve
+the drop target; horizontal insertion honors RTL direction.
 
-| Member / callback              | Description                                                                 |
-| ------------------------------ | --------------------------------------------------------------------------- |
-| `containers`                   | Containers in DOM order                                                     |
-| `items(container)`             | Items in DOM order for a container                                          |
-| `containerValue`/`itemValue`   | Stable identifiers for targets and events                                   |
-| `handle(item)`                 | Drag handle; defaults to shadow part or `data-drag-handle`                  |
-| `canDrag`/`canTargetContainer` | Restrict items or containers that can participate                           |
-| `orientation`                  | `vertical` (default), `horizontal` or a getter for the insertion axis       |
-| `onDragStart/onDragMove`       | Start visual state and move the dragged preview                             |
-| `onTargetChange`               | Resolved `{ value, item, from, to, containerElement, before }` or `null`    |
-| `onDrop`                       | Final target on pointerup, or `null` outside valid targets                  |
-| `onCancel`                     | Escape or `pointercancel`; details include the reason and dragged item      |
-| `onDragEnd`                    | Always runs after drop or cancel to clear visual state                      |
-| `scrollContainer`              | Optional auto-scroll container; defaults to the nearest scrollable ancestor |
-| `active` / `item` / `target`   | Current pointer state                                                       |
+| Member / callback              | Description                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------ |
+| `containers`                   | Containers in DOM order                                                              |
+| `items(container)`             | Items in DOM order for a container                                                   |
+| `containerValue`/`itemValue`   | Stable identifiers for targets and events                                            |
+| `handle(item)`                 | Drag handle; defaults to shadow part or `data-drag-handle`                           |
+| `canDrag`/`canTargetContainer` | Restrict items or containers that can participate                                    |
+| `orientation`                  | `vertical` (default), `horizontal` or a getter for the insertion axis                |
+| `onDragStart/onDragMove`       | Start visual state and move the dragged preview                                      |
+| `onDragScroll`                 | Cumulative scroll offset since drag start and scrolling event, for preview anchoring |
+| `onTargetChange`               | Resolved `{ value, item, from, to, containerElement, before }` or `null`             |
+| `onDrop`                       | Final target on pointerup, or `null` outside valid targets                           |
+| `onCancel`                     | Escape or `pointercancel`; details include the reason and dragged item               |
+| `onDragEnd`                    | Always runs after drop or cancel to clear visual state                               |
+| `scrollContainer`              | Optional auto-scroll container; defaults to the nearest scrollable ancestor          |
+| `active` / `item` / `target`   | Current pointer state                                                                |
 
 The controller never mutates the DOM or enforces business limits; the consumer
 owns moves, focus, keyboard support, announcements and data persistence.

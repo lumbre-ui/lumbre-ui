@@ -68,7 +68,7 @@ playground mappings.
 | `lm-image-editor` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ 8 kB | ✓ | — |
 | `lm-image-preview` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ 4 kB | ✓ | — |
 | `lm-input` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ 4 kB | ✓ | — |
-| `lm-kanban` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ 8 kB | ✓ | — |
+| `lm-kanban` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ 10 kB | ✓ | — |
 | `lm-keyboard` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ 2 kB | ✓ | — |
 | `lm-keyboard-key` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ 2 kB (parent) | ✓ | — |
 | `lm-list` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ 4 kB | ✓ | — |

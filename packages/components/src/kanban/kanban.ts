@@ -41,6 +41,18 @@ export interface KanbanCardActivateDetail {
   column: string;
 }
 
+/** Detail of the column move events. */
+export interface KanbanColumnMoveDetail {
+  /** Moved column value. */
+  value: string;
+  /** Original zero-based column index. */
+  from: number;
+  /** Target zero-based column index after the move. */
+  to: number;
+  /** Interaction that produced the move. */
+  source: KanbanMoveSource;
+}
+
 const INTERACTIVE_SELECTOR = [
   'button',
   'a[href]',
@@ -82,11 +94,14 @@ const INTERACTIVE_SELECTOR = [
  * A horizontal Kanban board composed of `lm-column` and `lm-card` children.
  *
  * The board coordinates pointer drag-and-drop, keyboard moves, roving focus,
- * accessible announcements and column collapse. Slots are declarative: the
- * host renders the columns and cards, and the board emits cancelable and pure
- * events so the host can update and persist its model.
+ * accessible announcements and column collapse. With `reorderable`, columns
+ * gain a second drag-and-drop layer: pointer relocation from their header
+ * handle, `Alt+Shift+ArrowLeft`/`Alt+Shift+ArrowRight` from focused content and
+ * horizontal auto-scroll. Slots are declarative: the host renders the columns
+ * and cards, and the board emits cancelable and pure events so the host can
+ * update and persist its model.
  *
- * @summary Accessible Kanban board with draggable columns and cards.
+ * @summary Accessible Kanban board with draggable cards and optional column reordering.
  *
  * @customElement lm-kanban
  *
@@ -95,7 +110,8 @@ const INTERACTIVE_SELECTOR = [
  * @part base - The board wrapper.
  * @part scroll - The horizontal scroll container.
  * @part board - The flex row of columns.
- * @part drop-indicator - The pointer drop insertion marker.
+ * @part drop-indicator - The card pointer drop insertion marker.
+ * @part column-drop-indicator - The column pointer drop insertion marker.
  * @part status - The polite live region.
  *
  * @cssprop --lm-kanban-gap - Space between columns.
@@ -104,29 +120,43 @@ const INTERACTIVE_SELECTOR = [
  * @fires lm-before-card-move - Cancelable before a card moves. `detail` has `value`, `from`, `to` and `source`.
  * @fires lm-card-move - Emitted after a card moves. `detail` has `value`, `from`, `to` and `source`.
  * @fires lm-card-activate - Emitted when a card is activated. `detail` has `value` and `column`.
+ * @fires lm-before-column-move - Cancelable before a column moves. `detail` has `value`, `from`, `to` and `source`.
+ * @fires lm-column-move - Emitted after a column moves. `detail` has `value`, `from`, `to` and `source`.
  */
 export class LmKanban extends LumbreElement {
   static styles = kanbanStyles;
 
   static properties = {
     label: { type: String },
+    reorderable: { type: Boolean, reflect: true },
     announcement: { state: true },
   };
 
   /** Accessible name of the board. */
   declare label: string;
+  /** Enables pointer and keyboard relocation/reordering of columns. */
+  declare reorderable: boolean;
   declare private announcement: string;
 
   private readonly activeCards = new WeakMap<LmColumn, LmCard>();
   private dnd?: DndController<LmCard, LmColumn>;
+  private columnDnd?: DndController<LmColumn, HTMLElement>;
   private observer?: MutationObserver;
   private dragCard: LmCard | null = null;
+  private dragCardStart: DndPoint = { x: 0, y: 0 };
+  private dragCardPointer: DndPoint = { x: 0, y: 0 };
+  private dragCardScroll: DndPoint = { x: 0, y: 0 };
+  private dragColumn: LmColumn | null = null;
+  private dragColumnStart: DndPoint = { x: 0, y: 0 };
+  private dragColumnPointer: DndPoint = { x: 0, y: 0 };
+  private dragColumnScroll: DndPoint = { x: 0, y: 0 };
   private suppressClick = false;
   private suppressTimer?: number;
 
   constructor() {
     super();
     this.label = '';
+    this.reorderable = false;
     this.announcement = '';
     enableLocaleUpdates(this);
   }
@@ -172,6 +202,23 @@ export class LmKanban extends LumbreElement {
     return true;
   }
 
+  /**
+   * Moves a column to a zero-based index when `reorderable` is enabled. Emits
+   * the same events as user moves and returns whether the move was applied.
+   */
+  moveColumn(value: string, index: number): boolean {
+    if (!this.reorderable) return false;
+    const column = this.columns.find((candidate) => candidate.value === value);
+    if (!column) return false;
+    const focused = this.deepActiveElement();
+    const focus =
+      focused instanceof HTMLElement &&
+      (column.contains(focused) || focused.getRootNode() === column.shadowRoot)
+        ? focused
+        : null;
+    return this.moveColumnTo(column, index, 'api', focus);
+  }
+
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('click', this.handleClick);
@@ -192,12 +239,36 @@ export class LmKanban extends LumbreElement {
       canDrag: (card, column) => !card.disabled && !column.collapsed,
       canTargetContainer: (column) => !column.collapsed,
       scrollContainer: () => this.scrollViewport(),
-      onDragStart: (card) => this.handleDragStart(card),
+      onDragStart: (card, _from, start) => this.handleDragStart(card, start),
       onDragMove: (card, event, start) => this.handleDragMove(card, event, start),
+      onDragScroll: (card, scroll) => this.handleDragScroll(card, scroll),
       onTargetChange: (target) => this.handleTargetChange(target),
       onDrop: (target) => this.handleDrop(target),
       onCancel: () => this.handleCancel(),
       onDragEnd: () => this.handleDragEnd(),
+    });
+
+    this.columnDnd = new DndController<LmColumn, HTMLElement>({
+      root: this,
+      containers: () => {
+        const track = this.boardTrack();
+        return [track ?? this];
+      },
+      items: () => this.columns,
+      containerValue: () => 'columns',
+      itemValue: (column) => column.value,
+      handle: (column) => column.shadowRoot?.querySelector('[part~="drag-handle"]') ?? null,
+      canDrag: () => this.reorderable,
+      canTargetContainer: () => this.reorderable,
+      orientation: 'horizontal',
+      scrollContainer: () => this.scrollViewport(),
+      onDragStart: (column, _from, start) => this.handleColumnDragStart(column, start),
+      onDragMove: (column, event, start) => this.handleColumnDragMove(column, event, start),
+      onDragScroll: (column, scroll) => this.handleColumnDragScroll(column, scroll),
+      onTargetChange: (target) => this.handleColumnTargetChange(target),
+      onDrop: (target) => this.handleColumnDrop(target),
+      onCancel: () => this.handleColumnCancel(),
+      onDragEnd: () => this.handleColumnDragEnd(),
     });
 
     if (typeof MutationObserver !== 'undefined') {
@@ -221,6 +292,8 @@ export class LmKanban extends LumbreElement {
     this.observer = undefined;
     this.dnd?.destroy();
     this.dnd = undefined;
+    this.columnDnd?.destroy();
+    this.columnDnd = undefined;
     if (this.suppressTimer !== undefined && typeof window !== 'undefined') {
       window.clearTimeout(this.suppressTimer);
       this.suppressTimer = undefined;
@@ -231,6 +304,12 @@ export class LmKanban extends LumbreElement {
       this.dragCard.style.transform = '';
       this.dragCard = null;
     }
+    if (this.dragColumn) {
+      this.dragColumn.dragging = false;
+      this.dragColumn.style.transform = '';
+      this.dragColumn = null;
+    }
+    this.hideColumnIndicator();
     for (const column of this.columns) {
       column.removeAttribute('data-drop-target');
       column.removeAttribute('data-drop-blocked');
@@ -257,6 +336,12 @@ export class LmKanban extends LumbreElement {
           </div>
         </lm-scrollbar>
         <div part="drop-indicator" class="drop-indicator" aria-hidden="true" hidden></div>
+        <div
+          part="column-drop-indicator"
+          class="column-drop-indicator"
+          aria-hidden="true"
+          hidden
+        ></div>
         <div part="status" class="status" role="status" aria-live="polite" aria-atomic="true">
           ${this.announcement}
         </div>
@@ -269,8 +354,13 @@ export class LmKanban extends LumbreElement {
     return scrollbar?.shadowRoot?.querySelector<HTMLElement>('[part~="viewport"]') ?? null;
   }
 
+  private boardTrack(): HTMLElement | null {
+    return this.renderRoot?.querySelector<HTMLElement>('[part~="board"]') ?? null;
+  }
+
   private sync(): void {
     for (const column of this.columns) {
+      if (column.dragHandle !== this.reorderable) column.dragHandle = this.reorderable;
       const cards = column.cards;
       let active = this.activeCards.get(column);
       if (!active || !cards.includes(active) || active.disabled) {
@@ -377,7 +467,31 @@ export class LmKanban extends LumbreElement {
 
   private readonly handleKeydown = (event: KeyboardEvent): void => {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey) return;
-    const target = event.composedPath()[0];
+    const path = event.composedPath();
+    if (
+      this.reorderable &&
+      event.altKey &&
+      event.shiftKey &&
+      (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
+    ) {
+      const column = this.columnFromPath(path);
+      if (column && this.canUseColumnShortcut(path, column)) {
+        const columns = this.columns;
+        const index = columns.indexOf(column);
+        if (index < 0) return;
+        const rtl = getComputedStyle(this).direction === 'rtl';
+        const delta = event.key === 'ArrowRight' ? (rtl ? -1 : 1) : rtl ? 1 : -1;
+        const targetIndex = index + delta;
+        if (targetIndex < 0 || targetIndex >= columns.length) return;
+        event.preventDefault();
+        const focused = this.deepActiveElement();
+        const focus =
+          focused instanceof HTMLElement && this.elementInside(column, focused) ? focused : null;
+        this.moveColumnTo(column, targetIndex, 'keyboard', focus);
+        return;
+      }
+    }
+    const target = path[0];
     if (!(target instanceof HTMLElement) || target.localName !== 'lm-card') return;
     const card = target as LmCard;
     if (!this.cards.includes(card) || card.disabled) return;
@@ -417,6 +531,52 @@ export class LmKanban extends LumbreElement {
         break;
     }
   };
+
+  private columnFromPath(path: readonly EventTarget[]): LmColumn | null {
+    for (const node of path) {
+      if (node instanceof HTMLElement && node.localName === 'lm-column') {
+        const column = node as LmColumn;
+        if (this.columns.includes(column)) return column;
+      }
+    }
+    return null;
+  }
+
+  private elementInside(host: HTMLElement, element: HTMLElement): boolean {
+    if (host.contains(element)) return true;
+    let node: Node | null = element.getRootNode();
+    while (node instanceof ShadowRoot) {
+      if (node.host === host) return true;
+      node = node.host.getRootNode();
+    }
+    return false;
+  }
+
+  private canUseColumnShortcut(path: readonly EventTarget[], column: LmColumn): boolean {
+    const target = path[0];
+    if (!(target instanceof HTMLElement)) return false;
+    if (target.localName === 'lm-card') {
+      if (target.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) {
+        return false;
+      }
+      return !this.isInteractivePath(path, target as LmCard);
+    }
+    if (target.closest('input, textarea, select, [contenteditable="true"], [role="textbox"]')) {
+      return false;
+    }
+    const handle = column.shadowRoot?.querySelector('[part~="drag-handle"]');
+    if (handle && path.includes(handle)) return true;
+    const collapse = column.shadowRoot?.querySelector('[part~="collapse"]');
+    if (collapse && path.includes(collapse)) return true;
+    return column.contains(target);
+  }
+
+  private deepActiveElement(): Element | null {
+    if (typeof document === 'undefined') return null;
+    let active: Element | null = document.activeElement;
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+    return active;
+  }
 
   private focusVertical(card: LmCard, column: LmColumn, step: 1 | -1, event: KeyboardEvent): void {
     const cards = column.cards;
@@ -576,8 +736,58 @@ export class LmKanban extends LumbreElement {
     return true;
   }
 
-  private handleDragStart(card: LmCard): void {
+  private moveColumnTo(
+    column: LmColumn,
+    index: number,
+    source: KanbanMoveSource,
+    focusTarget: HTMLElement | null,
+  ): boolean {
+    if (!this.reorderable || !Number.isFinite(index)) return false;
+    const columns = this.columns;
+    const fromIndex = columns.indexOf(column);
+    if (fromIndex < 0) return false;
+    const targetIndex = Math.min(Math.max(0, Math.trunc(index)), Math.max(0, columns.length - 1));
+    if (targetIndex === fromIndex) return false;
+
+    const detail: KanbanColumnMoveDetail = {
+      value: column.value,
+      from: fromIndex,
+      to: targetIndex,
+      source,
+    };
+    const request = this.emit('lm-before-column-move', detail, { cancelable: true });
+    if (request.defaultPrevented) return false;
+
+    const remaining = columns.filter((candidate) => candidate !== column);
+    const reference = remaining[targetIndex] ?? null;
+    animateFlip(
+      columns,
+      () => {
+        column.style.transform = '';
+        this.insertBefore(column, reference);
+      },
+      { skip: column },
+    );
+    this.sync();
+    if (focusTarget?.isConnected) {
+      if (focusTarget.localName === 'lm-card') this.focusCardElement(focusTarget as LmCard);
+      else focusTarget.focus({ preventScroll: true });
+    }
+
+    const total = this.columns.length;
+    const position = this.columns.indexOf(column) + 1;
+    this.emit('lm-column-move', detail);
+    this.announce(
+      `${msg('Column moved', { id: 'kanban.columnMoved' })}: ${column.text} (${position}/${total})`,
+    );
+    return true;
+  }
+
+  private handleDragStart(card: LmCard, start: DndPoint): void {
     this.dragCard = card;
+    this.dragCardStart = { ...start };
+    this.dragCardPointer = { ...start };
+    this.dragCardScroll = { x: 0, y: 0 };
     card.dragging = true;
     this.suppressClick = true;
     if (this.suppressTimer !== undefined && typeof window !== 'undefined') {
@@ -589,8 +799,22 @@ export class LmKanban extends LumbreElement {
 
   private handleDragMove(card: LmCard, event: PointerEvent, start: DndPoint): void {
     if (card !== this.dragCard) return;
-    const dx = Math.round(event.clientX - start.x);
-    const dy = Math.round(event.clientY - start.y);
+    this.dragCardStart = { ...start };
+    this.dragCardPointer = { x: event.clientX, y: event.clientY };
+    this.applyCardPreview();
+  }
+
+  private handleDragScroll(card: LmCard, scroll: DndPoint): void {
+    if (card !== this.dragCard) return;
+    this.dragCardScroll = { ...scroll };
+    this.applyCardPreview();
+  }
+
+  private applyCardPreview(): void {
+    const card = this.dragCard;
+    if (!card) return;
+    const dx = Math.round(this.dragCardPointer.x - this.dragCardStart.x + this.dragCardScroll.x);
+    const dy = Math.round(this.dragCardPointer.y - this.dragCardStart.y + this.dragCardScroll.y);
     card.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
   }
 
@@ -680,6 +904,107 @@ export class LmKanban extends LumbreElement {
         this.suppressTimer = undefined;
       }, 0);
     }
+  }
+
+  private handleColumnDragStart(column: LmColumn, start: DndPoint): void {
+    this.dragColumn = column;
+    this.dragColumnStart = { ...start };
+    this.dragColumnPointer = { ...start };
+    this.dragColumnScroll = { x: 0, y: 0 };
+    column.dragging = true;
+    column.style.transform = '';
+  }
+
+  private handleColumnDragMove(column: LmColumn, event: PointerEvent, start: DndPoint): void {
+    if (column !== this.dragColumn) return;
+    this.dragColumnStart = { ...start };
+    this.dragColumnPointer = { x: event.clientX, y: event.clientY };
+    this.applyColumnPreview();
+  }
+
+  private handleColumnDragScroll(column: LmColumn, scroll: DndPoint): void {
+    if (column !== this.dragColumn) return;
+    this.dragColumnScroll = { ...scroll };
+    this.applyColumnPreview();
+  }
+
+  private applyColumnPreview(): void {
+    const column = this.dragColumn;
+    if (!column) return;
+    const dx = Math.round(
+      this.dragColumnPointer.x - this.dragColumnStart.x + this.dragColumnScroll.x,
+    );
+    const dy = Math.round(
+      this.dragColumnPointer.y - this.dragColumnStart.y + this.dragColumnScroll.y,
+    );
+    column.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+  }
+
+  private handleColumnTargetChange(target: DndTarget<LmColumn, HTMLElement> | null): void {
+    this.hideColumnIndicator();
+    if (!target || !this.dragColumn) return;
+    this.positionColumnIndicator(target);
+  }
+
+  private hideColumnIndicator(): void {
+    const indicator = this.renderRoot?.querySelector<HTMLElement>(
+      '[part~="column-drop-indicator"]',
+    );
+    if (!indicator) return;
+    indicator.hidden = true;
+    indicator.style.transform = '';
+    indicator.style.blockSize = '';
+  }
+
+  private positionColumnIndicator(target: DndTarget<LmColumn, HTMLElement>): void {
+    const indicator = this.renderRoot?.querySelector<HTMLElement>(
+      '[part~="column-drop-indicator"]',
+    );
+    if (!indicator) return;
+    const base = this.renderRoot?.querySelector<HTMLElement>('[part~="base"]');
+    const baseRect = base?.getBoundingClientRect() ?? { left: 0, top: 0 };
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    const remaining = this.columns.filter((candidate) => candidate !== this.dragColumn);
+    const reference = target.before ?? remaining[remaining.length - 1] ?? null;
+    if (!reference) {
+      indicator.hidden = true;
+      return;
+    }
+    const rect = layoutRect(reference);
+    const left = target.before
+      ? rtl
+        ? rect.right + 2
+        : rect.left - 6
+      : rtl
+        ? rect.left - 6
+        : rect.right + 2;
+    indicator.hidden = false;
+    indicator.style.blockSize = `${Math.max(24, rect.height)}px`;
+    indicator.style.transform = `translate3d(${Math.round(left - baseRect.left)}px, ${Math.round(
+      rect.top - baseRect.top,
+    )}px, 0)`;
+  }
+
+  private handleColumnDrop(target: DndTarget<LmColumn, HTMLElement> | null): void {
+    const column = this.dragColumn;
+    if (!column || !target) return;
+    const focused = this.deepActiveElement();
+    const focus =
+      focused instanceof HTMLElement && this.elementInside(column, focused) ? focused : null;
+    this.moveColumnTo(column, target.to.index, 'pointer', focus);
+  }
+
+  private handleColumnCancel(): void {
+    this.announce(msg('Move canceled', { id: 'kanban.moveCanceled' }));
+  }
+
+  private handleColumnDragEnd(): void {
+    if (this.dragColumn) {
+      this.dragColumn.dragging = false;
+      this.dragColumn.style.transform = '';
+      this.dragColumn = null;
+    }
+    this.hideColumnIndicator();
   }
 
   private readonly handleColumnCollapse = (event: Event): void => {

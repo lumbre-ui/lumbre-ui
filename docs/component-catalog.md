@@ -45,14 +45,14 @@ Decision values:
 
 ## Layout
 
-| Tag            | Use                                                    | Composes with                       | Decision            |
-| -------------- | ------------------------------------------------------ | ----------------------------------- | ------------------- |
-| `lm-column`    | Vertical rhythm or kanban collection column            | Any content, `lm-kanban`, `lm-card` | Keep                |
-| `lm-row`       | Wrapping horizontal group                              | Toolbars, tag rows                  | Keep                |
-| `lm-grid`      | Responsive auto grid                                   | Cards, dashboards                   | Keep                |
-| `lm-page-grid` | 12/8/4 page columns per viewport                       | App shells                          | Keep                |
-| `lm-card`      | Surface with header, actions, body and footer regions  | Grids, lists, panels, `lm-kanban`   | Review              |
-| `lm-kanban`    | Accessible Kanban board over `lm-column` and `lm-card` | Column, card, menu, dialog          | Keep (experimental) |
+| Tag            | Use                                                                                  | Composes with                       | Decision            |
+| -------------- | ------------------------------------------------------------------------------------ | ----------------------------------- | ------------------- |
+| `lm-column`    | Vertical rhythm or kanban collection column                                          | Any content, `lm-kanban`, `lm-card` | Keep                |
+| `lm-row`       | Wrapping horizontal group                                                            | Toolbars, tag rows                  | Keep                |
+| `lm-grid`      | Responsive auto grid                                                                 | Cards, dashboards                   | Keep                |
+| `lm-page-grid` | 12/8/4 page columns per viewport                                                     | App shells                          | Keep                |
+| `lm-card`      | Surface with header, actions, body and footer regions                                | Grids, lists, panels, `lm-kanban`   | Review              |
+| `lm-kanban`    | Accessible Kanban board over `lm-column` and `lm-card` with opt-in column reordering | Column, card, menu, dialog          | Keep (experimental) |
 
 ## Forms
 

@@ -1118,6 +1118,10 @@
   <source>Column collapsed</source>
   <target state="translated">Columna contraída</target>
 </trans-unit>
+<trans-unit id="kanban.columnMoved">
+  <source>Column moved</source>
+  <target state="translated">Columna movida</target>
+</trans-unit>
 <trans-unit id="kanban.columnExpanded">
   <source>Column expanded</source>
   <target state="translated">Columna expandida</target>

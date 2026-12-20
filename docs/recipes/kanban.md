@@ -81,6 +81,16 @@ const items = (container: HTMLElement) => [
   ...container.querySelectorAll<HTMLElement>('[data-card]'),
 ];
 let dragged: HTMLElement | null = null;
+let dragStart = { x: 0, y: 0 };
+let dragPointer = { x: 0, y: 0 };
+let dragScroll = { x: 0, y: 0 };
+
+function applyPreview(): void {
+  if (!dragged) return;
+  const x = dragPointer.x - dragStart.x + dragScroll.x;
+  const y = dragPointer.y - dragStart.y + dragScroll.y;
+  dragged.style.transform = `translate(${x}px, ${y}px)`;
+}
 
 const dnd = new DndController({
   root: board,
@@ -88,13 +98,23 @@ const dnd = new DndController({
   items,
   containerValue: (container) => container.dataset.column ?? '',
   itemValue: (item) => item.dataset.card ?? '',
-  onDragStart(item, from) {
+  onDragStart(item, from, start) {
     dragged = item;
+    dragStart = start;
+    dragPointer = { ...start };
+    dragScroll = { x: 0, y: 0 };
     item.setAttribute('dragging', '');
     item.dataset.from = `${from.container}:${from.index}`;
   },
-  onDragMove(item, event, start) {
-    item.style.transform = `translate(${event.clientX - start.x}px, ${event.clientY - start.y}px)`;
+  onDragMove(item, event) {
+    dragPointer = { x: event.clientX, y: event.clientY };
+    applyPreview();
+  },
+  onDragScroll(_item, scroll) {
+    // scroll is cumulative since drag start: compensate auto-scroll and
+    // manual scrolling so the preview stays anchored to the pointer.
+    dragScroll = scroll;
+    applyPreview();
   },
   onTargetChange(target) {
     for (const container of containers()) {

@@ -402,7 +402,7 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     load: entries.input,
   },
   kanban: {
-    markup: `<lm-kanban label="Project board" style="max-inline-size: 48rem">
+    markup: `<lm-kanban label="Project board" reorderable style="max-inline-size: 48rem">
       <lm-column value="todo" label="To do" collapsible gap="sm">
         <lm-card value="a" label="Write release notes">
           <h3 slot="header">Write release notes</h3>

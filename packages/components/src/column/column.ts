@@ -3,6 +3,7 @@ import { createId, defineElement, LumbreElement } from '@lumbre-ui/core';
 import { enableLocaleUpdates, msg } from '@lumbre-ui/core/i18n';
 import type { LayoutAlign, LayoutContainer, LayoutGap, LayoutJustify } from '../layout/shared.js';
 import type { LmCard } from '../card/card.js';
+import { gripIcon } from '../shared/grip-icon.js';
 import { columnStyles } from './column.styles.js';
 
 /** Detail of the column collapse events. */
@@ -33,6 +34,7 @@ export interface ColumnCollapseDetail {
  * @part base - The column surface in collection mode.
  * @part header - The collection header row.
  * @part collapse - The collapse toggle.
+ * @part drag-handle - The column drag handle when provided by `lm-kanban[reorderable]`.
  * @part heading - The title wrapper.
  * @part count - The card count indicator.
  * @part actions - The header actions wrapper.
@@ -62,6 +64,8 @@ export class LmColumn extends LumbreElement {
     wipLimit: { attribute: 'wip-limit', type: Number },
     collapsible: { type: Boolean, reflect: true },
     collapsed: { type: Boolean, reflect: true },
+    dragHandle: { attribute: 'drag-handle', type: Boolean, reflect: true },
+    dragging: { type: Boolean, reflect: true },
   };
 
   /** Space between children. */
@@ -82,6 +86,10 @@ export class LmColumn extends LumbreElement {
   declare collapsible: boolean;
   /** Whether the collection card list is hidden. */
   declare collapsed: boolean;
+  /** Shows the built-in column drag handle. `lm-kanban[reorderable]` enables it. */
+  declare dragHandle: boolean;
+  /** Whether the column is being dragged. Managed by `lm-kanban`. */
+  declare dragging: boolean;
 
   private readonly listId = createId('lm-column-list');
   private observer?: MutationObserver;
@@ -98,6 +106,8 @@ export class LmColumn extends LumbreElement {
     this.wipLimit = undefined;
     this.collapsible = false;
     this.collapsed = false;
+    this.dragHandle = false;
+    this.dragging = false;
     enableLocaleUpdates(this);
   }
 
@@ -133,6 +143,8 @@ export class LmColumn extends LumbreElement {
       this.wipLimit !== undefined ||
       this.collapsible ||
       this.collapsed ||
+      this.dragHandle ||
+      this.dragging ||
       this.hasNamedContent
     );
   }
@@ -235,6 +247,13 @@ export class LmColumn extends LumbreElement {
           >
             <span class="chevron" aria-hidden="true"></span>
           </button>
+          <span
+            part="drag-handle"
+            class="drag-handle"
+            ?hidden=${!this.dragHandle}
+            aria-hidden="true"
+            >${gripIcon}</span
+          >
           <span part="heading" class="heading"
             ><slot name="header" @slotchange=${this.handleSlotChange}>${this.label}</slot></span
           >

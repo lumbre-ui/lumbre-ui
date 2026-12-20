@@ -12,5 +12,7 @@ export const Kanban = createComponent({
     onLmBeforeCardMove: 'lm-before-card-move',
     onLmCardMove: 'lm-card-move',
     onLmCardActivate: 'lm-card-activate',
+    onLmBeforeColumnMove: 'lm-before-column-move',
+    onLmColumnMove: 'lm-column-move',
   },
 });

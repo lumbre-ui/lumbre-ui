@@ -72,6 +72,12 @@ function dragHandle(card: LmCard): HTMLElement {
   return handle;
 }
 
+function columnDragHandle(column: LmColumn): HTMLElement {
+  const handle = column.shadowRoot?.querySelector<HTMLElement>('[part~="drag-handle"]');
+  if (!handle) throw new Error('Missing column drag handle');
+  return handle;
+}
+
 function pointer(
   target: EventTarget,
   type: string,
@@ -216,6 +222,7 @@ describe('lm-kanban in the browser', () => {
     const viewportRect = viewport.getBoundingClientRect();
     const handle = dragHandle(cards.a!);
     const handleRect = handle.getBoundingClientRect();
+    const originalCardRect = cards.a!.getBoundingClientRect();
     expect(viewport.scrollWidth).toBeGreaterThan(viewport.clientWidth);
 
     pointer(handle, 'pointerdown', handleRect.left + 4, handleRect.top + 4);
@@ -228,6 +235,15 @@ describe('lm-kanban in the browser', () => {
     await new Promise((resolve) => setTimeout(resolve, 180));
     const scrolled = viewport.scrollLeft;
     expect(scrolled).toBeGreaterThan(0);
+    expect(cards.a?.dragging).toBe(true);
+    const cardRect = cards.a!.getBoundingClientRect();
+    const pointerX = viewportRect.right - 4;
+    const pointerY = Math.max(viewportRect.top + 20, handleRect.top + 4);
+    expect(cardRect.left).toBeCloseTo(
+      originalCardRect.left + (pointerX - (handleRect.left + 4)),
+      0,
+    );
+    expect(cardRect.top).toBeCloseTo(originalCardRect.top + (pointerY - (handleRect.top + 4)), 0);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await settle(board, columns, cards);
@@ -273,6 +289,126 @@ describe('lm-kanban in the browser', () => {
     await expectAxeClean();
   });
 
+  it('keeps the drag preview anchored when the board is scrolled manually', async () => {
+    const { board, columns, cards } = createBoard(360, true);
+    await settle(board, columns, cards);
+    const viewport = scrollViewport(board);
+    const viewportRect = viewport.getBoundingClientRect();
+    const source = cards.a!;
+    const handle = dragHandle(source);
+    const handleRect = handle.getBoundingClientRect();
+    const original = source.getBoundingClientRect();
+    const startX = handleRect.left + 4;
+    const startY = handleRect.top + 4;
+
+    pointer(handle, 'pointerdown', startX, startY);
+    pointer(document, 'pointermove', startX + 20, startY + 12);
+    expect(source.dragging).toBe(true);
+    expect(board.shadowRoot?.querySelector('[part="status"]')).not.toBeNull();
+
+    viewport.scrollLeft = 70;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(viewport.scrollLeft).toBeGreaterThan(0);
+    expect(source.dragging).toBe(true);
+    expect(source.style.transform).toContain('translate3d');
+    const after = source.getBoundingClientRect();
+    expect(after.left).toBeCloseTo(original.left + 20, 0);
+    expect(after.top).toBeCloseTo(original.top + 12, 0);
+    expect(after.left).toBeGreaterThan(original.left + 15);
+    expect(viewportRect.width).toBeGreaterThan(0);
+
+    pointer(document, 'pointerup', startX + 20, startY + 12);
+    await settle(board, columns, cards);
+    expect(source.dragging).toBe(false);
+  });
+
+  it('reorders columns with a pointer when reorderable and emits cancelable events', async () => {
+    const { board, columns, cards } = createBoard(900, true);
+    board.reorderable = true;
+    await settle(board, columns, cards);
+    const before = vi.fn();
+    const moved = vi.fn();
+    board.addEventListener('lm-before-column-move', before);
+    board.addEventListener('lm-column-move', moved);
+
+    const [todo, doing, done] = columns;
+    expect(todo?.dragHandle).toBe(true);
+    const handle = columnDragHandle(todo!);
+    expect(handle.hasAttribute('hidden')).toBe(false);
+    const handleRect = handle.getBoundingClientRect();
+    const doneRect = done!.getBoundingClientRect();
+    const targetX = doneRect.left + 10;
+    const targetY = doneRect.top + 40;
+
+    pointer(handle, 'pointerdown', handleRect.left + 8, handleRect.top + 8);
+    pointer(document, 'pointermove', targetX, targetY);
+    expect(todo?.dragging).toBe(true);
+    const indicator = board.shadowRoot?.querySelector<HTMLElement>(
+      '[part~="column-drop-indicator"]',
+    );
+    expect(indicator?.hidden).toBe(false);
+    pointer(document, 'pointerup', targetX, targetY);
+    await settle(board, columns, cards);
+
+    expect(board.columns.map((column) => column.value)).toEqual(['doing', 'todo', 'done']);
+    expect(todo?.dragging).toBe(false);
+    expect(indicator?.hidden).toBe(true);
+    expect(before.mock.calls[0]?.[0]).toMatchObject({
+      cancelable: true,
+      detail: { value: 'todo', from: 0, to: 1, source: 'pointer' },
+    });
+    expect(moved.mock.calls[0]?.[0]).toMatchObject({
+      cancelable: false,
+      detail: { value: 'todo', from: 0, to: 1, source: 'pointer' },
+    });
+    expect(board.shadowRoot?.querySelector('[part="status"]')?.textContent).toContain(
+      'Column moved: To do (2/3)',
+    );
+    expect(doing?.cards.map((card) => card.value)).toEqual(['d']);
+    expect(todo?.cards.map((card) => card.value)).toEqual(['a', 'b', 'c']);
+
+    board.reorderable = false;
+    await settle(board, columns, cards);
+    expect(todo?.dragHandle).toBe(false);
+    expect(handle.hasAttribute('hidden')).toBe(true);
+  });
+
+  it('cancels column relocation with Escape and auto-scrolls while dragging columns', async () => {
+    const { board, columns, cards } = createBoard(360, true);
+    board.reorderable = true;
+    await settle(board, columns, cards);
+    const viewport = scrollViewport(board);
+    const viewportRect = viewport.getBoundingClientRect();
+    const todo = columns[0]!;
+    const handle = columnDragHandle(todo);
+    const handleRect = handle.getBoundingClientRect();
+    const originalColumnRect = todo.getBoundingClientRect();
+
+    pointer(handle, 'pointerdown', handleRect.left + 8, handleRect.top + 8);
+    pointer(
+      document,
+      'pointermove',
+      viewportRect.right - 4,
+      Math.max(handleRect.top + 8, viewportRect.top + 40),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 180));
+    expect(viewport.scrollLeft).toBeGreaterThan(0);
+    expect(todo.dragging).toBe(true);
+    const rect = todo.getBoundingClientRect();
+    const pointerX = viewportRect.right - 4;
+    expect(rect.left).toBeCloseTo(originalColumnRect.left + (pointerX - (handleRect.left + 8)), 0);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await settle(board, columns, cards);
+    expect(todo.dragging).toBe(false);
+    expect(board.columns.map((column) => column.value)).toEqual(['todo', 'doing', 'done']);
+    expect(board.shadowRoot?.querySelector('[part="status"]')?.textContent).toContain(
+      'Move canceled',
+    );
+  });
+
   it('supports RTL, narrow containers, localized labels and reduced-motion/forced-colors CSS', async () => {
     await configureLumbreLocalization({ locale: 'es' });
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -311,6 +447,22 @@ describe('lm-kanban in the browser', () => {
     );
     await settle(board, columns, cards);
     expect(columns[1]?.cards.map((card) => card.value)).toEqual(['a', 'd']);
+
+    board.reorderable = true;
+    await settle(board, columns, cards);
+    cards.a!.focus();
+    cards.a!.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowRight',
+        altKey: true,
+        shiftKey: true,
+        bubbles: true,
+        composed: true,
+      }),
+    );
+    await settle(board, columns, cards);
+    expect(board.columns.map((column) => column.value)).toEqual(['doing', 'todo']);
+    expect(document.activeElement).toBe(cards.a);
 
     const columnCss = columnStyles.cssText;
     const cardCss = cardStyles.cssText;

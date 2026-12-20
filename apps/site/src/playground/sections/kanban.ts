@@ -7,6 +7,7 @@ import '@lumbre-ui/components/card';
 import '@lumbre-ui/components/column';
 import '@lumbre-ui/components/kanban';
 import '@lumbre-ui/components/select';
+import '@lumbre-ui/components/switch';
 import type {
   LmBadge,
   LmButton,
@@ -16,6 +17,7 @@ import type {
   LmCard,
   LmColumn,
   LmSelect,
+  LmSwitch,
 } from '@lumbre-ui/components';
 
 const markup = `
@@ -23,9 +25,10 @@ const markup = `
       <h2>Kanban</h2>
       <p class="muted">
         Drag a card from its grip, or focus a card and use Alt+Arrow keys to move it. The board keeps
-        focus on the moved card and announces every move.
+        focus on the moved card and announces every move. With column reordering enabled, drag a
+        column header grip or press Alt+Shift+Arrow to relocate the focused column.
       </p>
-      <lm-kanban id="kanban-demo" label="Sprint board" style="margin-block-start: var(--lm-space-4); max-inline-size: 60rem"></lm-kanban>
+      <lm-kanban id="kanban-demo" label="Sprint board" reorderable style="margin-block-start: var(--lm-space-4); max-inline-size: 60rem"></lm-kanban>
     </section>
 
     <section class="section" data-page="kanban">
@@ -44,6 +47,7 @@ const markup = `
           <option value="3">3</option>
         </lm-select>
         <lm-button id="kanban-add">Add card</lm-button>
+        <lm-switch id="kanban-reorderable" label="Reorder columns" checked></lm-switch>
       </div>
       <p id="kanban-status" class="muted" style="margin-block-start: var(--lm-space-3)"></p>
       <lm-dialog id="kanban-dialog" label="Edit card">
@@ -159,6 +163,7 @@ export function setup(): void {
   const columnSelect = document.querySelector<LmSelect>('#kanban-column-select');
   const wipSelect = document.querySelector<LmSelect>('#kanban-wip');
   const addButton = document.querySelector<HTMLElement>('#kanban-add');
+  const reorderSwitch = document.querySelector<LmSwitch>('#kanban-reorderable');
   const status = document.querySelector<HTMLElement>('#kanban-status');
   const dialog = document.querySelector<LmDialog>('#kanban-dialog');
   const editInput = document.querySelector<LmInput>('#kanban-edit-input');
@@ -361,6 +366,15 @@ export function setup(): void {
   }
 
   renderBoard(restoreColumns());
+  if (reorderSwitch) {
+    reorderSwitch.checked = board.reorderable;
+    reorderSwitch.addEventListener('lm-change', () => {
+      board.reorderable = reorderSwitch.checked;
+      setStatus(
+        reorderSwitch.checked ? 'Column reordering enabled.' : 'Column reordering disabled.',
+      );
+    });
+  }
 
   addButton?.addEventListener('click', addCard);
   saveButton?.addEventListener('click', saveEdit);
@@ -407,6 +421,14 @@ export function setup(): void {
   });
   board.addEventListener('lm-card-activate', (event) => {
     openEdit((event as CustomEvent<{ value: string }>).detail.value);
+  });
+  board.addEventListener('lm-column-move', (event) => {
+    const detail = (event as CustomEvent<{ value: string; to: number; source: string }>).detail;
+    const column = board.columns.find((candidate) => candidate.value === detail.value);
+    setStatus(
+      `${column?.label ?? detail.value} moved to position ${detail.to + 1} (${detail.source}).`,
+    );
+    persist();
   });
   board.addEventListener('lm-column-collapse', (event) => {
     const detail = (event as CustomEvent<{ value: string; collapsed: boolean }>).detail;

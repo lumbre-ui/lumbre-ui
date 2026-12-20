@@ -366,6 +366,58 @@ describe('lm-kanban', () => {
     );
     expect(columns[0]?.shadowRoot?.querySelector('[part="count"]')?.textContent).toContain('1');
   });
+
+  it('keeps column reordering disabled until reorderable and emits cancelable events', async () => {
+    const { board, todo, doing, done, cards } = createBoard();
+    await settle(board, [todo, doing, done], Object.values(cards));
+    const before = vi.fn();
+    const moved = vi.fn();
+    board.addEventListener('lm-before-column-move', before);
+    board.addEventListener('lm-column-move', moved);
+
+    expect(board.moveColumn('todo', 2)).toBe(false);
+    expect(board.columns.map((column) => column.value)).toEqual(['todo', 'doing', 'done']);
+
+    board.reorderable = true;
+    await settle(board, [todo, doing, done], Object.values(cards));
+    expect(board.moveColumn('todo', 2)).toBe(true);
+    await settle(board, [todo, doing, done], Object.values(cards));
+    expect(board.columns.map((column) => column.value)).toEqual(['doing', 'done', 'todo']);
+    expect(board.columns.every((column) => column.dragHandle)).toBe(true);
+    expect(before.mock.calls[0]?.[0]).toMatchObject({
+      cancelable: true,
+      detail: { value: 'todo', from: 0, to: 2, source: 'api' },
+    });
+    expect(moved.mock.calls[0]?.[0]).toMatchObject({
+      cancelable: false,
+      detail: { value: 'todo', from: 0, to: 2, source: 'api' },
+    });
+    expect(board.shadowRoot?.querySelector('[part="status"]')?.textContent).toContain(
+      'Column moved: To do (3/3)',
+    );
+
+    board.addEventListener('lm-before-column-move', (event) => event.preventDefault());
+    expect(board.moveColumn('doing', 1)).toBe(false);
+    await settle(board, [todo, doing, done], Object.values(cards));
+    expect(board.columns.map((column) => column.value)).toEqual(['doing', 'done', 'todo']);
+  });
+
+  it('moves columns with Alt+Shift+Arrow verbs and preserves card focus', async () => {
+    const { board, todo, doing, done, cards } = createBoard();
+    board.reorderable = true;
+    await settle(board, [todo, doing, done], Object.values(cards));
+
+    cards.a!.focus();
+    key(cards.a!, 'ArrowRight', { altKey: true, shiftKey: true });
+    await settle(board, [todo, doing, done], Object.values(cards));
+    expect(board.columns.map((column) => column.value)).toEqual(['doing', 'todo', 'done']);
+    expect(document.activeElement).toBe(cards.a);
+
+    key(cards.a!, 'ArrowLeft', { altKey: true, shiftKey: true });
+    await settle(board, [todo, doing, done], Object.values(cards));
+    expect(board.columns.map((column) => column.value)).toEqual(['todo', 'doing', 'done']);
+    expect(document.activeElement).toBe(cards.a);
+  });
 });
 
 function rect(left: number, top: number, width: number, height: number): DOMRect {
@@ -589,6 +641,55 @@ describe('DndController', () => {
       containerElement: list,
       before: null,
     });
+    controller.destroy();
+  });
+  it('reports scroll offsets during a drag and keeps updating the target', () => {
+    const root = document.createElement('div');
+    const viewport = document.createElement('div');
+    const list = document.createElement('ul');
+    const first = document.createElement('li');
+    const second = document.createElement('li');
+    for (const item of [first, second]) {
+      const handle = document.createElement('span');
+      handle.dataset.dragHandle = '';
+      item.append(handle);
+      list.append(item);
+    }
+    viewport.append(list);
+    root.append(viewport);
+    document.body.append(root);
+    Object.defineProperty(list, 'getBoundingClientRect', {
+      value: () => rect(0, 0, 180, 80),
+    });
+    Object.defineProperty(first, 'getBoundingClientRect', {
+      value: () => rect(0, 0, 180, 40),
+    });
+    Object.defineProperty(second, 'getBoundingClientRect', {
+      value: () => rect(0, 40, 180, 40),
+    });
+
+    const onDragScroll = vi.fn();
+    const controller = new DndController({
+      root,
+      containers: () => [list],
+      items: (container) => [...container.querySelectorAll('li')],
+      containerValue: () => 'list',
+      itemValue: (item) => (item === first ? 'a' : 'b'),
+      scrollContainer: () => viewport,
+      onDragScroll,
+    });
+    const handle = first.querySelector<HTMLElement>('[data-drag-handle]')!;
+    handle.dispatchEvent(pointer('pointerdown', { button: 0, clientX: 20, clientY: 20 }));
+    document.dispatchEvent(pointer('pointermove', { clientX: 20, clientY: 60 }));
+    expect(controller.target?.to.index).toBe(1);
+
+    viewport.scrollTop = 60;
+    viewport.dispatchEvent(new Event('scroll'));
+    expect(onDragScroll).toHaveBeenLastCalledWith(
+      first,
+      expect.objectContaining({ x: 0, y: 60 }),
+      expect.any(Event),
+    );
     controller.destroy();
   });
 });

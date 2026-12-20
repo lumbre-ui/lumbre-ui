@@ -68,6 +68,20 @@ export const kanbanStyles = css`
     display: none;
   }
 
+  .column-drop-indicator {
+    position: absolute;
+    z-index: 60;
+    inline-size: 0.25rem;
+    border-radius: var(--lm-radius-full, 999px);
+    background: var(--lm-color-accent, #4666e0);
+    box-shadow: 0 0 0 1px var(--lm-color-surface, #ffffff);
+    pointer-events: none;
+  }
+
+  .column-drop-indicator[hidden] {
+    display: none;
+  }
+
   .status {
     position: absolute;
     inline-size: 1px;
@@ -81,7 +95,8 @@ export const kanbanStyles = css`
   }
 
   @media (forced-colors: active) {
-    .drop-indicator {
+    .drop-indicator,
+    .column-drop-indicator {
       background: Highlight;
       forced-color-adjust: none;
       box-shadow: none;

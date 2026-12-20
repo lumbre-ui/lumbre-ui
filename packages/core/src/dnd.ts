@@ -73,6 +73,12 @@ export interface DndControllerOptions<
   onDragStart?: (item: TItem, from: DndPosition, start: DndPoint) => void;
   /** Called on every pointer move while dragging. */
   onDragMove?: (item: TItem, event: PointerEvent, start: DndPoint) => void;
+  /**
+   * Called when the viewport scrolls during a drag. `scroll` is the cumulative
+   * scroll offset since the drag started, in CSS pixels, so the host can keep
+   * its drag preview anchored to the pointer.
+   */
+  onDragScroll?: (item: TItem, scroll: DndPoint, event: Event | null) => void;
   /** Called when the candidate target changes. */
   onTargetChange?: (target: DndTarget<TItem, TContainer> | null) => void;
   /** Called on pointerup with the resolved target, or `null` outside one. */
@@ -143,6 +149,10 @@ export class DndController<
   private currentTarget: DndTarget<TItem, TContainer> | null = null;
   private started = false;
   private scrollFrame = 0;
+  private scrollStart: DndPoint = { x: 0, y: 0 };
+  private scrollDelta: DndPoint = { x: 0, y: 0 };
+  private dragScrollElements: HTMLElement[] = [];
+  private scrollListenersBound = false;
 
   constructor(options: DndControllerOptions<TItem, TContainer>) {
     this.options = options;
@@ -184,6 +194,8 @@ export class DndController<
     this.draggingItem = null;
     this.currentTarget = null;
     this.started = false;
+    this.scrollDelta = { x: 0, y: 0 };
+    this.clearScrollListeners();
   }
 
   private orientation(): 'vertical' | 'horizontal' {
@@ -238,6 +250,10 @@ export class DndController<
     this.draggingItem = item;
     this.currentTarget = null;
     this.lastPoint = { x: event.clientX, y: event.clientY };
+    this.dragScrollElements = this.scrollElements();
+    this.scrollStart = this.readScroll();
+    this.scrollDelta = { x: 0, y: 0 };
+    this.bindScrollListeners();
     this.options.onDragStart?.(
       item,
       { container: this.options.containerValue(container), index },
@@ -251,6 +267,86 @@ export class DndController<
     if (!this.started || !item) return;
     this.lastPoint = { x: event.clientX, y: event.clientY };
     this.options.onDragMove?.(item, event, { ...this.startPoint });
+    this.updateTarget();
+  }
+
+  private readScroll(): DndPoint {
+    let x = typeof window !== 'undefined' ? window.scrollX : 0;
+    let y = typeof window !== 'undefined' ? window.scrollY : 0;
+    for (const element of this.dragScrollElements) {
+      x += element.scrollLeft;
+      y += element.scrollTop;
+    }
+    return { x, y };
+  }
+
+  private scrollElements(): HTMLElement[] {
+    const elements: HTMLElement[] = [];
+    const configured = this.options.scrollContainer?.() ?? null;
+    const add = (element: HTMLElement | null): void => {
+      if (element && !elements.includes(element)) elements.push(element);
+    };
+    add(configured);
+    add(this.nearestScrollable());
+    let node: Node | null = this.options.root.parentNode;
+    while (node) {
+      if (node instanceof HTMLElement) {
+        const style = getComputedStyle(node);
+        if (/(auto|scroll)/.test(`${style.overflowX} ${style.overflowY}`)) add(node);
+      }
+      const rootNode = node.getRootNode();
+      node = node.parentNode ?? (rootNode instanceof ShadowRoot ? rootNode.host : null);
+    }
+    return elements;
+  }
+
+  private bindScrollListeners(): void {
+    if (this.scrollListenersBound) return;
+    this.scrollListenersBound = true;
+    for (const element of this.dragScrollElements) {
+      element.addEventListener('scroll', this.handleScroll, { passive: true });
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('scroll', this.handleScroll, true);
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('scroll', this.handleScroll, { passive: true });
+    }
+  }
+
+  private clearScrollListeners(): void {
+    if (!this.scrollListenersBound) {
+      this.dragScrollElements = [];
+      return;
+    }
+    this.scrollListenersBound = false;
+    for (const element of this.dragScrollElements) {
+      element.removeEventListener('scroll', this.handleScroll);
+    }
+    this.dragScrollElements = [];
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('scroll', this.handleScroll, true);
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('scroll', this.handleScroll);
+    }
+  }
+
+  private readonly handleScroll = (event: Event): void => {
+    this.syncScroll(event);
+  };
+
+  private syncScroll(event: Event | null): void {
+    const item = this.draggingItem;
+    if (!this.started || !item) return;
+    const current = this.readScroll();
+    const next = {
+      x: current.x - this.scrollStart.x,
+      y: current.y - this.scrollStart.y,
+    };
+    if (next.x === this.scrollDelta.x && next.y === this.scrollDelta.y) return;
+    this.scrollDelta = next;
+    this.options.onDragScroll?.(item, next, event);
     this.updateTarget();
   }
 
@@ -309,6 +405,7 @@ export class DndController<
 
     const targetItems = this.options.items(container).filter((candidate) => candidate !== item);
     const horizontal = this.orientation() === 'horizontal';
+    const rtl = horizontal && getComputedStyle(container).direction === 'rtl';
     const coordinate = horizontal ? x : y;
     let index = targetItems.length;
     let before: TItem | null = null;
@@ -317,7 +414,9 @@ export class DndController<
       const rect = layoutRect(candidate);
       const start = horizontal ? rect.left : rect.top;
       const size = horizontal ? rect.width : rect.height;
-      if (coordinate < start + size / 2) {
+      const midpoint = start + size / 2;
+      const isBefore = horizontal && rtl ? coordinate > midpoint : coordinate < midpoint;
+      if (isBefore) {
         index = position;
         before = candidate;
         break;
@@ -420,7 +519,7 @@ export class DndController<
         }
       }
 
-      if (scrolled) this.updateTarget();
+      if (scrolled) this.syncScroll(null);
     }
 
     if (this.started) this.scrollFrame = requestAnimationFrame(this.autoScrollTick);

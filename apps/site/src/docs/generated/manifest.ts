@@ -3668,6 +3668,18 @@ export const components: ComponentDoc[] = [
         "description": "Size-container behavior for descendants."
       },
       {
+        "name": "drag-handle",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the built-in column drag handle. `lm-kanban[reorderable]` enables it."
+      },
+      {
+        "name": "dragging",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the column is being dragged. Managed by `lm-kanban`."
+      },
+      {
         "name": "gap",
         "type": "LayoutGap",
         "default": "'md'",
@@ -3728,6 +3740,18 @@ export const components: ComponentDoc[] = [
         "type": "LayoutContainer",
         "default": "'inline-size'",
         "description": "Size-container behavior for descendants."
+      },
+      {
+        "name": "dragging",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the column is being dragged. Managed by `lm-kanban`."
+      },
+      {
+        "name": "dragHandle",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the built-in column drag handle. `lm-kanban[reorderable]` enables it."
       },
       {
         "name": "gap",
@@ -3830,6 +3854,12 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "The card count indicator."
+      },
+      {
+        "name": "drag-handle",
+        "type": "",
+        "default": "",
+        "description": "The column drag handle when provided by `lm-kanban[reorderable]`."
       },
       {
         "name": "empty",
@@ -8351,8 +8381,8 @@ export const components: ComponentDoc[] = [
   {
     "tagName": "lm-kanban",
     "name": "LmKanban",
-    "summary": "Accessible Kanban board with draggable columns and cards.",
-    "description": "A horizontal Kanban board composed of `lm-column` and `lm-card` children.\n\nThe board coordinates pointer drag-and-drop, keyboard moves, roving focus,\naccessible announcements and column collapse. Slots are declarative: the\nhost renders the columns and cards, and the board emits cancelable and pure\nevents so the host can update and persist its model.",
+    "summary": "Accessible Kanban board with draggable cards and optional column reordering.",
+    "description": "A horizontal Kanban board composed of `lm-column` and `lm-card` children.\n\nThe board coordinates pointer drag-and-drop, keyboard moves, roving focus,\naccessible announcements and column collapse. With `reorderable`, columns\ngain a second drag-and-drop layer: pointer relocation from their header\nhandle, `Alt+Shift+ArrowLeft`/`Alt+Shift+ArrowRight` from focused content and\nhorizontal auto-scroll. Slots are declarative: the host renders the columns\nand cards, and the board emits cancelable and pure events so the host can\nupdate and persist its model.",
     "attributes": [
       {
         "name": "announcement",
@@ -8365,6 +8395,12 @@ export const components: ComponentDoc[] = [
         "type": "string",
         "default": "''",
         "description": "Accessible name of the board."
+      },
+      {
+        "name": "reorderable",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables pointer and keyboard relocation/reordering of columns."
       }
     ],
     "properties": [
@@ -8385,6 +8421,12 @@ export const components: ComponentDoc[] = [
         "type": "string",
         "default": "''",
         "description": "Accessible name of the board."
+      },
+      {
+        "name": "reorderable",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables pointer and keyboard relocation/reordering of columns."
       }
     ],
     "events": [
@@ -8393,6 +8435,12 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "Cancelable before a card moves. `detail` has `value`, `from`, `to` and `source`."
+      },
+      {
+        "name": "lm-before-column-move",
+        "type": "",
+        "default": "",
+        "description": "Cancelable before a column moves. `detail` has `value`, `from`, `to` and `source`."
       },
       {
         "name": "lm-card-activate",
@@ -8405,6 +8453,12 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "Emitted after a card moves. `detail` has `value`, `from`, `to` and `source`."
+      },
+      {
+        "name": "lm-column-move",
+        "type": "",
+        "default": "",
+        "description": "Emitted after a column moves. `detail` has `value`, `from`, `to` and `source`."
       }
     ],
     "slots": [
@@ -8429,10 +8483,16 @@ export const components: ComponentDoc[] = [
         "description": "The flex row of columns."
       },
       {
+        "name": "column-drop-indicator",
+        "type": "",
+        "default": "",
+        "description": "The column pointer drop insertion marker."
+      },
+      {
         "name": "drop-indicator",
         "type": "",
         "default": "",
-        "description": "The pointer drop insertion marker."
+        "description": "The card pointer drop insertion marker."
       },
       {
         "name": "scroll",

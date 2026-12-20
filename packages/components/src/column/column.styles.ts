@@ -24,6 +24,18 @@ export const columnStyles = css`
     flex-basis: auto;
   }
 
+  :host([dragging]) {
+    position: relative;
+    z-index: 20;
+    opacity: 0.9;
+    pointer-events: none;
+    cursor: grabbing;
+  }
+
+  :host([dragging]) .base {
+    box-shadow: var(--lm-shadow-md, 0 8px 24px rgb(16 24 40 / 0.18));
+  }
+
   .base {
     display: flex;
     flex: 1;
@@ -80,6 +92,32 @@ export const columnStyles = css`
 
   .collapse[hidden] {
     display: none;
+  }
+
+  .drag-handle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--lm-color-text-muted, #5b6472);
+    cursor: grab;
+    opacity: 0.6;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .drag-handle[hidden] {
+    display: none;
+  }
+
+  .drag-handle:hover {
+    opacity: 0.95;
+  }
+
+  .drag-handle svg {
+    display: block;
+    inline-size: 1rem;
+    block-size: 1rem;
   }
 
   .collapse:hover {
@@ -198,6 +236,11 @@ export const columnStyles = css`
 
     :host([data-drop-blocked]) .base {
       outline-color: CanvasText;
+    }
+
+    :host([dragging]) .base {
+      border-color: Highlight;
+      box-shadow: none;
     }
 
     .collapse:focus-visible {

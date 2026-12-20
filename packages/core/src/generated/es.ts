@@ -167,6 +167,7 @@
 'kanban.column.overLimit': `por encima del límite`,
 'kanban.columnCollapsed': `Columna contraída`,
 'kanban.columnExpanded': `Columna expandida`,
+'kanban.columnMoved': `Columna movida`,
 'kanban.label': `Tablero Kanban`,
 'kanban.moveCanceled': `Movimiento cancelado`,
 'kanban.wipLimit': `Límite WIP alcanzado en`,

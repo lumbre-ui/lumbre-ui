@@ -15106,6 +15106,10 @@
               "name": "collapse"
             },
             {
+              "description": "The column drag handle when provided by `lm-kanban[reorderable]`.",
+              "name": "drag-handle"
+            },
+            {
               "description": "The title wrapper.",
               "name": "heading"
             },
@@ -15249,6 +15253,30 @@
               "description": "Whether the collection card list is hidden.",
               "default": "false",
               "attribute": "collapsed",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "dragHandle",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the built-in column drag handle. `lm-kanban[reorderable]` enables it.",
+              "default": "false",
+              "attribute": "drag-handle",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "dragging",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the column is being dragged. Managed by `lm-kanban`.",
+              "default": "false",
+              "attribute": "dragging",
               "reflects": true
             },
             {
@@ -15443,6 +15471,24 @@
               "description": "Whether the collection card list is hidden.",
               "default": "false",
               "fieldName": "collapsed"
+            },
+            {
+              "name": "drag-handle",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the built-in column drag handle. `lm-kanban[reorderable]` enables it.",
+              "default": "false",
+              "fieldName": "dragHandle"
+            },
+            {
+              "name": "dragging",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the column is being dragged. Managed by `lm-kanban`.",
+              "default": "false",
+              "fieldName": "dragging"
             }
           ],
           "superclass": {
@@ -27714,7 +27760,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A horizontal Kanban board composed of `lm-column` and `lm-card` children.\n\nThe board coordinates pointer drag-and-drop, keyboard moves, roving focus,\naccessible announcements and column collapse. Slots are declarative: the\nhost renders the columns and cards, and the board emits cancelable and pure\nevents so the host can update and persist its model.",
+          "description": "A horizontal Kanban board composed of `lm-column` and `lm-card` children.\n\nThe board coordinates pointer drag-and-drop, keyboard moves, roving focus,\naccessible announcements and column collapse. With `reorderable`, columns\ngain a second drag-and-drop layer: pointer relocation from their header\nhandle, `Alt+Shift+ArrowLeft`/`Alt+Shift+ArrowRight` from focused content and\nhorizontal auto-scroll. Slots are declarative: the host renders the columns\nand cards, and the board emits cancelable and pure events so the host can\nupdate and persist its model.",
           "name": "LmKanban",
           "cssProperties": [
             {
@@ -27740,8 +27786,12 @@
               "name": "board"
             },
             {
-              "description": "The pointer drop insertion marker.",
+              "description": "The card pointer drop insertion marker.",
               "name": "drop-indicator"
+            },
+            {
+              "description": "The column pointer drop insertion marker.",
+              "name": "column-drop-indicator"
             },
             {
               "description": "The polite live region.",
@@ -27765,6 +27815,18 @@
               "description": "Accessible name of the board.",
               "default": "''",
               "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "reorderable",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables pointer and keyboard relocation/reordering of columns.",
+              "default": "false",
+              "attribute": "reorderable",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -27793,6 +27855,14 @@
             },
             {
               "kind": "field",
+              "name": "columnDnd",
+              "type": {
+                "text": "DndController<LmColumn, HTMLElement> | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
               "name": "observer",
               "type": {
                 "text": "MutationObserver | undefined"
@@ -27807,6 +27877,69 @@
               },
               "privacy": "private",
               "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "dragCardStart",
+              "type": {
+                "text": "DndPoint"
+              },
+              "privacy": "private",
+              "default": "{ x: 0, y: 0 }"
+            },
+            {
+              "kind": "field",
+              "name": "dragCardPointer",
+              "type": {
+                "text": "DndPoint"
+              },
+              "privacy": "private",
+              "default": "{ x: 0, y: 0 }"
+            },
+            {
+              "kind": "field",
+              "name": "dragCardScroll",
+              "type": {
+                "text": "DndPoint"
+              },
+              "privacy": "private",
+              "default": "{ x: 0, y: 0 }"
+            },
+            {
+              "kind": "field",
+              "name": "dragColumn",
+              "type": {
+                "text": "LmColumn | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "dragColumnStart",
+              "type": {
+                "text": "DndPoint"
+              },
+              "privacy": "private",
+              "default": "{ x: 0, y: 0 }"
+            },
+            {
+              "kind": "field",
+              "name": "dragColumnPointer",
+              "type": {
+                "text": "DndPoint"
+              },
+              "privacy": "private",
+              "default": "{ x: 0, y: 0 }"
+            },
+            {
+              "kind": "field",
+              "name": "dragColumnScroll",
+              "type": {
+                "text": "DndPoint"
+              },
+              "privacy": "private",
+              "default": "{ x: 0, y: 0 }"
             },
             {
               "kind": "field",
@@ -27894,7 +28027,41 @@
             },
             {
               "kind": "method",
+              "name": "moveColumn",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Moves a column to a zero-based index when `reorderable` is enabled. Emits\nthe same events as user moves and returns whether the move was applied."
+            },
+            {
+              "kind": "method",
               "name": "scrollViewport",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLElement | null"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "boardTrack",
               "privacy": "private",
               "return": {
                 "type": {
@@ -28055,6 +28222,82 @@
               "name": "handleKeydown",
               "privacy": "private",
               "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "columnFromPath",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "LmColumn | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "path",
+                  "type": {
+                    "text": "readonly EventTarget[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "elementInside",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "host",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "element",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "canUseColumnShortcut",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "path",
+                  "type": {
+                    "text": "readonly EventTarget[]"
+                  }
+                },
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmColumn"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "deepActiveElement",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Element | null"
+                }
+              }
             },
             {
               "kind": "method",
@@ -28226,6 +28469,42 @@
             },
             {
               "kind": "method",
+              "name": "moveColumnTo",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmColumn"
+                  }
+                },
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "KanbanMoveSource"
+                  }
+                },
+                {
+                  "name": "focusTarget",
+                  "type": {
+                    "text": "HTMLElement | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "handleDragStart",
               "privacy": "private",
               "return": {
@@ -28238,6 +28517,12 @@
                   "name": "card",
                   "type": {
                     "text": "LmCard"
+                  }
+                },
+                {
+                  "name": "start",
+                  "type": {
+                    "text": "DndPoint"
                   }
                 }
               ]
@@ -28271,6 +28556,40 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "handleDragScroll",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmCard"
+                  }
+                },
+                {
+                  "name": "scroll",
+                  "type": {
+                    "text": "DndPoint"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "applyCardPreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
             },
             {
               "kind": "method",
@@ -28363,6 +28682,178 @@
               }
             },
             {
+              "kind": "method",
+              "name": "handleColumnDragStart",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmColumn"
+                  }
+                },
+                {
+                  "name": "start",
+                  "type": {
+                    "text": "DndPoint"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleColumnDragMove",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmColumn"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                },
+                {
+                  "name": "start",
+                  "type": {
+                    "text": "DndPoint"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleColumnDragScroll",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmColumn"
+                  }
+                },
+                {
+                  "name": "scroll",
+                  "type": {
+                    "text": "DndPoint"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "applyColumnPreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "handleColumnTargetChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "DndTarget<LmColumn, HTMLElement> | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "hideColumnIndicator",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "positionColumnIndicator",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "DndTarget<LmColumn, HTMLElement>"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleColumnDrop",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "DndTarget<LmColumn, HTMLElement> | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleColumnCancel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "handleColumnDragEnd",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
               "kind": "field",
               "name": "handleColumnCollapse",
               "privacy": "private",
@@ -28381,6 +28872,14 @@
             {
               "description": "Emitted when a card is activated. `detail` has `value` and `column`.",
               "name": "lm-card-activate"
+            },
+            {
+              "description": "Cancelable before a column moves. `detail` has `value`, `from`, `to` and `source`.",
+              "name": "lm-before-column-move"
+            },
+            {
+              "description": "Emitted after a column moves. `detail` has `value`, `from`, `to` and `source`.",
+              "name": "lm-column-move"
             }
           ],
           "attributes": [
@@ -28392,6 +28891,15 @@
               "description": "Accessible name of the board.",
               "default": "''",
               "fieldName": "label"
+            },
+            {
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables pointer and keyboard relocation/reordering of columns.",
+              "default": "false",
+              "fieldName": "reorderable"
             },
             {
               "name": "announcement",
@@ -28408,7 +28916,7 @@
           },
           "tagName": "lm-kanban",
           "customElement": true,
-          "summary": "Accessible Kanban board with draggable columns and cards."
+          "summary": "Accessible Kanban board with draggable cards and optional column reordering."
         }
       ],
       "exports": [

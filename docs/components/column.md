@@ -49,17 +49,19 @@ Kanban column:
 
 ### Attributes and properties
 
-| Attribute     | Property      | Type                                                    | Default       | Description                                |
-| ------------- | ------------- | ------------------------------------------------------- | ------------- | ------------------------------------------ |
-| `gap`         | `gap`         | `none \| xs \| sm \| md \| lg \| xl`                    | `md`          | Space between children                     |
-| `align`       | `align`       | `start \| center \| end \| stretch \| baseline`         | `stretch`     | Cross-axis alignment                       |
-| `justify`     | `justify`     | `start \| center \| end \| between \| around \| evenly` | `start`       | Main-axis distribution                     |
-| `container`   | `container`   | `inline-size \| none`                                   | `inline-size` | Size-container behavior                    |
-| `value`       | `value`       | `string`                                                | `""`          | Stable column identifier for kanban events |
-| `label`       | `label`       | `string`                                                | `""`          | Visible and accessible title fallback      |
-| `wip-limit`   | `wipLimit`    | `number`                                                | —             | Maximum cards allowed through kanban drops |
-| `collapsible` | `collapsible` | `boolean`                                               | `false`       | Shows the collection collapse toggle       |
-| `collapsed`   | `collapsed`   | `boolean`                                               | `false`       | Hides the collection card list             |
+| Attribute     | Property      | Type                                                    | Default       | Description                                                       |
+| ------------- | ------------- | ------------------------------------------------------- | ------------- | ----------------------------------------------------------------- |
+| `gap`         | `gap`         | `none \| xs \| sm \| md \| lg \| xl`                    | `md`          | Space between children                                            |
+| `align`       | `align`       | `start \| center \| end \| stretch \| baseline`         | `stretch`     | Cross-axis alignment                                              |
+| `justify`     | `justify`     | `start \| center \| end \| between \| around \| evenly` | `start`       | Main-axis distribution                                            |
+| `container`   | `container`   | `inline-size \| none`                                   | `inline-size` | Size-container behavior                                           |
+| `value`       | `value`       | `string`                                                | `""`          | Stable column identifier for kanban events                        |
+| `label`       | `label`       | `string`                                                | `""`          | Visible and accessible title fallback                             |
+| `wip-limit`   | `wipLimit`    | `number`                                                | —             | Maximum cards allowed through kanban drops                        |
+| `collapsible` | `collapsible` | `boolean`                                               | `false`       | Shows the collection collapse toggle                              |
+| `collapsed`   | `collapsed`   | `boolean`                                               | `false`       | Hides the collection card list                                    |
+| `drag-handle` | `dragHandle`  | `boolean`                                               | `false`       | Shows the column drag handle; enabled by `lm-kanban[reorderable]` |
+| `dragging`    | `dragging`    | `boolean`                                               | `false`       | Reflects pointer relocation state; managed by the board           |
 
 Unknown layout values fall back to the defaults.
 
@@ -88,16 +90,17 @@ Events:
 
 ### Parts
 
-| Part       | Description            |
-| ---------- | ---------------------- |
-| `base`     | Collection surface     |
-| `header`   | Collection header row  |
-| `collapse` | Collapse toggle        |
-| `heading`  | Title wrapper          |
-| `count`    | Card count indicator   |
-| `actions`  | Header actions wrapper |
-| `list`     | Collection card list   |
-| `empty`    | Empty-column message   |
+| Part          | Description            |
+| ------------- | ---------------------- |
+| `base`        | Collection surface     |
+| `header`      | Collection header row  |
+| `collapse`    | Collapse toggle        |
+| `drag-handle` | Column relocation grip |
+| `heading`     | Title wrapper          |
+| `count`       | Card count indicator   |
+| `actions`     | Header actions wrapper |
+| `list`        | Collection card list   |
+| `empty`       | Empty-column message   |
 
 ### CSS custom properties
 
@@ -142,6 +145,9 @@ lm-column {
   items, a count summary for assistive tech, a collapse button with
   `aria-expanded`/`aria-controls`, and an empty message. Collapsed lists become
   `hidden` and `inert`.
+- `lm-kanban[reorderable]` enables `drag-handle` and shows the decorative grip
+  in the header. Relocation keeps focus on the moved column content and is
+  announced by the board's live region.
 - Gap and alignment are visual only; reading order follows the DOM.
 - Flex layout and logical inline sizing mirror in RTL and fill narrow mobile
   containers; the host adds no focus stop or role unless it is in collection
