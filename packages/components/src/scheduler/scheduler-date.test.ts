@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   addSchedulerDays,
   addSchedulerMonths,
@@ -285,6 +285,35 @@ describe('scheduler time zones and DST', () => {
         );
         expect(roundTrip).toBe(instant);
       }
+    }
+  });
+
+  it('rolls an hour-24 projection into the next calendar date consistently', () => {
+    const spy = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatToParts').mockImplementation(
+      () =>
+        [
+          { type: 'year', value: '2026' },
+          { type: 'month', value: '12' },
+          { type: 'day', value: '20' },
+          { type: 'hour', value: '24' },
+          { type: 'minute', value: '0' },
+          { type: 'second', value: '0' },
+          { type: 'literal', value: ', ' },
+        ] as Intl.DateTimeFormatPart[],
+    );
+    try {
+      expect(instantToZonedParts('2026-12-20T23:00:00.000Z', 'UTC')).toMatchObject({
+        year: 2026,
+        month: 12,
+        day: 21,
+        date: '2026-12-21',
+        weekday: 1,
+        hour: 0,
+        minute: 0,
+        offsetMinutes: 60,
+      });
+    } finally {
+      spy.mockRestore();
     }
   });
 

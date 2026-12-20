@@ -382,7 +382,7 @@ Geometry, snapping and layout:
 
 - `SCHEDULER_DAY_MINUTES`, `generateSchedulerTimeSlots`,
   `findSchedulerTimeSlot`, `minutesToPixels`, `pixelsToMinutes`,
-  `pixelsPerMinuteForHeight`, `clipSchedulerMinuteRange`,
+  `pixelsPerMinuteForHeight`, `clampSchedulerMinutes`, `clipSchedulerMinuteRange`,
   `positionSchedulerMinuteRange`
 - `snapSchedulerMinutes`, `snapSchedulerWallMinutes`, `snapSchedulerTimeRange`,
   `moveSchedulerTimeRange`, `resizeSchedulerTimeRange`

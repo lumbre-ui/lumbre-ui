@@ -855,11 +855,14 @@ export function isSchedulerRangeWithinWindows(
   range: SchedulerMinuteRange,
   windows: readonly SchedulerMinuteRange[],
 ): boolean {
-  const clipped = clipSchedulerMinuteRange(range);
-  if (!clipped) return false;
+  if (!range || !Number.isFinite(range.startMinutes) || !Number.isFinite(range.endMinutes)) {
+    return false;
+  }
+  const startMinutes = Math.min(range.startMinutes, range.endMinutes);
+  const endMinutes = Math.max(range.startMinutes, range.endMinutes);
+  if (endMinutes <= startMinutes) return false;
   return mergeSchedulerMinuteRanges(windows).some(
-    (window) =>
-      clipped.startMinutes >= window.startMinutes && clipped.endMinutes <= window.endMinutes,
+    (window) => startMinutes >= window.startMinutes && endMinutes <= window.endMinutes,
   );
 }
 

@@ -452,17 +452,18 @@ function zonedPartsFromMs(instantMs: number, timeZone: string): SchedulerZonedPa
     hour = 0;
     date = addSchedulerDays(date, 1);
   }
+  const dateParts = parseSchedulerDate(date);
   const weekday = schedulerDateWeekday(date);
-  if (weekday === null) return null;
+  if (!dateParts || weekday === null) return null;
   const millisecond = ((Math.trunc(instantMs) % 1000) + 1000) % 1000;
   const localMs = new Date(0);
-  localMs.setUTCFullYear(year, month - 1, day);
+  localMs.setUTCFullYear(dateParts.year, dateParts.month - 1, dateParts.day);
   localMs.setUTCHours(hour, minute, second, millisecond);
   const offsetMinutes = Math.round((localMs.getTime() - instantMs) / 60_000);
   return {
-    year,
-    month,
-    day,
+    year: dateParts.year,
+    month: dateParts.month,
+    day: dateParts.day,
     hour,
     minute,
     second,

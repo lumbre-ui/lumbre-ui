@@ -570,6 +570,16 @@ describe('scheduler clocks, ranges and availability bounds', () => {
     expect(isSchedulerRangeWithinWindows({ startMinutes: 550, endMinutes: 590 }, left)).toBe(true);
     expect(isSchedulerRangeWithinWindows({ startMinutes: 590, endMinutes: 670 }, left)).toBe(false);
     expect(isSchedulerRangeWithinWindows({ startMinutes: 600, endMinutes: 600 }, left)).toBe(false);
+    const fullDay = [{ startMinutes: 0, endMinutes: SCHEDULER_DAY_MINUTES }];
+    expect(
+      isSchedulerRangeWithinWindows({ startMinutes: 1400, endMinutes: 1500 }, fullDay),
+    ).toBe(false);
+    expect(isSchedulerRangeWithinWindows({ startMinutes: -30, endMinutes: 30 }, fullDay)).toBe(
+      false,
+    );
+    expect(
+      isSchedulerRangeWithinWindows({ startMinutes: 0, endMinutes: 1440 }, fullDay),
+    ).toBe(true);
   });
 
   it('resolves working-hour windows per date with all-day defaults', () => {

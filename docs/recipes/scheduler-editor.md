@@ -74,7 +74,9 @@ Convert the draft to absolute ISO instants when saving. The scheduler receives
 the same instant model regardless of the active view time zone:
 
 ```ts
-function draftToEvent(value: EventDraft): SchedulerEvent {
+type DraftConversion = { event: SchedulerEvent } | { error: string };
+
+function draftToEvent(value: EventDraft): DraftConversion {
   const allDay = value.allDay;
   const base = {
     title: value.title.trim(),
@@ -86,18 +88,28 @@ function draftToEvent(value: EventDraft): SchedulerEvent {
 
   if (allDay) {
     return {
-      ...base,
-      id: value.id ?? crypto.randomUUID(),
-      start: value.startDate,
-      end: addSchedulerDays(value.endDate || value.startDate, 1), // store exclusive end
+      event: {
+        ...base,
+        id: value.id ?? crypto.randomUUID(),
+        start: value.startDate,
+        end: addSchedulerDays(value.endDate || value.startDate, 1), // store exclusive end
+      },
     };
   }
 
+  const start = localDateTimeToInstant(value.startDate, value.startTime, value.timeZone);
+  const end = localDateTimeToInstant(value.endDate, value.endTime, value.timeZone);
+  if (!start || !end) {
+    return { error: 'That local time is skipped by a daylight-saving change.' };
+  }
+
   return {
-    ...base,
-    id: value.id ?? crypto.randomUUID(),
-    start: localDateTimeToInstant(value.startDate, value.startTime, value.timeZone),
-    end: localDateTimeToInstant(value.endDate, value.endTime, value.timeZone),
+    event: {
+      ...base,
+      id: value.id ?? crypto.randomUUID(),
+      start,
+      end,
+    },
   };
 }
 ```
@@ -105,8 +117,9 @@ function draftToEvent(value: EventDraft): SchedulerEvent {
 `localDateTimeToInstant` resolves the wall-clock date/time in the selected IANA
 zone with `Intl` and returns an absolute ISO instant or `null` when the local
 time is skipped by a spring-forward transition; repeated fall-back times use the
-earlier occurrence. For all-day events `end` is exclusive, so a one-day event
-ending on the same date is stored as the next calendar date.
+earlier occurrence. `draftToEvent` turns a `null` result into a validation error
+instead of saving an invalid event. For all-day events `end` is exclusive, so a
+one-day event ending on the same date is stored as the next calendar date.
 
 Recurrence is also host-owned. If the editor exposes a repeat rule, store the
 rule or series id in `metadata`, expand instances in the host, and apply the
@@ -258,7 +271,12 @@ the form is clean.
 ```ts
 async function saveDraft() {
   const value = readDraft();
-  const nextEvent = draftToEvent(value);
+  const converted = draftToEvent(value);
+  if ('error' in converted) {
+    showFormError(converted.error); // marks fields invalid and sets error-message
+    return;
+  }
+  const nextEvent = converted.event;
   const error = validateDraft(nextEvent, events, draft?.id);
   if (error) {
     showFormError(error); // marks fields invalid and sets error-message
