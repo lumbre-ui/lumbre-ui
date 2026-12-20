@@ -12,6 +12,10 @@ export type ChartMark =
       opacity?: number;
       /** Overrides the series fill for closed paths; used by sequential scales. */
       fill?: string;
+      /** Overrides the series stroke for open or outlined paths. */
+      stroke?: string;
+      /** Overrides the series stroke dash pattern for open paths. */
+      dash?: string;
     }
   | {
       kind: 'rect';
@@ -50,6 +54,14 @@ export interface ChartScales {
   y?: ChartScale;
 }
 
+/** An axis domain override supplied by a renderer. */
+export interface ChartDomain {
+  min: number;
+  max: number;
+  /** Include zero in the automatic bounds. Defaults to `false` when overridden. */
+  includeZero?: boolean;
+}
+
 /** Colors and helpers shared by every renderer. */
 export interface ChartRenderContext {
   spec: ChartSpec;
@@ -59,13 +71,29 @@ export interface ChartRenderContext {
   colors: readonly string[];
   /** Formats a value with the active locale. */
   formatValue(value: number): string;
+  /** Formats numeric x values (for example dates); defaults to `formatValue`. */
+  formatX?(value: number): string;
+  /** Formats volume values; defaults to the locale number formatter. */
+  formatVolume?(value: number): string;
+  /** Formats percentage values already expressed in percentage points. */
+  formatPercent?(value: number): string;
+}
+
+/** One formatted field in a renderer-provided tooltip. */
+export interface ChartHitDetail {
+  /** Semantic id such as `open`, `high`, `low`, `close`, `change` or `volume`. */
+  id: string;
+  /** Localized label supplied by the renderer. */
+  label: string;
+  /** Value formatted with the active locale formatters. */
+  value: string;
 }
 
 /** A datum under the pointer. */
 export interface ChartHit {
   /** Series index in the spec. */
   series: number;
-  /** Point index inside the series. */
+  /** Point index inside the series or OHLC array. */
   index: number;
   /** Data-space x value of the hit point. */
   dataX?: number;
@@ -73,6 +101,10 @@ export interface ChartHit {
   /** Position in frame coordinates. */
   x: number;
   y: number;
+  /** Structured fields for a multi-field tooltip, localized by the host. */
+  details?: readonly ChartHitDetail[];
+  /** Non-color direction cue shown as a glyph in the tooltip. */
+  direction?: 'up' | 'down' | 'neutral';
 }
 
 /** One legend entry. */
@@ -84,6 +116,30 @@ export interface ChartLegendItem {
   /** Swatch opacity in the 0–1 range; used by sequential scales. */
   opacity?: number;
   pattern?: ChartPattern;
+}
+
+/** One column of a renderer-provided accessible table. */
+export interface ChartTableColumn {
+  /** Semantic id used by the host to localize known labels. */
+  id: string;
+  /** Optional already-localized label; overrides the host lookup. */
+  label?: string;
+}
+
+/** One row of a renderer-provided accessible table. */
+export interface ChartTableRow {
+  /** Row header text, usually the interval or category. */
+  header: string;
+  /** Raw cell values; numbers are formatted by the host with `formatValue`. */
+  cells: readonly (number | string | null | undefined)[];
+}
+
+/** Structured accessible table model returned by a renderer. */
+export interface ChartTableModel {
+  columns: readonly ChartTableColumn[];
+  rows: readonly ChartTableRow[];
+  /** Header of the row-label column; defaults to the chart x label or `Value`. */
+  rowHeader?: ChartTableColumn;
 }
 
 /**
@@ -99,6 +155,10 @@ export interface ChartRenderer {
   axes?: 'xy' | 'polar' | 'matrix' | 'none';
   /** Whether this renderer can plot the spec. Defaults to `true`. */
   test?(spec: ChartSpec): boolean;
+  /** Optional value-axis domain override, including zero-inclusion policy. */
+  valueDomain?(spec: ChartSpec): ChartDomain | undefined;
+  /** Optional numeric x-axis domain override. */
+  xDomain?(spec: ChartSpec): ChartDomain | undefined;
   /** Pure geometry for the given spec. */
   layout(context: ChartRenderContext): ChartGeometry;
   /** Optional pointer probe used by the tooltip. */
@@ -110,6 +170,10 @@ export interface ChartRenderer {
   ): ChartHit | null;
   /** Optional legend model; defaults to one entry per series. */
   legend?(context: ChartRenderContext): readonly ChartLegendItem[];
+  /** Optional accessible description; the host localizes or reads it as-is. */
+  description?(context: ChartRenderContext): string;
+  /** Optional structured table; the host resolves labels and formats cells. */
+  table?(context: ChartRenderContext): ChartTableModel | undefined;
 }
 
 const globalRenderers = new Map<string, ChartRenderer>();

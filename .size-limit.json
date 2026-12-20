@@ -102,6 +102,12 @@
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
+    "name": "lm-financial-chart",
+    "path": "packages/components/dist/financial-chart/index.js",
+    "limit": "12 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
     "name": "lm-chart/renderers/xy",
     "path": "packages/components/dist/chart/renderers/xy/index.js",
     "limit": "2 kB",
@@ -126,6 +132,12 @@
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
+    "name": "lm-chart/renderers/finance",
+    "path": "packages/components/dist/chart/renderers/finance/index.js",
+    "limit": "4 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
     "name": "lm-chart/projections",
     "path": "packages/components/dist/chart/projections/index.js",
     "limit": "2 kB",
@@ -134,7 +146,7 @@
   {
     "name": "lm-chart/renderers/all",
     "path": "packages/components/dist/chart/renderers/all/index.js",
-    "limit": "4 kB",
+    "limit": "8 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {

@@ -30,6 +30,7 @@ export const PLAYGROUND_SECTION_BY_SLUG: Record<string, string> = {
   editor: 'editors',
   'empty-state': 'empty-state',
   field: 'field-form',
+  'financial-chart': 'financial-chart',
   'file-icon': 'file-icon',
   'file-picker': 'file-picker',
   'file-preview': 'file-preview',

@@ -4,6 +4,7 @@ import type { LmCode } from '@lumbre-ui/components/code';
 import '@lumbre-ui/components/code';
 import type { LmCodeEditor } from '@lumbre-ui/components/code-editor';
 import type { LmConsole } from '@lumbre-ui/components/console';
+import type { LmFinancialChart } from '@lumbre-ui/components/financial-chart';
 import type { LmFilePreview } from '@lumbre-ui/components/file-preview';
 import type { LmImageEditor } from '@lumbre-ui/components/image-editor';
 import type { LmMarkdown } from '@lumbre-ui/components/markdown';
@@ -49,6 +50,7 @@ const entries = {
   editor: () => import('@lumbre-ui/components/editor'),
   'empty-state': () => import('@lumbre-ui/components/empty-state'),
   field: () => import('@lumbre-ui/components/field'),
+  'financial-chart': () => import('@lumbre-ui/components/financial-chart'),
   'file-icon': () => import('@lumbre-ui/components/file-icon'),
   'file-picker': () => import('@lumbre-ui/components/file-picker'),
   'file-preview': () => import('@lumbre-ui/components/file-preview'),
@@ -332,6 +334,22 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
       <input type="email" name="email" />
     </lm-field>`,
     load: entries.field,
+  },
+  'financial-chart': {
+    markup: `<lm-financial-chart label="ACME daily" x-label="Session" y-label="Price" style="max-inline-size: 40rem"></lm-financial-chart>`,
+    load: entries['financial-chart'],
+    setup: (root) => {
+      const chart = root.querySelector<LmFinancialChart>('lm-financial-chart');
+      if (!chart) return;
+      chart.ohlc = [
+        { x: 10, open: 100, high: 108, low: 98, close: 105, volume: 1200 },
+        { x: 20, open: 105, high: 106, low: 96, close: 99, volume: 900 },
+        { x: 30, open: 99, high: 112, low: 99, close: 110, volume: 1500 },
+      ];
+      chart.formatX = (value) => `Day ${value}`;
+      chart.formatValue = (value) => `$${value}`;
+      chart.formatVolume = (value) => `${value} sh`;
+    },
   },
   'file-icon': {
     markup: `<lm-file-icon name="report.final.pdf" mime-type="application/pdf" label="PDF report"></lm-file-icon>`,

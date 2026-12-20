@@ -36,6 +36,7 @@ export const TABBED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   'components/file-icon',
   'components/file-picker',
   'components/file-preview',
+  'components/financial-chart',
   'components/flag',
   'components/form',
   'components/format-bytes',

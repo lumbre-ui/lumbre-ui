@@ -85,7 +85,7 @@ export const chartStyles = css`
     box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
     font-size: var(--lm-text-xs-size, 0.75rem);
     line-height: var(--lm-text-xs-line, 1rem);
-    white-space: nowrap;
+    white-space: pre-line;
     pointer-events: none;
     transform: translate(-50%, calc(-100% - 0.5rem));
   }
@@ -162,7 +162,8 @@ export const chartStyles = css`
     color: var(--lm-color-text-muted, #6b7486);
   }
 
-  .table {
+  .table,
+  .description {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -174,7 +175,8 @@ export const chartStyles = css`
     border: 0;
   }
 
-  :host([loading]) .plot {
+  :host([loading]) .plot,
+  :host([error]) .plot {
     opacity: 0.4;
   }
 
@@ -183,9 +185,14 @@ export const chartStyles = css`
       stroke: CanvasText;
     }
 
-    .mark {
+    .mark,
+    path.mark:not([fill='none']) {
       forced-color-adjust: none;
       stroke: CanvasText;
+    }
+
+    .mark:not([fill='none']) {
+      fill: CanvasText;
     }
 
     .legend-swatch {

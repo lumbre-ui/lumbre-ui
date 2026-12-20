@@ -24,6 +24,7 @@ export * from './dropzone/index.js';
 export * from './empty-state/index.js';
 export * from './editor/index.js';
 export * from './field/index.js';
+export * from './financial-chart/index.js';
 export * from './file-icon/index.js';
 export * from './file-picker/index.js';
 export * from './file-preview/index.js';

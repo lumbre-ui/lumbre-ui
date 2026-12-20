@@ -72,7 +72,12 @@ const SURFACES = [
     entry: 'chart/index.ts',
     module: 'chart/renderers/xy/index.ts',
     forbidden: ['/renderers/'],
-    subpaths: ['chart/renderers/xy', 'chart/renderers/polar', 'chart/renderers/all'],
+    subpaths: [
+      'chart/renderers/xy',
+      'chart/renderers/polar',
+      'chart/renderers/all',
+      'chart/renderers/finance',
+    ],
   },
 ] as const;
 

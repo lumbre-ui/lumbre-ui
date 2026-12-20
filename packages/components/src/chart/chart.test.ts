@@ -9,6 +9,7 @@ import { barChartRenderer, lineChartRenderer } from './renderers/xy/index.js';
 import { pieChartRenderer } from './renderers/polar/index.js';
 import { heatmapChartRenderer } from './renderers/heatmap/index.js';
 import { choroplethChartRenderer } from './renderers/choropleth/index.js';
+import { candlestickChartRenderer, ohlcChartRenderer } from './renderers/finance/index.js';
 import { equirectangularProjection } from './projections/index.js';
 
 const CATEGORIES = ['Q1', 'Q2', 'Q3'];
@@ -30,12 +31,18 @@ function marks(chart: LmChart): NodeListOf<Element> {
 }
 
 afterEach(() => {
-  unregisterChartRenderer('line');
-  unregisterChartRenderer('bar');
-  unregisterChartRenderer('pie');
-  unregisterChartRenderer('heatmap');
-  unregisterChartRenderer('choropleth');
-  unregisterChartRenderer('custom');
+  for (const id of [
+    'line',
+    'bar',
+    'pie',
+    'heatmap',
+    'choropleth',
+    'candlestick',
+    'ohlc',
+    'custom',
+  ]) {
+    unregisterChartRenderer(id);
+  }
   document.body.replaceChildren();
 });
 
@@ -504,5 +511,213 @@ describe('lm-chart', () => {
     chart.grid = false;
     await chart.updateComplete;
     expect(chart.shadowRoot?.querySelectorAll('.grid-line')).toHaveLength(0);
+  });
+
+  it('draws horizontal bars with categories on the y axis and value ticks on x', async () => {
+    registerChartRenderer(barChartRenderer);
+    const chart = createChart();
+    chart.type = 'bar';
+    chart.orientation = 'horizontal';
+    chart.categories = ['Platform', 'Growth', 'Support'];
+    chart.series = [{ id: 'revenue', label: 'Revenue', values: [42, 28, 18] }];
+    await chart.updateComplete;
+
+    const rects = [...(chart.shadowRoot?.querySelectorAll('rect[part~="mark"]') ?? [])];
+    expect(rects).toHaveLength(3);
+    for (const rect of rects) {
+      expect(Number(rect.getAttribute('width'))).toBeGreaterThan(
+        Number(rect.getAttribute('height')),
+      );
+    }
+    const yTicks = [...(chart.shadowRoot?.querySelectorAll('.tick-y') ?? [])].map((tick) =>
+      tick.textContent?.trim(),
+    );
+    expect(yTicks).toEqual(['Platform', 'Growth', 'Support']);
+    const xTicks = [...(chart.shadowRoot?.querySelectorAll('.tick-x') ?? [])].map((tick) =>
+      tick.textContent?.trim(),
+    );
+    expect(xTicks).toContain('0');
+    expect(xTicks).not.toContain('Platform');
+    const grid = [...(chart.shadowRoot?.querySelectorAll('.grid-line') ?? [])];
+    expect(grid.length).toBeGreaterThan(0);
+    expect(grid[0]?.getAttribute('x1')).toBe(grid[0]?.getAttribute('x2'));
+  });
+
+  it('formats percent ticks for stacked horizontal bars', async () => {
+    registerChartRenderer(barChartRenderer);
+    const chart = createChart();
+    chart.type = 'bar';
+    chart.orientation = 'horizontal';
+    chart.stack = 'percent';
+    chart.categories = ['A', 'B'];
+    chart.series = [
+      { label: 'One', values: [3, 1] },
+      { label: 'Two', values: [1, 3] },
+    ];
+    await chart.updateComplete;
+
+    const xTicks = [...(chart.shadowRoot?.querySelectorAll('.tick-x') ?? [])].map(
+      (tick) => tick.textContent?.trim() ?? '',
+    );
+    expect(xTicks.length).toBeGreaterThan(0);
+    expect(xTicks.every((tick) => tick.endsWith('%'))).toBe(true);
+  });
+});
+
+const OHLC = [
+  { x: 10, open: 100, high: 108, low: 98, close: 105, volume: 1200 },
+  { x: 20, open: 105, high: 106, low: 96, close: 99, volume: 900 },
+  { x: 30, open: 99, high: 112, low: 99, close: 110, volume: 1500 },
+  { x: 40, open: 110, high: 115, low: 107, close: 113 },
+];
+
+describe('lm-chart finance renderers', () => {
+  it('renders a candlestick without series, with description, legend and OHLC table', async () => {
+    registerChartRenderer(candlestickChartRenderer);
+    const chart = createChart();
+    chart.type = 'candlestick';
+    chart.series = [];
+    chart.ohlc = OHLC;
+    chart.label = 'ACME daily';
+    chart.formatValue = (value) => `$${value}`;
+    chart.formatX = (value) => `T${value}`;
+    chart.formatVolume = (value) => `${value} sh`;
+    await chart.updateComplete;
+
+    expect(marks(chart)).toHaveLength(8);
+    expect(chart.shadowRoot?.querySelectorAll('[part~="legend-item"]')).toHaveLength(2);
+    expect(
+      [...(chart.shadowRoot?.querySelectorAll('[part~="axis"]') ?? [])].map((tick) =>
+        tick.textContent?.trim(),
+      ),
+    ).toContain('T10');
+    const description = chart.shadowRoot?.querySelector('[part~="description"]');
+    expect(description?.textContent?.trim()).toBe('Candlestick OHLC chart');
+    const figure = chart.shadowRoot?.querySelector('[part~="base"]');
+    expect(figure?.getAttribute('aria-describedby')).toBe(description?.id);
+    const headers = [...(chart.shadowRoot?.querySelectorAll('thead th') ?? [])].map((cell) =>
+      cell.textContent?.trim(),
+    );
+    expect(headers).toEqual(['Interval', 'Open', 'High', 'Low', 'Close', 'Change', 'Volume']);
+    const rows = [...(chart.shadowRoot?.querySelectorAll('tbody tr') ?? [])].map((row) =>
+      [...row.children].map((cell) => cell.textContent?.trim()),
+    );
+    expect(rows[0]).toEqual(['T10', '$100', '$108', '$98', '$105', '+5%', '1200 sh']);
+    expect(rows[3]?.[6]).toBe('');
+  });
+
+  it('shows OHLC, change, volume and a direction glyph in the tooltip', async () => {
+    registerChartRenderer(candlestickChartRenderer);
+    const chart = createChart();
+    chart.type = 'candlestick';
+    chart.series = [];
+    chart.ohlc = OHLC;
+    chart.formatValue = (value) => `$${value}`;
+    chart.formatX = (value) => `T${value}`;
+    chart.formatVolume = (value) => `${value} sh`;
+    await chart.updateComplete;
+
+    const plot = chart.shadowRoot?.querySelector<HTMLElement>('.plot');
+    const tooltip = chart.shadowRoot?.querySelector<HTMLElement>('[part~="tooltip"]');
+    const wick = chart.shadowRoot?.querySelector('path[part~="mark"]');
+    if (!plot || !tooltip || !wick) return;
+    plot.getBoundingClientRect = () =>
+      ({
+        x: 0,
+        y: 0,
+        left: 0,
+        top: 0,
+        right: 720,
+        bottom: 360,
+        width: 720,
+        height: 360,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    const match = /^M([\d.]+)\s/.exec(wick.getAttribute('d') ?? '');
+    expect(match).not.toBeNull();
+    const x = Number(match?.[1]);
+    plot.dispatchEvent(new MouseEvent('pointermove', { clientX: x, clientY: 180, bubbles: true }));
+    expect(tooltip.hidden).toBe(false);
+    expect(tooltip.textContent).toContain('T10 · ▲');
+    expect(tooltip.textContent).toContain('Open: $100');
+    expect(tooltip.textContent).toContain('High: $108');
+    expect(tooltip.textContent).toContain('Low: $98');
+    expect(tooltip.textContent).toContain('Close: $105');
+    expect(tooltip.textContent).toContain('Change: +5%');
+    expect(tooltip.textContent).toContain('Volume: 1200 sh');
+  });
+
+  it('clips OHLC marks to xMin and xMax while keeping every table row', async () => {
+    registerChartRenderer(candlestickChartRenderer);
+    const chart = createChart();
+    chart.type = 'candlestick';
+    chart.series = [];
+    chart.ohlc = OHLC;
+    chart.formatX = (value) => `T${value}`;
+    await chart.updateComplete;
+    expect(marks(chart)).toHaveLength(8);
+
+    chart.xMin = 15;
+    chart.xMax = 35;
+    await chart.updateComplete;
+    expect(marks(chart)).toHaveLength(4);
+    const rows = chart.shadowRoot?.querySelectorAll('tbody tr');
+    expect(rows).toHaveLength(4);
+  });
+
+  it('supports the OHLC variant and invalid or empty OHLC states', async () => {
+    registerChartRenderer(ohlcChartRenderer);
+    const chart = createChart();
+    chart.type = 'ohlc';
+    chart.series = [];
+    chart.ohlc = OHLC;
+    await chart.updateComplete;
+    expect(marks(chart)).toHaveLength(4);
+
+    registerChartRenderer(candlestickChartRenderer);
+    chart.type = 'candlestick';
+    chart.ohlc = [{ x: 0, open: 10, high: 9, low: 11, close: 10 }];
+    await chart.updateComplete;
+    expect(chart.shadowRoot?.querySelector('[part~="message"]')?.textContent).toContain('No data');
+    expect(chart.shadowRoot?.querySelector('table')).toBeNull();
+  });
+
+  it('shows localized text error messages instead of the plot data', async () => {
+    registerChartRenderer(candlestickChartRenderer);
+    const chart = createChart();
+    chart.type = 'candlestick';
+    chart.series = [];
+    chart.ohlc = OHLC;
+    chart.error = true;
+    await chart.updateComplete;
+
+    const message = chart.shadowRoot?.querySelector('[part~="message"]');
+    expect(message?.textContent).toBe('Unable to load chart data');
+    expect(chart.shadowRoot?.querySelector('table')).toBeNull();
+    expect(chart.shadowRoot?.querySelector('[part~="legend"]')).toBeNull();
+  });
+
+  it('updates the table and marks when live OHLC data changes', async () => {
+    registerChartRenderer(candlestickChartRenderer);
+    const chart = createChart();
+    chart.type = 'candlestick';
+    chart.series = [];
+    chart.ohlc = OHLC;
+    chart.formatValue = (value) => `$${value}`;
+    await chart.updateComplete;
+    const lastCell = (): string | undefined =>
+      [...(chart.shadowRoot?.querySelectorAll('tbody tr') ?? [])]
+        .at(-1)
+        ?.querySelectorAll('td')[3]
+        ?.textContent?.trim();
+    expect(lastCell()).toBe('$113');
+
+    const updated = OHLC.map((point, index) =>
+      index === OHLC.length - 1 ? { ...point, close: 118, high: 119 } : point,
+    );
+    chart.ohlc = updated;
+    await chart.updateComplete;
+    expect(lastCell()).toBe('$118');
+    expect(marks(chart)).toHaveLength(8);
   });
 });

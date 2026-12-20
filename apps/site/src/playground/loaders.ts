@@ -21,6 +21,7 @@ export const SECTION_LOADERS: Record<string, () => Promise<SectionModule>> = {
   editors: () => import('./sections/editors.js'),
   'empty-state': () => import('./sections/empty-state.js'),
   'field-form': () => import('./sections/field-form.js'),
+  'financial-chart': () => import('./sections/financial-chart.js'),
   'file-icon': () => import('./sections/file-icon.js'),
   'file-picker': () => import('./sections/file-picker.js'),
   'file-preview': () => import('./sections/file-preview.js'),

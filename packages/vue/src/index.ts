@@ -28,6 +28,7 @@ export { Field, type FieldElement } from './field.js';
 export { FileIcon, type FileIconElement } from './file-icon.js';
 export { FilePicker, type FilePickerElement } from './file-picker.js';
 export { FilePreview, type FilePreviewElement } from './file-preview.js';
+export { FinancialChart, type FinancialChartElement } from './financial-chart.js';
 export { Flag, type FlagElement } from './flag.js';
 export { Form, type FormElement } from './form.js';
 export { FormatBytes, type FormatBytesElement } from './format-bytes.js';

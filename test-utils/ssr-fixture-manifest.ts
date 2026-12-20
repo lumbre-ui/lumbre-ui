@@ -72,6 +72,18 @@ export const SSR_FIXTURE_MANIFEST: Record<string, SsrFixtureManifest> = {
     },
   },
   field: { tag: 'lm-field', entry: 'field' },
+  'financial-chart': {
+    tag: 'lm-financial-chart',
+    entry: 'financial-chart',
+    properties: {
+      label: 'ACME daily',
+      ohlc: [
+        { x: 10, open: 100, high: 108, low: 98, close: 105, volume: 1200 },
+        { x: 20, open: 105, high: 106, low: 96, close: 99, volume: 900 },
+        { x: 30, open: 99, high: 112, low: 99, close: 110, volume: 1500 },
+      ],
+    },
+  },
   'file-picker': { tag: 'lm-file-picker', entry: 'file-picker' },
   'file-icon': { tag: 'lm-file-icon', entry: 'file-icon' },
   'file-preview': { tag: 'lm-file-preview', entry: 'file-preview' },
