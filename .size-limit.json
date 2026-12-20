@@ -126,6 +126,18 @@
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
+    "name": "lm-chart/renderers/bento",
+    "path": "packages/components/dist/chart/renderers/bento/index.js",
+    "limit": "2 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
+    "name": "lm-chart/renderers/radar",
+    "path": "packages/components/dist/chart/renderers/radar/index.js",
+    "limit": "3 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
     "name": "lm-chart/projections",
     "path": "packages/components/dist/chart/projections/index.js",
     "limit": "2 kB",
@@ -134,7 +146,7 @@
   {
     "name": "lm-chart/renderers/all",
     "path": "packages/components/dist/chart/renderers/all/index.js",
-    "limit": "4 kB",
+    "limit": "7 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {

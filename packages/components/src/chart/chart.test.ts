@@ -9,6 +9,8 @@ import { barChartRenderer, lineChartRenderer } from './renderers/xy/index.js';
 import { pieChartRenderer } from './renderers/polar/index.js';
 import { heatmapChartRenderer } from './renderers/heatmap/index.js';
 import { choroplethChartRenderer } from './renderers/choropleth/index.js';
+import { bentoChartRenderer } from './renderers/bento/index.js';
+import { radarChartRenderer } from './renderers/radar/index.js';
 import { equirectangularProjection } from './projections/index.js';
 
 const CATEGORIES = ['Q1', 'Q2', 'Q3'];
@@ -35,6 +37,8 @@ afterEach(() => {
   unregisterChartRenderer('pie');
   unregisterChartRenderer('heatmap');
   unregisterChartRenderer('choropleth');
+  unregisterChartRenderer('bento');
+  unregisterChartRenderer('radar');
   unregisterChartRenderer('custom');
   document.body.replaceChildren();
 });
@@ -504,5 +508,269 @@ describe('lm-chart', () => {
     chart.grid = false;
     await chart.updateComplete;
     expect(chart.shadowRoot?.querySelectorAll('.grid-line')).toHaveLength(0);
+  });
+
+  it('supports generic renderer padding, radius, labels, description, table and share tooltips', async () => {
+    const custom: ChartRenderer = {
+      id: 'custom',
+      axes: 'none',
+      padding: { top: 10, right: 15, bottom: 20, left: 25 },
+      layout: ({ frame }) => ({
+        marks: [
+          {
+            kind: 'rect',
+            x: frame.plot.x + 5,
+            y: frame.plot.y + 5,
+            width: 100,
+            height: 80,
+            radius: 6,
+            series: 0,
+            fill: 'var(--lm-color-chart-2)',
+          },
+        ],
+        labels: [
+          {
+            kind: 'category',
+            category: 0,
+            box: { x: frame.plot.x, y: frame.plot.y, width: 100, height: 30 },
+          },
+          {
+            kind: 'value',
+            category: 0,
+            series: 0,
+            box: { x: frame.plot.x + 110, y: frame.plot.y, width: 60, height: 30 },
+            align: 'center',
+            baseline: 'middle',
+          },
+        ],
+      }),
+      hitTest: (_context, _geometry, x, y) => ({
+        index: 0,
+        dataX: 0,
+        value: 42,
+        share: 0.25,
+        x,
+        y,
+      }),
+      table: () => ({
+        columns: [{ kind: 'value', series: 0 }, { kind: 'share' }],
+        rows: [
+          {
+            category: 0,
+            cells: [
+              { kind: 'value', series: 0, index: 0 },
+              { kind: 'share', share: 0.25 },
+            ],
+          },
+        ],
+        footer: [
+          { kind: 'total', value: 42 },
+          { kind: 'share', share: 1 },
+        ],
+      }),
+      description: () => 'Custom accessible description',
+    };
+    const chart = createChart();
+    chart.type = 'custom';
+    chart.series = [{ id: 'value', label: 'Value', values: [10] }];
+    chart.categories = ['Q1'];
+    chart.renderers = [custom];
+    await chart.updateComplete;
+
+    const rect = chart.shadowRoot?.querySelector('rect[part~="mark"]');
+    expect(Number(rect?.getAttribute('x'))).toBe(30);
+    expect(Number(rect?.getAttribute('y'))).toBe(15);
+    expect(rect?.getAttribute('rx')).toBe('6');
+    expect(rect?.getAttribute('ry')).toBe('6');
+
+    const labels = [...(chart.shadowRoot?.querySelectorAll('[part~="label"]') ?? [])];
+    const label = labels[0];
+    expect(label?.textContent?.trim()).toBe('Q1');
+    expect(chart.shadowRoot?.querySelector('[part~="plot"]')?.getAttribute('aria-hidden')).toBe(
+      'true',
+    );
+    expect(Number.parseFloat((label as HTMLElement | null)?.style.left ?? '')).toBeCloseTo(3.47, 2);
+    expect(labels[1]?.textContent?.trim()).toBe('10');
+    expect((labels[1] as HTMLElement | undefined)?.style.justifyContent).toBe('center');
+
+    const base = chart.shadowRoot?.querySelector('[part~="base"]');
+    expect(base?.getAttribute('aria-describedby')).toBe('chart-description');
+    expect(chart.shadowRoot?.querySelector('#chart-description')?.textContent).toContain(
+      'Custom accessible description',
+    );
+
+    const headers = [...(chart.shadowRoot?.querySelectorAll('thead th') ?? [])].map((cell) =>
+      cell.textContent?.trim(),
+    );
+    expect(headers).toEqual(['Category', 'Value', 'Share']);
+    const cells = [...(chart.shadowRoot?.querySelectorAll('tbody td') ?? [])].map((cell) =>
+      cell.textContent?.trim(),
+    );
+    expect(cells).toEqual(['10', '25%']);
+    const footer = [...(chart.shadowRoot?.querySelectorAll('tfoot th, tfoot td') ?? [])].map(
+      (cell) => cell.textContent?.trim(),
+    );
+    expect(footer).toEqual(['Total', '42', '100%']);
+
+    chart.description = 'User description';
+    await chart.updateComplete;
+    expect(chart.shadowRoot?.querySelector('#chart-description')?.textContent).toBe(
+      'User description',
+    );
+  });
+
+  it('keeps structured table shares finite and supports blank cells', async () => {
+    const custom: ChartRenderer = {
+      id: 'custom',
+      layout: () => ({ marks: [] }),
+      table: () => ({
+        columns: [{ kind: 'share' }],
+        rows: [{ category: 0, cells: [{ kind: 'blank' }] }],
+      }),
+    };
+    const chart = createChart();
+    chart.type = 'custom';
+    chart.series = [{ id: 'x', label: 'X', values: [1] }];
+    chart.categories = ['A'];
+    chart.renderers = [custom];
+    await chart.updateComplete;
+    expect(chart.shadowRoot?.querySelector('tbody td')?.textContent).toBe('');
+  });
+
+  it('renders bento tiles with proportional marks, labels, legend, table and tooltip', async () => {
+    registerChartRenderer(bentoChartRenderer);
+    const chart = createChart();
+    chart.type = 'bento';
+    chart.label = 'Traffic by channel';
+    chart.categories = ['Catalog', 'API', 'Search', 'Storage', 'Other'];
+    chart.series = [{ id: 'usage', label: 'Usage', values: [50, 12.5, 12.5, 12.5, 12.5] }];
+    await chart.updateComplete;
+
+    const rects = [...(chart.shadowRoot?.querySelectorAll('rect[part~="mark"]') ?? [])];
+    expect(rects).toHaveLength(5);
+    expect(rects[0]?.getAttribute('rx')).not.toBeNull();
+    {
+      const labels = [...(chart.shadowRoot?.querySelectorAll('[part~="label"]') ?? [])];
+      expect(labels.length).toBeGreaterThan(0);
+      expect(labels.some((label) => label.textContent?.includes('%'))).toBe(true);
+      expect(labels[0]?.textContent).toBeTruthy();
+    }
+
+    expect(chart.shadowRoot?.querySelectorAll('[part~="legend-item"]')).toHaveLength(5);
+    expect(chart.shadowRoot?.querySelectorAll('.tick')).toHaveLength(0);
+    expect(chart.shadowRoot?.querySelectorAll('.grid-line')).toHaveLength(0);
+
+    const base = chart.shadowRoot?.querySelector('[part~="base"]');
+    expect(base?.getAttribute('aria-label')).toBe('Traffic by channel');
+    expect(base?.getAttribute('aria-describedby')).toBe('chart-description');
+    expect(chart.shadowRoot?.querySelector('#chart-description')?.textContent).toContain('area');
+
+    const headers = [...(chart.shadowRoot?.querySelectorAll('thead th') ?? [])].map((cell) =>
+      cell.textContent?.trim(),
+    );
+    expect(headers).toEqual(['Category', 'Usage', 'Share']);
+    const rows = [...(chart.shadowRoot?.querySelectorAll('tbody tr') ?? [])].map((row) =>
+      [...row.children].map((cell) => cell.textContent?.trim()),
+    );
+    expect(rows).toEqual([
+      ['Catalog', '50', '50%'],
+      ['API', '12.5', '13%'],
+      ['Search', '12.5', '13%'],
+      ['Storage', '12.5', '13%'],
+      ['Other', '12.5', '13%'],
+    ]);
+    const footer = [...(chart.shadowRoot?.querySelectorAll('tfoot th, tfoot td') ?? [])].map(
+      (cell) => cell.textContent?.trim(),
+    );
+    expect(footer).toEqual(['Total', '100', '100%']);
+
+    const plot = chart.shadowRoot?.querySelector<HTMLElement>('.plot');
+    const tooltip = chart.shadowRoot?.querySelector<HTMLElement>('[part~="tooltip"]');
+    const first = rects[0];
+    if (!plot || !tooltip || !first) return;
+    plot.getBoundingClientRect = () =>
+      ({
+        x: 0,
+        y: 0,
+        left: 0,
+        top: 0,
+        right: 720,
+        bottom: 360,
+        width: 720,
+        height: 360,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    const x = Number(first.getAttribute('x')) + Number(first.getAttribute('width')) / 2;
+    const y = Number(first.getAttribute('y')) + Number(first.getAttribute('height')) / 2;
+    plot.dispatchEvent(new MouseEvent('pointermove', { clientX: x, clientY: y, bubbles: true }));
+    expect(tooltip.hidden).toBe(false);
+    expect(tooltip.textContent).toBe('Catalog: 50 (50%)');
+  });
+
+  it('renders a radar with polygons, grid, labels, legend, table and tooltip', async () => {
+    registerChartRenderer(radarChartRenderer);
+    const chart = createChart();
+    chart.type = 'radar';
+    chart.label = 'Service health';
+    chart.categories = ['Speed', 'Reliability', 'Cost', 'Comfort', 'Safety'];
+    chart.series = [
+      { id: 'alpha', label: 'Alpha', values: [80, 60, 90, 70, 50] },
+      { id: 'beta', label: 'Beta', values: [60, 85, 55, 75, 95] },
+    ];
+    await chart.updateComplete;
+
+    expect(chart.shadowRoot?.querySelectorAll('[part~="mark"]')).toHaveLength(23);
+    expect(chart.shadowRoot?.querySelectorAll('circle[part~="mark"]')).toHaveLength(10);
+    expect(chart.shadowRoot?.querySelectorAll('.grid-line')).toHaveLength(0);
+    expect(chart.shadowRoot?.querySelectorAll('[part~="legend-item"]')).toHaveLength(2);
+
+    const labels = [...(chart.shadowRoot?.querySelectorAll('[part~="label"]') ?? [])];
+    expect(labels).toHaveLength(9);
+    expect(labels.some((label) => label.textContent?.trim() === 'Speed')).toBe(true);
+    expect(labels.some((label) => label.textContent?.trim() === '95')).toBe(true);
+
+    const base = chart.shadowRoot?.querySelector('[part~="base"]');
+    expect(base?.getAttribute('aria-label')).toBe('Service health');
+    expect(base?.getAttribute('aria-describedby')).toBe('chart-description');
+    expect(chart.shadowRoot?.querySelector('#chart-description')?.textContent).toContain(
+      'Radar chart',
+    );
+
+    const headers = [...(chart.shadowRoot?.querySelectorAll('thead th') ?? [])].map((cell) =>
+      cell.textContent?.trim(),
+    );
+    expect(headers).toEqual(['Category', 'Alpha', 'Beta']);
+    const rows = [...(chart.shadowRoot?.querySelectorAll('tbody tr') ?? [])].map((row) =>
+      [...row.children].map((cell) => cell.textContent?.trim()),
+    );
+    expect(rows).toEqual([
+      ['Speed', '80', '60'],
+      ['Reliability', '60', '85'],
+      ['Cost', '90', '55'],
+      ['Comfort', '70', '75'],
+      ['Safety', '50', '95'],
+    ]);
+
+    const plot = chart.shadowRoot?.querySelector<HTMLElement>('.plot');
+    const tooltip = chart.shadowRoot?.querySelector<HTMLElement>('[part~="tooltip"]');
+    const vertex = chart.shadowRoot?.querySelector('circle[part~="mark"]');
+    if (!plot || !tooltip || !vertex) return;
+    plot.getBoundingClientRect = () =>
+      ({
+        x: 0,
+        y: 0,
+        left: 0,
+        top: 0,
+        right: 720,
+        bottom: 360,
+        width: 720,
+        height: 360,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    const x = Number(vertex.getAttribute('cx'));
+    const y = Number(vertex.getAttribute('cy'));
+    plot.dispatchEvent(new MouseEvent('pointermove', { clientX: x, clientY: y, bubbles: true }));
+    expect(tooltip.hidden).toBe(false);
+    expect(tooltip.textContent).toBe('Alpha · Speed: 80');
   });
 });

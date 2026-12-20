@@ -4457,6 +4457,10 @@
               "name": "mark"
             },
             {
+              "description": "One in-plot data label.",
+              "name": "label"
+            },
+            {
               "description": "Pointer tooltip fed by the renderer hit test.",
               "name": "tooltip"
             },
@@ -4520,6 +4524,17 @@
               "description": "Accessible name of the chart.",
               "default": "''",
               "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "description",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible description; overrides the default `ChartRenderer.description`.",
+              "default": "''",
+              "attribute": "description"
             },
             {
               "kind": "field",
@@ -4836,6 +4851,55 @@
             },
             {
               "kind": "method",
+              "name": "formatPercent",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "fraction",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "seriesValue",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number | undefined"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "seriesIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "categoryIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "spec",
+                  "default": "this.spec",
+                  "type": {
+                    "text": "ChartSpec"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "format",
               "privacy": "private",
               "return": {
@@ -4877,9 +4941,10 @@
               "privacy": "private",
               "parameters": [
                 {
-                  "name": "axes",
+                  "name": "renderer",
+                  "optional": true,
                   "type": {
-                    "text": "ChartAxes"
+                    "text": "ChartRenderer"
                   }
                 }
               ]
@@ -4914,9 +4979,10 @@
               },
               "parameters": [
                 {
-                  "name": "axes",
+                  "name": "renderer",
+                  "optional": true,
                   "type": {
-                    "text": "ChartAxes"
+                    "text": "ChartRenderer"
                   }
                 }
               ]
@@ -5089,6 +5155,102 @@
             },
             {
               "kind": "method",
+              "name": "labelText",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "context",
+                  "type": {
+                    "text": "ChartRenderContext"
+                  }
+                },
+                {
+                  "name": "label",
+                  "type": {
+                    "text": "ChartLabel"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "renderLabels",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "context",
+                  "type": {
+                    "text": "ChartRenderContext"
+                  }
+                },
+                {
+                  "name": "geometry",
+                  "type": {
+                    "text": "ChartGeometry"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "tableCellText",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "context",
+                  "type": {
+                    "text": "ChartRenderContext"
+                  }
+                },
+                {
+                  "name": "cell",
+                  "type": {
+                    "text": "ChartTableCell"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "renderStructuredTable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "context",
+                  "type": {
+                    "text": "ChartRenderContext"
+                  }
+                },
+                {
+                  "name": "table",
+                  "type": {
+                    "text": "ChartTableModel"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "renderTable",
               "privacy": "private",
               "return": {
@@ -5107,6 +5269,13 @@
                   "name": "axes",
                   "type": {
                     "text": "ChartAxes"
+                  }
+                },
+                {
+                  "name": "renderer",
+                  "optional": true,
+                  "type": {
+                    "text": "ChartRenderer"
                   }
                 }
               ]
@@ -5214,6 +5383,15 @@
               "description": "Accessible name of the chart.",
               "default": "''",
               "fieldName": "label"
+            },
+            {
+              "name": "description",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible description; overrides the default `ChartRenderer.description`.",
+              "default": "''",
+              "fieldName": "description"
             },
             {
               "name": "x-label",
@@ -5394,6 +5572,22 @@
         },
         {
           "kind": "js",
+          "name": "ChartLabel",
+          "declaration": {
+            "name": "ChartLabel",
+            "module": "./chart-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ChartLabelKind",
+          "declaration": {
+            "name": "ChartLabelKind",
+            "module": "./chart-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "ChartLegendItem",
           "declaration": {
             "name": "ChartLegendItem",
@@ -5405,6 +5599,14 @@
           "name": "ChartMark",
           "declaration": {
             "name": "ChartMark",
+            "module": "./chart-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ChartPadding",
+          "declaration": {
+            "name": "ChartPadding",
             "module": "./chart-renderer.js"
           }
         },
@@ -5429,6 +5631,38 @@
           "name": "ChartScales",
           "declaration": {
             "name": "ChartScales",
+            "module": "./chart-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ChartTableCell",
+          "declaration": {
+            "name": "ChartTableCell",
+            "module": "./chart-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ChartTableColumn",
+          "declaration": {
+            "name": "ChartTableColumn",
+            "module": "./chart-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ChartTableModel",
+          "declaration": {
+            "name": "ChartTableModel",
+            "module": "./chart-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ChartTableRow",
+          "declaration": {
+            "name": "ChartTableRow",
             "module": "./chart-renderer.js"
           }
         },
@@ -5758,7 +5992,7 @@
           "type": {
             "text": "readonly ChartRenderer[]"
           },
-          "default": "[ lineChartRenderer, barChartRenderer, areaChartRenderer, pieChartRenderer, donutChartRenderer, heatmapChartRenderer, choroplethChartRenderer, ]",
+          "default": "[ lineChartRenderer, barChartRenderer, areaChartRenderer, pieChartRenderer, donutChartRenderer, heatmapChartRenderer, choroplethChartRenderer, bentoChartRenderer, radarChartRenderer, ]",
           "description": "Every built-in renderer, for documentation and playgrounds only."
         }
       ],
@@ -5825,6 +6059,47 @@
           "declaration": {
             "name": "choroplethChartRenderer",
             "module": "packages/components/src/chart/renderers/all/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "bentoChartRenderer",
+          "declaration": {
+            "name": "bentoChartRenderer",
+            "module": "packages/components/src/chart/renderers/all/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "radarChartRenderer",
+          "declaration": {
+            "name": "radarChartRenderer",
+            "module": "packages/components/src/chart/renderers/all/index.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/chart/renderers/bento/index.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "bentoChartRenderer",
+          "type": {
+            "text": "ChartRenderer"
+          },
+          "default": "{ id: 'bento', axes: 'none', padding: { top: 8, right: 8, bottom: 8, left: 8 }, test: (spec) => isCategorical(spec) && spec.series.length > 0, layout(context: ChartRenderContext): ChartGeometry { const cells = packedCells(context); if (cells.length === 0) return { marks: [] }; return { marks: cells.map(cellMark), labels: cells.flatMap(cellLabels), }; }, hitTest(context: ChartRenderContext, _geometry, x, y): ChartHit | null { for (const cell of packedCells(context)) { if (x >= cell.x && x <= cell.x + cell.width && y >= cell.y && y <= cell.y + cell.height) { return { index: cell.index, dataX: cell.index, value: cell.value, share: cell.share, x, y, }; } } return null; }, legend: bentoLegend, table: bentoTable, description: () => msg( \"Each tile's area represents its value; the table lists each value and its share of the total.\", { id: 'chart.bento.description', }, ), }",
+          "description": "Bento renderer: weighted tiles packed as a squarified treemap.\n\n`categories` label each tile and the first series supplies its weight, so\nthe tile area stays proportional to the value. Non-positive values do not\ndraw a tile but remain in the accessible table. The host itself handles\nlabels, legend, tooltip and table through the generic renderer contract."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "bentoChartRenderer",
+          "declaration": {
+            "name": "bentoChartRenderer",
+            "module": "packages/components/src/chart/renderers/bento/index.ts"
           }
         }
       ]
@@ -5917,6 +6192,57 @@
           "declaration": {
             "name": "donutChartRenderer",
             "module": "packages/components/src/chart/renderers/polar/index.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/chart/renderers/radar/index.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "createRadarChartRenderer",
+          "return": {
+            "type": {
+              "text": "ChartRenderer"
+            }
+          },
+          "parameters": [
+            {
+              "name": "options",
+              "default": "{}",
+              "type": {
+                "text": "RadarRendererOptions"
+              }
+            }
+          ],
+          "description": "Creates a radar renderer that draws one polygon per series across radial\ncategory axes.\n\n`categories` are spread clockwise starting at the top; the first series\nvalue sets each vertex radius. `yMin`/`yMax` configure the radial domain\n(`0` and the largest finite value by default). Values below the minimum\nclamp to the center. Missing or non-finite values omit that vertex and the\nseries polygon requires at least three valid vertices. The table lists every\nraw value by category and series."
+        },
+        {
+          "kind": "variable",
+          "name": "radarChartRenderer",
+          "type": {
+            "text": "ChartRenderer"
+          },
+          "description": "Radar renderer: closed polygons over radial category axes."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "createRadarChartRenderer",
+          "declaration": {
+            "name": "createRadarChartRenderer",
+            "module": "packages/components/src/chart/renderers/radar/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "radarChartRenderer",
+          "declaration": {
+            "name": "radarChartRenderer",
+            "module": "packages/components/src/chart/renderers/radar/index.ts"
           }
         }
       ]

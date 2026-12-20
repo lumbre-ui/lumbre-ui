@@ -1484,6 +1484,12 @@ export const components: ComponentDoc[] = [
     "description": "A chart that renders its marks through registered renderers.\n\nThe element owns the frame, the axes, the legend and the accessible data\ntable. Chart types are opt-in: import a renderer module and register it with\n`registerChartRenderer`. Without a registered renderer the chart still\nexposes its data table and an explanation instead of an empty surface.",
     "attributes": [
       {
+        "name": "description",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible description; overrides the default `ChartRenderer.description`."
+      },
+      {
         "name": "empty-text",
         "type": "string",
         "default": "''",
@@ -1568,6 +1574,12 @@ export const components: ComponentDoc[] = [
         "type": "readonly string[]",
         "default": "[]",
         "description": "Labels of the categorical x axis."
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible description; overrides the default `ChartRenderer.description`."
       },
       {
         "name": "emptyText",
@@ -1692,6 +1704,12 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "The figure."
+      },
+      {
+        "name": "label",
+        "type": "",
+        "default": "",
+        "description": "One in-plot data label."
       },
       {
         "name": "legend",
