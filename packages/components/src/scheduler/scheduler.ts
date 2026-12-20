@@ -890,6 +890,7 @@ export class LmScheduler extends LumbreElement {
                 <div
                   part="day-header"
                   class="day-header"
+                  role="group"
                   data-date=${day}
                   aria-current=${day === today ? 'date' : nothing}
                   aria-label=${fullLabel}
