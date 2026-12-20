@@ -42,13 +42,13 @@ Basic board:
       <p>Check keyboard navigation and axe.</p>
     </lm-card>
   </lm-column>
-  <lm-column value="doing" label="In progress" wip-limit="2" gap="sm">
+  <lm-column value="doing" label="In progress" wip-limit="2" collapsible gap="sm">
     <lm-card value="task-3" label="Fix focus ring">
       <h3 slot="header">Fix focus ring</h3>
       <p>Keep focus on the moved card.</p>
     </lm-card>
   </lm-column>
-  <lm-column value="done" label="Done" gap="sm"></lm-column>
+  <lm-column value="done" label="Done" collapsible gap="sm"></lm-column>
 </lm-kanban>
 ```
 

@@ -8,6 +8,8 @@ It declares `container-type: inline-size`, so descendants can adjust themselves 
 
 Inside `lm-kanban`, or when a collection `value`, `label`, `wip-limit`, `collapsible` or `collapsed` option or a named `header`/`actions`/`empty` slot is used, the column also renders an accessible collection surface: header, card count, optional collapse toggle, empty state and list semantics for its `lm-card` children. Plain columns remain presentational.
 
+The header chevron is opt-in per column: it appears only when the column sets `collapsible` (or `collapsible = true`). `lm-kanban` does not enable collapse automatically, so only columns marked `collapsible` show a chevron.
+
 ## Installation
 
 ```ts

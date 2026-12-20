@@ -485,9 +485,12 @@ const reorder = new ReorderGesture(list, {
   while the rest of the list animates.
 - `scrollContainer` enables edge auto-scrolling, defaulting to the nearest
   scrollable ancestor; `scrollEdge` and `scrollSpeed` tune the trigger distance
-  and maximum speed. When the container scrolls, the drop target is resolved
-  again so the item keeps moving.
-- Items animate with FLIP, respecting `prefers-reduced-motion`.
+  and maximum speed. Active drags also listen to manual scrolling and resolve
+  the drop target again under the pointer without ending the gesture.
+- Items animate with FLIP, respecting `prefers-reduced-motion`. When a new move
+  interrupts an in-flight FLIP, the previous visual position is kept as the
+  start of the retargeted animation so scrolling or fast pointer changes do not
+  visibly cancel the gesture.
 - `move(item, target, after)` is public for keyboard reordering.
 - `onBeforeMove(detail)` runs before a pointer or `move()` reorder; return
   `false` to cancel the DOM move for business-rule constraints.

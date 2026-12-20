@@ -114,6 +114,8 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
   private drag: DragState<T> | null = null;
   private suppressClick = false;
   private scrollFrame = 0;
+  private scrollElements: HTMLElement[] = [];
+  private scrollListenersBound = false;
 
   constructor(host: HTMLElement, options: ReorderGestureOptions<T>) {
     this.host = host;
@@ -253,6 +255,7 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
       drag.moved = true;
       this.host.setAttribute('data-reordering', '');
       this.options.onDragStart?.(drag.item);
+      this.bindScrollListeners();
       this.startAutoScroll();
     }
 
@@ -289,6 +292,62 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
     cancelAnimationFrame(this.scrollFrame);
     this.scrollFrame = 0;
   }
+
+  private bindScrollListeners(): void {
+    if (this.scrollListenersBound) return;
+    const drag = this.drag;
+    if (!drag) return;
+    const elements: HTMLElement[] = [];
+    const add = (element: HTMLElement | null): void => {
+      if (element && !elements.includes(element)) elements.push(element);
+    };
+    add(this.options.scrollContainer?.() ?? null);
+    add(this.nearestScrollable(drag.item));
+    let node: Node | null = this.host.parentNode;
+    while (node) {
+      if (node instanceof HTMLElement) {
+        const style = getComputedStyle(node);
+        if (/(auto|scroll)/.test(`${style.overflowX} ${style.overflowY}`)) add(node);
+      }
+      const rootNode = node.getRootNode();
+      node = node.parentNode ?? (rootNode instanceof ShadowRoot ? rootNode.host : null);
+    }
+    this.scrollElements = elements;
+    this.scrollListenersBound = true;
+    for (const element of elements) {
+      element.addEventListener('scroll', this.handleScroll, { passive: true });
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('scroll', this.handleScroll, true);
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('scroll', this.handleScroll, { passive: true });
+    }
+  }
+
+  private clearScrollListeners(): void {
+    if (!this.scrollListenersBound) {
+      this.scrollElements = [];
+      return;
+    }
+    this.scrollListenersBound = false;
+    for (const element of this.scrollElements) {
+      element.removeEventListener('scroll', this.handleScroll);
+    }
+    this.scrollElements = [];
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('scroll', this.handleScroll, true);
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('scroll', this.handleScroll);
+    }
+  }
+
+  private readonly handleScroll = (): void => {
+    const drag = this.drag;
+    if (!drag?.moved) return;
+    this.updateTarget(drag.lastX, drag.lastY);
+  };
 
   private nearestScrollable(item: T): HTMLElement | null {
     let node: Node | null = item.parentNode;
@@ -397,6 +456,7 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
     const wasDragging = this.drag?.moved === true;
     this.drag = null;
     this.stopAutoScroll();
+    this.clearScrollListeners();
     this.host.removeAttribute('data-reordering');
     document.removeEventListener('pointermove', this.handlePointerMove);
     document.removeEventListener('pointerup', this.handlePointerUp);
