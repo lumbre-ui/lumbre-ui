@@ -24,6 +24,7 @@ The same pages are published by `apps/site` (`bun run dev`, route `/docs`), whic
 - [Component DoD checklist](./component-dod.md) — evidence matrix and manual audit checklist for every public custom element.
 - [Markdown conformance](./markdown-conformance.md) — L1 scope and the L2/L3 roadmap.
 - [Table ↔ cards recipe](./recipes/table-cards.md) — responsive switch from a table to cards.
+- [Scheduler editor recipe](./recipes/scheduler-editor.md) — controlled scheduler editor with pickers, overlays, host validation and discard confirmation.
 - [REPL recipe](./recipes/repl.md) — prompt, console and an injected evaluator.
 - [Core](./core.md)
 - [Router](./router.md)
@@ -97,6 +98,10 @@ The same pages are published by `apps/site` (`bun run dev`, route `/docs`), whic
 - [Radio](./components/radio.md)
 - [Relative time](./components/relative-time.md)
 - [Row](./components/row.md)
+- [Scheduler](./components/scheduler.md)
+- [Scheduler event](./components/scheduler-event.md)
+- [Scheduler resource](./components/scheduler-resource.md)
+- [Scheduler slot](./components/scheduler-slot.md)
 - [Scrollbar](./components/scrollbar.md)
 - [Select](./components/select.md)
 - [Skeleton](./components/skeleton.md)

@@ -39,6 +39,7 @@ export { Icon } from './icon.js';
 export { ImageEditor } from './image-editor.js';
 export { ImagePreview } from './image-preview.js';
 export { Input } from './input.js';
+export { Kanban } from './kanban.js';
 export { Keyboard } from './keyboard.js';
 export { KeyboardKey } from './keyboard-key.js';
 export { List } from './list.js';

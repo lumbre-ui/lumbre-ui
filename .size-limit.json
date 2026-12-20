@@ -36,6 +36,18 @@
     "ignore": ["lit", "lit/*"]
   },
   {
+    "name": "@lumbre-ui/core/dnd",
+    "path": "packages/core/dist/dnd.js",
+    "limit": "4 kB",
+    "ignore": ["lit", "lit/*"]
+  },
+  {
+    "name": "@lumbre-ui/core/kanban",
+    "path": "packages/core/dist/kanban.js",
+    "limit": "4 kB",
+    "ignore": ["lit", "lit/*"]
+  },
+  {
     "name": "@lumbre-ui/router",
     "path": "packages/router/dist/index.js",
     "limit": "4 kB",
@@ -348,6 +360,12 @@
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
+    "name": "lm-kanban",
+    "path": "packages/components/dist/kanban/index.js",
+    "limit": "10 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
     "name": "lm-keyboard",
     "path": "packages/components/dist/keyboard/index.js",
     "limit": "2 kB",
@@ -512,7 +530,7 @@
   {
     "name": "lm-column",
     "path": "packages/components/dist/column/index.js",
-    "limit": "2 kB",
+    "limit": "4 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {

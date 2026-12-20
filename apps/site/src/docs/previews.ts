@@ -63,6 +63,7 @@ const entries = {
   'image-editor': () => import('@lumbre-ui/components/image-editor'),
   'image-preview': () => import('@lumbre-ui/components/image-preview'),
   input: () => import('@lumbre-ui/components/input'),
+  kanban: () => import('@lumbre-ui/components/kanban'),
   keyboard: () => import('@lumbre-ui/components/keyboard'),
   list: () => import('@lumbre-ui/components/list'),
   map: () => import('@lumbre-ui/components/map'),
@@ -399,6 +400,28 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
   input: {
     markup: `<lm-input label="Email" name="email" type="email" placeholder="you@example.com"></lm-input>`,
     load: entries.input,
+  },
+  kanban: {
+    markup: `<lm-kanban label="Project board" reorderable style="max-inline-size: 48rem">
+      <lm-column value="todo" label="To do" collapsible gap="sm">
+        <lm-card value="a" label="Write release notes">
+          <h3 slot="header">Write release notes</h3>
+          <p>Cover the new chart renderers.</p>
+        </lm-card>
+        <lm-card value="b" label="Review PR">
+          <h3 slot="header">Review PR</h3>
+          <p>Check keyboard navigation and axe.</p>
+        </lm-card>
+      </lm-column>
+      <lm-column value="doing" label="In progress" wip-limit="2" collapsible gap="sm">
+        <lm-card value="c" label="Fix focus ring">
+          <h3 slot="header">Fix focus ring</h3>
+          <p>Keep focus on the moved card.</p>
+        </lm-card>
+      </lm-column>
+      <lm-column value="done" label="Done" collapsible gap="sm"></lm-column>
+    </lm-kanban>`,
+    load: entries.kanban,
   },
   keyboard: {
     markup: `<lm-keyboard label="Numeric keypad">

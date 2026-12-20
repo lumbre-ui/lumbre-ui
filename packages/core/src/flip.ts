@@ -28,8 +28,10 @@ export function animateFlip(
 
   if (!reduceMotion) {
     for (const element of elements) {
-      for (const animation of element.getAnimations?.() ?? []) animation.cancel();
       before.set(element, element.getBoundingClientRect());
+    }
+    for (const element of elements) {
+      for (const animation of element.getAnimations?.() ?? []) animation.cancel();
     }
   }
 

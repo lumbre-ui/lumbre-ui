@@ -67,6 +67,7 @@
     "./dist/image-editor/index.js",
     "./dist/image-preview/index.js",
     "./dist/input/index.js",
+    "./dist/kanban/index.js",
     "./dist/keyboard/index.js",
     "./dist/list/index.js",
     "./dist/markdown/index.js",
@@ -330,6 +331,10 @@
       "types": "./dist/input/index.d.ts",
       "import": "./dist/input/index.js"
     },
+    "./kanban": {
+      "types": "./dist/kanban/index.d.ts",
+      "import": "./dist/kanban/index.js"
+    },
     "./keyboard": {
       "types": "./dist/keyboard/index.d.ts",
       "import": "./dist/keyboard/index.js"
@@ -425,6 +430,10 @@
     "./row": {
       "types": "./dist/row/index.d.ts",
       "import": "./dist/row/index.js"
+    },
+    "./scheduler": {
+      "types": "./dist/scheduler/index.d.ts",
+      "import": "./dist/scheduler/index.js"
     },
     "./scrollbar": {
       "types": "./dist/scrollbar/index.d.ts",

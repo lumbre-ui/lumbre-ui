@@ -104,6 +104,13 @@ const templates: Record<string, TemplateResult> = {
     .value=${{ src: 'photo.png', alt: 'Team photo' }}
   ></lm-image-editor>`,
   input: html`<lm-input label="Name" name="name" value="Ada"></lm-input>`,
+  kanban: html`<lm-kanban label="Project board">
+    <lm-column value="todo" label="To do" collapsible>
+      <lm-card value="a" label="Alpha"><p>Alpha task</p></lm-card>
+      <lm-card value="b" label="Beta"><p>Beta task</p></lm-card>
+    </lm-column>
+    <lm-column value="done" label="Done" collapsed></lm-column>
+  </lm-kanban>`,
   keyboard: html`<lm-keyboard label="Keyboard"
     ><lm-keyboard-key value="a" label="A"></lm-keyboard-key
     ><lm-keyboard-key value="b" label="B"></lm-keyboard-key
