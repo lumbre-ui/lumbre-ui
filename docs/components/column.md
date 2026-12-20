@@ -6,6 +6,8 @@ Status: **beta**.
 
 It declares `container-type: inline-size`, so descendants can adjust themselves with container queries instead of media queries. Set `container="none"` to opt out when the host is a flex item that must size to its content.
 
+Inside `lm-kanban`, or when a collection `value`, `label`, `wip-limit`, `collapsible` or `collapsed` option or a named `header`/`actions`/`empty` slot is used, the column also renders an accessible collection surface: header, card count, optional collapse toggle, empty state and list semantics for its `lm-card` children. Plain columns remain presentational.
+
 ## Installation
 
 ```ts
@@ -30,30 +32,83 @@ import '@lumbre-ui/components/column';
 </lm-column>
 ```
 
+Kanban column:
+
+```html
+<lm-kanban label="Project board">
+  <lm-column value="todo" label="To do" collapsible wip-limit="3">
+    <lm-card value="task-1" label="Write release notes">
+      <h3 slot="header">Write release notes</h3>
+      <p>Cover the new renderers.</p>
+    </lm-card>
+  </lm-column>
+</lm-kanban>
+```
+
 ## API
 
 ### Attributes and properties
 
-| Attribute   | Property    | Type                                                    | Default       | Description             |
-| ----------- | ----------- | ------------------------------------------------------- | ------------- | ----------------------- |
-| `gap`       | `gap`       | `none \| xs \| sm \| md \| lg \| xl`                    | `md`          | Space between children  |
-| `align`     | `align`     | `start \| center \| end \| stretch \| baseline`         | `stretch`     | Cross-axis alignment    |
-| `justify`   | `justify`   | `start \| center \| end \| between \| around \| evenly` | `start`       | Main-axis distribution  |
-| `container` | `container` | `inline-size \| none`                                   | `inline-size` | Size-container behavior |
+| Attribute     | Property      | Type                                                    | Default       | Description                                |
+| ------------- | ------------- | ------------------------------------------------------- | ------------- | ------------------------------------------ |
+| `gap`         | `gap`         | `none \| xs \| sm \| md \| lg \| xl`                    | `md`          | Space between children                     |
+| `align`       | `align`       | `start \| center \| end \| stretch \| baseline`         | `stretch`     | Cross-axis alignment                       |
+| `justify`     | `justify`     | `start \| center \| end \| between \| around \| evenly` | `start`       | Main-axis distribution                     |
+| `container`   | `container`   | `inline-size \| none`                                   | `inline-size` | Size-container behavior                    |
+| `value`       | `value`       | `string`                                                | `""`          | Stable column identifier for kanban events |
+| `label`       | `label`       | `string`                                                | `""`          | Visible and accessible title fallback      |
+| `wip-limit`   | `wipLimit`    | `number`                                                | —             | Maximum cards allowed through kanban drops |
+| `collapsible` | `collapsible` | `boolean`                                               | `false`       | Shows the collection collapse toggle       |
+| `collapsed`   | `collapsed`   | `boolean`                                               | `false`       | Hides the collection card list             |
 
-Unknown values fall back to the defaults.
+Unknown layout values fall back to the defaults.
+
+Getters:
+
+| Member  | Description                                      |
+| ------- | ------------------------------------------------ |
+| `cards` | Direct `lm-card` children in DOM order           |
+| `text`  | Accessible title from header slot, label or copy |
+
+Events:
+
+| Event                        | Cancelable | Detail                                         |
+| ---------------------------- | ---------- | ---------------------------------------------- |
+| `lm-column-collapse-request` | Yes        | `{ value, collapsed }`                         |
+| `lm-column-collapse`         | No         | `{ value, collapsed }` after the state changes |
 
 ### Slots
 
-| Slot        | Description    |
-| ----------- | -------------- |
-| _(default)_ | Column content |
+| Slot        | Description                                     |
+| ----------- | ----------------------------------------------- |
+| _(default)_ | Column content; `lm-card` items in a board      |
+| `header`    | Visible and accessible title; wins over `label` |
+| `actions`   | Header actions                                  |
+| `empty`     | Replaces the default empty-column message       |
+
+### Parts
+
+| Part       | Description            |
+| ---------- | ---------------------- |
+| `base`     | Collection surface     |
+| `header`   | Collection header row  |
+| `collapse` | Collapse toggle        |
+| `heading`  | Title wrapper          |
+| `count`    | Card count indicator   |
+| `actions`  | Header actions wrapper |
+| `list`     | Collection card list   |
+| `empty`    | Empty-column message   |
 
 ### CSS custom properties
 
-| Property          | Description                             |
-| ----------------- | --------------------------------------- |
-| `--lm-column-gap` | Space between children. Overrides `gap` |
+| Property              | Description                             |
+| --------------------- | --------------------------------------- |
+| `--lm-column-gap`     | Space between children. Overrides `gap` |
+| `--lm-column-bg`      | Collection surface background           |
+| `--lm-column-fg`      | Collection text color                   |
+| `--lm-column-border`  | Collection border color                 |
+| `--lm-column-padding` | Collection inner padding                |
+| `--lm-column-radius`  | Collection corner radius                |
 
 ## Responsive behavior
 
@@ -81,17 +136,24 @@ lm-column {
 
 ## Accessibility
 
-- The element is presentational and keeps the semantics of its children.
-- Do not use it to replace lists, landmarks or headings.
+- A plain column is presentational and keeps the semantics of its children. Do
+  not use it to replace lists, landmarks or headings.
+- In collection mode it renders a labeled `group`, a `list` for `lm-card`
+  items, a count summary for assistive tech, a collapse button with
+  `aria-expanded`/`aria-controls`, and an empty message. Collapsed lists become
+  `hidden` and `inert`.
 - Gap and alignment are visual only; reading order follows the DOM.
 - Flex layout and logical inline sizing mirror in RTL and fill narrow mobile
-  containers; the host adds no focus stop or role.
-- The primitive adds no colors, animations or transitions and no built-in copy,
-  so forced-colors and reduced-motion need no overrides and locale changes do
-  not affect layout.
+  containers; the host adds no focus stop or role unless it is in collection
+  mode.
+- Collection styles use logical properties, honor `prefers-reduced-motion` for
+  the chevron transition and map states to system colors in `forced-colors`.
+  Copy is localized through `msg()` with Spanish in the `es` catalog.
 
 ## Related
 
 - [Row](./row.md)
 - [Grid](./grid.md)
+- [Card](./card.md)
+- [Kanban](./kanban.md)
 - [Responsive](../responsive.md)

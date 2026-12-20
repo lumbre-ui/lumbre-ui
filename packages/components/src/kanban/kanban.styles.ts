@@ -12,6 +12,14 @@ export const kanbanStyles = css`
     font-family: var(--lm-font-sans, ui-sans-serif, system-ui, sans-serif);
     font-size: var(--lm-text-base-size, 0.875rem);
     line-height: var(--lm-text-base-line, 1.25rem);
+
+    --lm-card-cursor: pointer;
+  }
+
+  ::slotted(lm-column) {
+    flex: 0 0 auto;
+    flex-basis: var(--lm-kanban-column-size, clamp(16rem, 78cqi, 20rem));
+    min-inline-size: 0;
   }
 
   .base {

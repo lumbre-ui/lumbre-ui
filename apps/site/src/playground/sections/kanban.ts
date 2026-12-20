@@ -3,6 +3,8 @@ import '@lumbre-ui/components/badge';
 import '@lumbre-ui/components/button';
 import '@lumbre-ui/components/dialog';
 import '@lumbre-ui/components/input';
+import '@lumbre-ui/components/card';
+import '@lumbre-ui/components/column';
 import '@lumbre-ui/components/kanban';
 import '@lumbre-ui/components/select';
 import type {
@@ -11,8 +13,8 @@ import type {
   LmDialog,
   LmInput,
   LmKanban,
-  LmKanbanCard,
-  LmKanbanColumn,
+  LmCard,
+  LmColumn,
   LmSelect,
 } from '@lumbre-ui/components';
 
@@ -143,7 +145,7 @@ function restoreColumns(): DemoColumn[] {
   }
 }
 
-function formatCard(card: LmKanbanCard): string {
+function formatCard(card: LmCard): string {
   return card.label || card.text || card.value || 'Card';
 }
 
@@ -171,7 +173,7 @@ export function setup(): void {
 
   function nextCardValue(): string {
     let value = `card-${nextId}`;
-    while (meta.has(value) || board.querySelector(`lm-kanban-card[value="${value}"]`)) {
+    while (meta.has(value) || board.querySelector(`lm-card[value="${value}"]`)) {
       nextId += 1;
       value = `card-${nextId}`;
     }
@@ -206,7 +208,7 @@ export function setup(): void {
     }));
   }
 
-  function updateCardActions(card: LmKanbanCard, title: string): void {
+  function updateCardActions(card: LmCard, title: string): void {
     for (const button of card.querySelectorAll<HTMLElement>('[slot="actions"]')) {
       const action = button.dataset.action;
       if (action === 'edit') button.setAttribute('aria-label', `Edit ${title}`);
@@ -230,12 +232,13 @@ export function setup(): void {
     return button;
   }
 
-  function createCard(card: DemoCard): LmKanbanCard {
-    const element = document.createElement('lm-kanban-card') as LmKanbanCard;
+  function createCard(card: DemoCard): LmCard {
+    const element = document.createElement('lm-card') as LmCard;
     element.value = card.value;
     element.label = card.title;
 
     const heading = document.createElement('h3');
+    heading.slot = 'header';
     heading.textContent = card.title;
     element.append(heading);
 
@@ -265,7 +268,7 @@ export function setup(): void {
     meta.clear();
     board.replaceChildren();
     for (const columnModel of columns) {
-      const column = document.createElement('lm-kanban-column') as LmKanbanColumn;
+      const column = document.createElement('lm-column') as LmColumn;
       column.value = columnModel.value;
       column.label = columnModel.label;
       column.collapsible = true;
@@ -274,13 +277,10 @@ export function setup(): void {
       for (const card of columnModel.cards) column.append(createCard(card));
       board.append(column);
     }
-    const maxId = [...board.querySelectorAll<LmKanbanCard>('lm-kanban-card')].reduce(
-      (max, card) => {
-        const match = /^card-(\d+)$/.exec(card.value);
-        return match ? Math.max(max, Number(match[1])) : max;
-      },
-      0,
-    );
+    const maxId = [...board.querySelectorAll<LmCard>('lm-card')].reduce((max, card) => {
+      const match = /^card-(\d+)$/.exec(card.value);
+      return match ? Math.max(max, Number(match[1])) : max;
+    }, 0);
     nextId = Math.max(10, maxId + 1);
     if (wipSelect) {
       const doing = board.columns.find((column) => column.value === 'doing');
@@ -313,7 +313,7 @@ export function setup(): void {
   }
 
   function openEdit(value: string): void {
-    const card = [...board.querySelectorAll<LmKanbanCard>('lm-kanban-card')].find(
+    const card = [...board.querySelectorAll<LmCard>('lm-card')].find(
       (candidate) => candidate.value === value,
     );
     if (!card) return;
@@ -330,7 +330,7 @@ export function setup(): void {
       editInput?.focus();
       return;
     }
-    const card = [...board.querySelectorAll<LmKanbanCard>('lm-kanban-card')].find(
+    const card = [...board.querySelectorAll<LmCard>('lm-card')].find(
       (candidate) => candidate.value === editingValue,
     );
     if (card) {
@@ -347,10 +347,10 @@ export function setup(): void {
   }
 
   function removeCard(value: string): void {
-    const card = [...board.querySelectorAll<LmKanbanCard>('lm-kanban-card')].find(
+    const card = [...board.querySelectorAll<LmCard>('lm-card')].find(
       (candidate) => candidate.value === value,
     );
-    const column = card?.parentElement as LmKanbanColumn | null;
+    const column = card?.parentElement as LmColumn | null;
     const title = card ? formatCard(card) : 'Card';
     card?.remove();
     meta.delete(value);
@@ -394,7 +394,7 @@ export function setup(): void {
     const detail = (
       event as CustomEvent<{ value: string; to: { column: string; index: number }; source: string }>
     ).detail;
-    const card = [...board.querySelectorAll<LmKanbanCard>('lm-kanban-card')].find(
+    const card = [...board.querySelectorAll<LmCard>('lm-card')].find(
       (candidate) => candidate.value === detail.value,
     );
     const column = board.columns.find((candidate) => candidate.value === detail.to.column);

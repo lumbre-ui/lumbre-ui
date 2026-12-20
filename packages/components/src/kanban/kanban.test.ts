@@ -1,46 +1,43 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { configureLumbreLocalization } from '@lumbre-ui/core/i18n';
+import { DndController } from '@lumbre-ui/core/dnd';
 import { KanbanDndController } from '@lumbre-ui/core/kanban';
 import './kanban.js';
-import './kanban-column.js';
-import './kanban-card.js';
+import '../column/column.js';
+import '../card/card.js';
 import type { LmKanban, KanbanCardActivateDetail, KanbanCardMoveDetail } from './kanban.js';
-import type { LmKanbanColumn, KanbanColumnCollapseDetail } from './kanban-column.js';
-import type { LmKanbanCard } from './kanban-card.js';
+import type { LmColumn, ColumnCollapseDetail } from '../column/column.js';
+import type { LmCard } from '../card/card.js';
 
 function createBoard(): {
   board: LmKanban;
-  todo: LmKanbanColumn;
-  doing: LmKanbanColumn;
-  done: LmKanbanColumn;
-  cards: Record<string, LmKanbanCard>;
+  todo: LmColumn;
+  doing: LmColumn;
+  done: LmColumn;
+  cards: Record<string, LmCard>;
 } {
   const board = document.createElement('lm-kanban') as LmKanban;
   board.label = 'Project board';
   board.innerHTML = `
-    <lm-kanban-column value="todo" label="To do">
-      <lm-kanban-card value="a" label="Alpha">Alpha task</lm-kanban-card>
-      <lm-kanban-card value="b" label="Beta">Beta task</lm-kanban-card>
-      <lm-kanban-card value="c" label="Gamma" disabled>Gamma task</lm-kanban-card>
-    </lm-kanban-column>
-    <lm-kanban-column value="doing" label="In progress">
-      <lm-kanban-card value="d" label="Delta">Delta task</lm-kanban-card>
-    </lm-kanban-column>
-    <lm-kanban-column value="done" label="Done"></lm-kanban-column>
+    <lm-column value="todo" label="To do">
+      <lm-card value="a" label="Alpha">Alpha task</lm-card>
+      <lm-card value="b" label="Beta">Beta task</lm-card>
+      <lm-card value="c" label="Gamma" disabled>Gamma task</lm-card>
+    </lm-column>
+    <lm-column value="doing" label="In progress">
+      <lm-card value="d" label="Delta">Delta task</lm-card>
+    </lm-column>
+    <lm-column value="done" label="Done"></lm-column>
   `;
   document.body.append(board);
-  const [todo, doing, done] = [...board.querySelectorAll<LmKanbanColumn>('lm-kanban-column')];
+  const [todo, doing, done] = [...board.querySelectorAll<LmColumn>('lm-column')];
   const cards = Object.fromEntries(
-    [...board.querySelectorAll<LmKanbanCard>('lm-kanban-card')].map((card) => [card.value, card]),
+    [...board.querySelectorAll<LmCard>('lm-card')].map((card) => [card.value, card]),
   );
   return { board, todo: todo!, doing: doing!, done: done!, cards };
 }
 
-async function settle(
-  board: LmKanban,
-  columns: LmKanbanColumn[],
-  cards: LmKanbanCard[],
-): Promise<void> {
+async function settle(board: LmKanban, columns: LmColumn[], cards: LmCard[]): Promise<void> {
   await board.updateComplete;
   await Promise.all(columns.map((column) => column.updateComplete));
   await Promise.all(cards.map((card) => card.updateComplete));
@@ -255,8 +252,8 @@ describe('lm-kanban', () => {
     const { board, todo, doing, done, cards } = createBoard();
     todo.collapsible = true;
     await settle(board, [todo, doing, done], Object.values(cards));
-    const onRequest = vi.fn<(detail: KanbanColumnCollapseDetail) => void>();
-    const onCollapse = vi.fn<(detail: KanbanColumnCollapseDetail) => void>();
+    const onRequest = vi.fn<(detail: ColumnCollapseDetail) => void>();
+    const onCollapse = vi.fn<(detail: ColumnCollapseDetail) => void>();
     todo.addEventListener('lm-column-collapse-request', (event) =>
       onRequest((event as CustomEvent).detail),
     );
@@ -297,7 +294,7 @@ describe('lm-kanban', () => {
     await settle(board, [todo, doing, done], Object.values(cards));
 
     const d = cards.d!;
-    const second = document.createElement('lm-kanban-card') as LmKanbanCard;
+    const second = document.createElement('lm-card') as LmCard;
     second.value = 'e';
     second.label = 'Epsilon';
     second.textContent = 'Epsilon task';
@@ -344,12 +341,12 @@ describe('lm-kanban', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     const board = document.createElement('lm-kanban') as LmKanban;
     board.innerHTML = `
-      <lm-kanban-column value="todo"><lm-kanban-card value="a">Alpha</lm-kanban-card></lm-kanban-column>
-      <lm-kanban-column value="done"></lm-kanban-column>
+      <lm-column value="todo"><lm-card value="a">Alpha</lm-card></lm-column>
+      <lm-column value="done"></lm-column>
     `;
     document.body.append(board);
-    const columns = [...board.querySelectorAll<LmKanbanColumn>('lm-kanban-column')];
-    const cards = [...board.querySelectorAll<LmKanbanCard>('lm-kanban-card')];
+    const columns = [...board.querySelectorAll<LmColumn>('lm-column')];
+    const cards = [...board.querySelectorAll<LmCard>('lm-card')];
     await settle(board, columns, cards);
 
     expect(board.shadowRoot?.querySelector('[part="base"]')?.getAttribute('aria-label')).toBe(
@@ -389,7 +386,7 @@ function pointer(type: string, init: PointerEventInit): PointerEvent {
   return new PointerEvent(type, { bubbles: true, composed: true, isPrimary: true, ...init });
 }
 
-describe('KanbanDndController', () => {
+describe('DndController', () => {
   function setupController() {
     const board = document.createElement('div');
     const first = document.createElement('section');
@@ -424,13 +421,13 @@ describe('KanbanDndController', () => {
     const onDrop = vi.fn();
     const onCancel = vi.fn();
     const onDragEnd = vi.fn();
-    const controller = new KanbanDndController({
-      board,
-      columns: () => [first, second],
-      cards: (column) => [...column.querySelectorAll('article')],
-      columnValue: (column) => (column === first ? 'one' : 'two'),
-      cardValue: (card) => (card === cardA ? 'a' : 'b'),
-      canDrag: (card) => card !== cardB,
+    const controller = new DndController({
+      root: board,
+      containers: () => [first, second],
+      items: (container) => [...container.querySelectorAll('article')],
+      containerValue: (container) => (container === first ? 'one' : 'two'),
+      itemValue: (item) => (item === cardA ? 'a' : 'b'),
+      canDrag: (item) => item !== cardB,
       onDragStart,
       onDragMove,
       onTargetChange,
@@ -455,7 +452,7 @@ describe('KanbanDndController', () => {
     };
   }
 
-  it('resolves columns and insertion indexes while dragging across columns', () => {
+  it('resolves containers and insertion indexes while dragging across containers', () => {
     const context = setupController();
     const { handle, controller, onDragStart, onDragMove, onTargetChange, onDrop } = context;
 
@@ -463,27 +460,28 @@ describe('KanbanDndController', () => {
     document.dispatchEvent(pointer('pointermove', { clientX: 220, clientY: 50 }));
 
     expect(controller.active).toBe(true);
-    expect(controller.card).toBe(context.cardA);
+    expect(controller.item).toBe(context.cardA);
     expect(onDragStart).toHaveBeenCalledWith(
       context.cardA,
-      { column: 'one', index: 0 },
+      { container: 'one', index: 0 },
       { x: 20, y: 30 },
     );
     expect(onDragMove).toHaveBeenCalled();
     expect(onTargetChange.mock.lastCall?.[0]).toMatchObject({
-      card: 'a',
-      from: { column: 'one', index: 0 },
-      to: { column: 'two', index: 1 },
-      columnElement: context.second,
+      value: 'a',
+      item: context.cardA,
+      from: { container: 'one', index: 0 },
+      to: { container: 'two', index: 1 },
+      containerElement: context.second,
       before: null,
     });
 
     document.dispatchEvent(pointer('pointerup', { clientX: 220, clientY: 50 }));
     expect(onDrop).toHaveBeenCalledWith(
       expect.objectContaining({
-        card: 'a',
-        from: { column: 'one', index: 0 },
-        to: { column: 'two', index: 1 },
+        value: 'a',
+        from: { container: 'one', index: 0 },
+        to: { container: 'two', index: 1 },
       }),
       expect.any(PointerEvent),
     );
@@ -491,7 +489,7 @@ describe('KanbanDndController', () => {
     context.controller.destroy();
   });
 
-  it('does not start from disabled cards or outside the handle', () => {
+  it('does not start from disabled items or outside the handle', () => {
     const context = setupController();
     const { handle, controller, cardA } = context;
 
@@ -536,5 +534,120 @@ describe('KanbanDndController', () => {
     handle.dispatchEvent(pointer('pointerdown', { button: 0, clientX: 20, clientY: 30 }));
     document.dispatchEvent(pointer('pointermove', { clientX: 80, clientY: 30 }));
     expect(onDragStart).not.toHaveBeenCalled();
+  });
+
+  it('supports a flat horizontal container with end insertion', () => {
+    const root = document.createElement('div');
+    const list = document.createElement('ul');
+    const first = document.createElement('li');
+    const second = document.createElement('li');
+    const third = document.createElement('li');
+    for (const [item, handle] of [
+      [first, document.createElement('span')],
+      [second, document.createElement('span')],
+      [third, document.createElement('span')],
+    ] as const) {
+      handle.dataset.dragHandle = '';
+      item.append(handle);
+      list.append(item);
+    }
+    root.append(list);
+    document.body.append(root);
+
+    Object.defineProperty(list, 'getBoundingClientRect', {
+      value: () => rect(0, 0, 300, 40),
+    });
+    Object.defineProperty(first, 'getBoundingClientRect', {
+      value: () => rect(0, 0, 90, 40),
+    });
+    Object.defineProperty(second, 'getBoundingClientRect', {
+      value: () => rect(100, 0, 90, 40),
+    });
+    Object.defineProperty(third, 'getBoundingClientRect', {
+      value: () => rect(200, 0, 90, 40),
+    });
+
+    const onDrop = vi.fn();
+    const controller = new DndController({
+      root,
+      containers: () => [list],
+      items: (container) => [...container.querySelectorAll('li')],
+      containerValue: () => 'list',
+      itemValue: (item) => item.textContent ?? '',
+      orientation: 'horizontal',
+      onDrop,
+    });
+    const handle = first.querySelector<HTMLElement>('[data-drag-handle]')!;
+    handle.dispatchEvent(pointer('pointerdown', { button: 0, clientX: 10, clientY: 20 }));
+    document.dispatchEvent(pointer('pointermove', { clientX: 280, clientY: 20 }));
+    document.dispatchEvent(pointer('pointerup', { clientX: 280, clientY: 20 }));
+
+    expect(onDrop.mock.calls[0]?.[0]).toMatchObject({
+      item: first,
+      from: { container: 'list', index: 0 },
+      to: { container: 'list', index: 2 },
+      containerElement: list,
+      before: null,
+    });
+    controller.destroy();
+  });
+});
+
+describe('KanbanDndController compatibility', () => {
+  it('keeps the legacy board/column/card option and detail names', () => {
+    const board = document.createElement('div');
+    const first = document.createElement('section');
+    const second = document.createElement('section');
+    const card = document.createElement('article');
+    const handle = document.createElement('span');
+    handle.dataset.dragHandle = '';
+    card.append(handle);
+    first.append(card);
+    board.append(first, second);
+    document.body.append(board);
+    Object.defineProperty(first, 'getBoundingClientRect', {
+      value: () => rect(0, 0, 200, 400),
+    });
+    Object.defineProperty(second, 'getBoundingClientRect', {
+      value: () => rect(200, 0, 200, 400),
+    });
+    Object.defineProperty(card, 'getBoundingClientRect', {
+      value: () => rect(0, 0, 180, 80),
+    });
+
+    const onDragStart = vi.fn();
+    const onDrop = vi.fn();
+    const controller = new KanbanDndController({
+      board,
+      columns: () => [first, second],
+      cards: (column) => [...column.querySelectorAll('article')],
+      columnValue: (column) => (column === first ? 'one' : 'two'),
+      cardValue: () => 'a',
+      onDragStart,
+      onDrop,
+    });
+    handle.dispatchEvent(pointer('pointerdown', { button: 0, clientX: 20, clientY: 30 }));
+    document.dispatchEvent(pointer('pointermove', { clientX: 220, clientY: 50 }));
+    expect(controller.card).toBe(card);
+    expect(controller.target).toMatchObject({
+      card: 'a',
+      from: { column: 'one', index: 0 },
+      to: { column: 'two', index: 0 },
+      columnElement: second,
+      before: null,
+    });
+    expect(onDragStart).toHaveBeenCalledWith(card, { column: 'one', index: 0 }, { x: 20, y: 30 });
+
+    document.dispatchEvent(pointer('pointerup', { clientX: 220, clientY: 50 }));
+    expect(onDrop).toHaveBeenCalledWith(
+      expect.objectContaining({
+        card: 'a',
+        from: { column: 'one', index: 0 },
+        to: { column: 'two', index: 0 },
+        columnElement: second,
+      }),
+      expect.any(PointerEvent),
+    );
+    controller.destroy();
   });
 });

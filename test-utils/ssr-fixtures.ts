@@ -105,19 +105,12 @@ const templates: Record<string, TemplateResult> = {
   ></lm-image-editor>`,
   input: html`<lm-input label="Name" name="name" value="Ada"></lm-input>`,
   kanban: html`<lm-kanban label="Project board">
-    <lm-kanban-column value="todo" label="To do" collapsible>
-      <lm-kanban-card value="a" label="Alpha"><p>Alpha task</p></lm-kanban-card>
-      <lm-kanban-card value="b" label="Beta"><p>Beta task</p></lm-kanban-card>
-    </lm-kanban-column>
-    <lm-kanban-column value="done" label="Done" collapsed></lm-kanban-column>
+    <lm-column value="todo" label="To do" collapsible>
+      <lm-card value="a" label="Alpha"><p>Alpha task</p></lm-card>
+      <lm-card value="b" label="Beta"><p>Beta task</p></lm-card>
+    </lm-column>
+    <lm-column value="done" label="Done" collapsed></lm-column>
   </lm-kanban>`,
-  'kanban-column': html`<lm-kanban-column value="todo" label="To do" wip-limit="2">
-    <lm-kanban-card value="a" label="Alpha"><p>Alpha task</p></lm-kanban-card>
-  </lm-kanban-column>`,
-  'kanban-card': html`<lm-kanban-card value="a" label="Alpha" selected>
-    <p>Alpha task</p>
-    <button slot="actions" type="button" aria-label="Alpha actions">⋯</button>
-  </lm-kanban-card>`,
   keyboard: html`<lm-keyboard label="Keyboard"
     ><lm-keyboard-key value="a" label="A"></lm-keyboard-key
     ><lm-keyboard-key value="b" label="B"></lm-keyboard-key

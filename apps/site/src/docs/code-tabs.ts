@@ -48,8 +48,6 @@ export const TABBED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   'components/image-preview',
   'components/input',
   'components/kanban',
-  'components/kanban-card',
-  'components/kanban-column',
   'components/keyboard',
   'components/keyboard-key',
   'components/list',

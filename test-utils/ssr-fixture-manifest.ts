@@ -104,14 +104,7 @@ export const SSR_FIXTURE_MANIFEST: Record<string, SsrFixtureManifest> = {
   kanban: {
     tag: 'lm-kanban',
     entry: 'kanban',
-  },
-  'kanban-column': {
-    tag: 'lm-kanban-column',
-    entry: 'kanban',
-  },
-  'kanban-card': {
-    tag: 'lm-kanban-card',
-    entry: 'kanban',
+    entries: ['column', 'card'],
   },
   keyboard: {
     tag: 'lm-keyboard',

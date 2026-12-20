@@ -1349,9 +1349,33 @@ export const components: ComponentDoc[] = [
   {
     "tagName": "lm-card",
     "name": "LmCard",
-    "summary": "Content surface with optional media, header and footer regions.",
-    "description": "A surface that groups related content.\n\nUse the default slot for the body and the optional `media`, `header` and\n`footer` slots for the other regions. Cards do not add heading semantics:\nchoose the right heading level inside the slotted content.",
+    "summary": "Content surface with optional media, header, actions and footer regions and kanban states.",
+    "description": "A surface that groups related content.\n\nUse the default slot for the body and the optional `media`, `header`,\n`actions` and `footer` slots for the other regions. Inside `lm-kanban`, the\ncard also exposes its `value`, `label`, `disabled`, `selected` and `dragging`\nstates and the built-in drag handle. Cards do not add heading semantics:\nchoose the right heading level inside the slotted content.",
     "attributes": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "default": "false",
+        "description": "Disables the card in `lm-kanban`."
+      },
+      {
+        "name": "drag-handle",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the built-in drag handle. `lm-kanban` enables it on its cards."
+      },
+      {
+        "name": "dragging",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the card is being dragged. Managed by `lm-kanban`."
+      },
+      {
+        "name": "hasActions",
+        "type": "boolean",
+        "default": "false",
+        "description": ""
+      },
       {
         "name": "hasFooter",
         "type": "boolean",
@@ -1371,6 +1395,24 @@ export const components: ComponentDoc[] = [
         "description": ""
       },
       {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible card name fallback."
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the card is visually marked as the current card."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "default": "''",
+        "description": "Stable card identifier used by `lm-kanban` events."
+      },
+      {
         "name": "variant",
         "type": "CardVariant",
         "default": "'default'",
@@ -1378,6 +1420,48 @@ export const components: ComponentDoc[] = [
       }
     ],
     "properties": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "default": "false",
+        "description": "Disables the card in `lm-kanban`."
+      },
+      {
+        "name": "dragging",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the card is being dragged. Managed by `lm-kanban`."
+      },
+      {
+        "name": "dragHandle",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the built-in drag handle. `lm-kanban` enables it on its cards."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible card name fallback."
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the card is visually marked as the current card."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "default": "",
+        "description": "Text used as fallback card name."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "default": "''",
+        "description": "Stable card identifier used by `lm-kanban` events."
+      },
       {
         "name": "variant",
         "type": "CardVariant",
@@ -1392,6 +1476,12 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "The card body."
+      },
+      {
+        "name": "actions",
+        "type": "",
+        "default": "",
+        "description": "Optional action controls aligned in the header."
       },
       {
         "name": "footer",
@@ -1414,6 +1504,12 @@ export const components: ComponentDoc[] = [
     ],
     "parts": [
       {
+        "name": "actions",
+        "type": "",
+        "default": "",
+        "description": "The header actions wrapper."
+      },
+      {
         "name": "base",
         "type": "",
         "default": "",
@@ -1426,6 +1522,12 @@ export const components: ComponentDoc[] = [
         "description": "The body region."
       },
       {
+        "name": "drag-handle",
+        "type": "",
+        "default": "",
+        "description": "The built-in drag handle."
+      },
+      {
         "name": "footer",
         "type": "",
         "default": "",
@@ -1436,6 +1538,12 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "The header region."
+      },
+      {
+        "name": "heading",
+        "type": "",
+        "default": "",
+        "description": "The header content wrapper."
       },
       {
         "name": "media",
@@ -1456,6 +1564,12 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "Surface border color."
+      },
+      {
+        "name": "--lm-card-cursor",
+        "type": "",
+        "default": "",
+        "description": "Pointer cursor; `lm-kanban` sets `pointer`."
       },
       {
         "name": "--lm-card-padding",
@@ -3526,14 +3640,26 @@ export const components: ComponentDoc[] = [
   {
     "tagName": "lm-column",
     "name": "LmColumn",
-    "summary": "Vertical flow layout with token-based spacing and alignment.",
-    "description": "Lays out its children in a vertical column with a consistent gap.",
+    "summary": "Vertical layout and optional collection column with header, WIP limit, collapse and empty state.",
+    "description": "Lays out its children in a vertical column with a consistent gap.\n\nPlain columns are presentational. Inside `lm-kanban`, or when a collection\nlabel/value, WIP limit, collapse option or header/actions/empty slot is used,\nthe column renders an accessible header, card count, optional collapse\ncontrol and empty state around its `lm-card` children.",
     "attributes": [
       {
         "name": "align",
         "type": "LayoutAlign",
         "default": "'stretch'",
         "description": "Cross-axis alignment of the children."
+      },
+      {
+        "name": "collapsed",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the collection card list is hidden."
+      },
+      {
+        "name": "collapsible",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the collapse toggle in collection mode."
       },
       {
         "name": "container",
@@ -3552,6 +3678,24 @@ export const components: ComponentDoc[] = [
         "type": "LayoutJustify",
         "default": "'start'",
         "description": "Main-axis distribution of the children."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Visible and accessible column title fallback."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "default": "''",
+        "description": "Stable column identifier used by `lm-kanban` events."
+      },
+      {
+        "name": "wip-limit",
+        "type": "number | undefined",
+        "default": "undefined",
+        "description": "Maximum number of cards allowed through kanban drops; zero or absent means no limit."
       }
     ],
     "properties": [
@@ -3562,6 +3706,24 @@ export const components: ComponentDoc[] = [
         "description": "Cross-axis alignment of the children."
       },
       {
+        "name": "cards",
+        "type": "LmCard[]",
+        "default": "",
+        "description": "Direct `lm-card` children in DOM order."
+      },
+      {
+        "name": "collapsed",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the collection card list is hidden."
+      },
+      {
+        "name": "collapsible",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the collapse toggle in collection mode."
+      },
+      {
         "name": "container",
         "type": "LayoutContainer",
         "default": "'inline-size'",
@@ -3578,24 +3740,158 @@ export const components: ComponentDoc[] = [
         "type": "LayoutJustify",
         "default": "'start'",
         "description": "Main-axis distribution of the children."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Visible and accessible column title fallback."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "default": "",
+        "description": "Accessible column title derived from the header slot, label or localized fallback."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "default": "''",
+        "description": "Stable column identifier used by `lm-kanban` events."
+      },
+      {
+        "name": "wipLimit",
+        "type": "number | undefined",
+        "default": "undefined",
+        "description": "Maximum number of cards allowed through kanban drops; zero or absent means no limit."
       }
     ],
-    "events": [],
+    "events": [
+      {
+        "name": "lm-column-collapse",
+        "type": "",
+        "default": "",
+        "description": "Emitted after the collapsed state changes. `detail` has `value` and `collapsed`."
+      },
+      {
+        "name": "lm-column-collapse-request",
+        "type": "",
+        "default": "",
+        "description": "Cancelable collapse request. `detail` has `value` and `collapsed`."
+      }
+    ],
     "slots": [
       {
         "name": "",
         "type": "",
         "default": "",
-        "description": "The column content."
+        "description": "Column content, normally `lm-card` elements inside `lm-kanban`."
+      },
+      {
+        "name": "actions",
+        "type": "",
+        "default": "",
+        "description": "Header actions."
+      },
+      {
+        "name": "empty",
+        "type": "",
+        "default": "",
+        "description": "Replaces the default empty-column message."
+      },
+      {
+        "name": "header",
+        "type": "",
+        "default": "",
+        "description": "Visible and accessible column title; wins over `label`."
       }
     ],
-    "parts": [],
+    "parts": [
+      {
+        "name": "actions",
+        "type": "",
+        "default": "",
+        "description": "The header actions wrapper."
+      },
+      {
+        "name": "base",
+        "type": "",
+        "default": "",
+        "description": "The column surface in collection mode."
+      },
+      {
+        "name": "collapse",
+        "type": "",
+        "default": "",
+        "description": "The collapse toggle."
+      },
+      {
+        "name": "count",
+        "type": "",
+        "default": "",
+        "description": "The card count indicator."
+      },
+      {
+        "name": "empty",
+        "type": "",
+        "default": "",
+        "description": "The empty-column message."
+      },
+      {
+        "name": "header",
+        "type": "",
+        "default": "",
+        "description": "The collection header row."
+      },
+      {
+        "name": "heading",
+        "type": "",
+        "default": "",
+        "description": "The title wrapper."
+      },
+      {
+        "name": "list",
+        "type": "",
+        "default": "",
+        "description": "The cards list."
+      }
+    ],
     "cssProperties": [
+      {
+        "name": "--lm-column-bg",
+        "type": "",
+        "default": "",
+        "description": "Column surface background in collection mode."
+      },
+      {
+        "name": "--lm-column-border",
+        "type": "",
+        "default": "",
+        "description": "Column border color in collection mode."
+      },
+      {
+        "name": "--lm-column-fg",
+        "type": "",
+        "default": "",
+        "description": "Column text color in collection mode."
+      },
       {
         "name": "--lm-column-gap",
         "type": "",
         "default": "",
         "description": "Space between children. Defaults to the `gap` attribute."
+      },
+      {
+        "name": "--lm-column-padding",
+        "type": "",
+        "default": "",
+        "description": "Column inner padding in collection mode."
+      },
+      {
+        "name": "--lm-column-radius",
+        "type": "",
+        "default": "",
+        "description": "Column corner radius in collection mode."
       }
     ]
   },
@@ -8056,7 +8352,7 @@ export const components: ComponentDoc[] = [
     "tagName": "lm-kanban",
     "name": "LmKanban",
     "summary": "Accessible Kanban board with draggable columns and cards.",
-    "description": "A horizontal Kanban board composed of `lm-kanban-column` and\n`lm-kanban-card` children.\n\nThe board coordinates pointer drag-and-drop, keyboard moves, roving focus,\naccessible announcements and column collapse. Slots are declarative: the\nhost renders the columns and cards, and the board emits cancelable and pure\nevents so the host can update and persist its model.",
+    "description": "A horizontal Kanban board composed of `lm-column` and `lm-card` children.\n\nThe board coordinates pointer drag-and-drop, keyboard moves, roving focus,\naccessible announcements and column collapse. Slots are declarative: the\nhost renders the columns and cards, and the board emits cancelable and pure\nevents so the host can update and persist its model.",
     "attributes": [
       {
         "name": "announcement",
@@ -8074,15 +8370,15 @@ export const components: ComponentDoc[] = [
     "properties": [
       {
         "name": "cards",
-        "type": "LmKanbanCard[]",
+        "type": "LmCard[]",
         "default": "",
         "description": "Cards of every column in DOM order."
       },
       {
         "name": "columns",
-        "type": "LmKanbanColumn[]",
+        "type": "LmColumn[]",
         "default": "",
-        "description": "Direct column children in DOM order."
+        "description": "Direct `lm-column` children in DOM order."
       },
       {
         "name": "label",
@@ -8116,7 +8412,7 @@ export const components: ComponentDoc[] = [
         "name": "",
         "type": "",
         "default": "",
-        "description": "`lm-kanban-column` children."
+        "description": "`lm-column` children containing `lm-card` items."
       }
     ],
     "parts": [
@@ -8163,341 +8459,6 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "Space between columns."
-      }
-    ]
-  },
-  {
-    "tagName": "lm-kanban-card",
-    "name": "LmKanbanCard",
-    "summary": "Kanban card surface with drag handle, actions and states.",
-    "description": "A card inside `lm-kanban-column`.\n\nThe card is the interactive and draggable unit. The board assigns its\n`listitem` role, roving tabindex, keyboard movement and activation; the card\nreflects its own selected, disabled and dragging states. The card renders a\ndecorative drag handle in its shadow root and an `actions` slot for controls\nsupplied by the application.",
-    "attributes": [
-      {
-        "name": "dragging",
-        "type": "boolean",
-        "default": "false",
-        "description": "Whether the card is being dragged. Managed by `lm-kanban`."
-      },
-      {
-        "name": "selected",
-        "type": "boolean",
-        "default": "false",
-        "description": "Whether the card is visually marked as the current card."
-      }
-    ],
-    "properties": [
-      {
-        "name": "dragging",
-        "type": "boolean",
-        "default": "false",
-        "description": "Whether the card is being dragged. Managed by `lm-kanban`."
-      },
-      {
-        "name": "selected",
-        "type": "boolean",
-        "default": "false",
-        "description": "Whether the card is visually marked as the current card."
-      }
-    ],
-    "events": [],
-    "slots": [
-      {
-        "name": "",
-        "type": "",
-        "default": "",
-        "description": "Card content."
-      },
-      {
-        "name": "actions",
-        "type": "",
-        "default": "",
-        "description": "Optional action controls shown in the card header."
-      }
-    ],
-    "parts": [
-      {
-        "name": "actions",
-        "type": "",
-        "default": "",
-        "description": "The action controls wrapper."
-      },
-      {
-        "name": "base",
-        "type": "",
-        "default": "",
-        "description": "The card surface."
-      },
-      {
-        "name": "content",
-        "type": "",
-        "default": "",
-        "description": "The card content wrapper."
-      },
-      {
-        "name": "drag-handle",
-        "type": "",
-        "default": "",
-        "description": "The drag handle."
-      }
-    ],
-    "cssProperties": [
-      {
-        "name": "--lm-kanban-card-bg",
-        "type": "",
-        "default": "",
-        "description": "Surface background."
-      },
-      {
-        "name": "--lm-kanban-card-border",
-        "type": "",
-        "default": "",
-        "description": "Border color."
-      },
-      {
-        "name": "--lm-kanban-card-fg",
-        "type": "",
-        "default": "",
-        "description": "Text color."
-      },
-      {
-        "name": "--lm-kanban-card-gap",
-        "type": "",
-        "default": "",
-        "description": "Space between header and content."
-      },
-      {
-        "name": "--lm-kanban-card-padding",
-        "type": "",
-        "default": "",
-        "description": "Inner padding."
-      },
-      {
-        "name": "--lm-kanban-card-radius",
-        "type": "",
-        "default": "",
-        "description": "Corner radius."
-      },
-      {
-        "name": "--lm-kanban-card-shadow",
-        "type": "",
-        "default": "",
-        "description": "Surface shadow."
-      }
-    ]
-  },
-  {
-    "tagName": "lm-kanban-column",
-    "name": "LmKanbanColumn",
-    "summary": "Kanban column with header, WIP limit, collapse and empty state.",
-    "description": "A column inside `lm-kanban`.\n\nColumns group cards under an accessible title, expose a card count and an\noptional WIP limit, act as drop targets and can collapse. Header actions and\nempty states are supplied through slots. The collapsible state is local to\nthe column and can be vetoed with the cancelable collapse request.",
-    "attributes": [
-      {
-        "name": "collapsed",
-        "type": "boolean",
-        "default": "false",
-        "description": "Whether the card list is hidden."
-      },
-      {
-        "name": "collapsible",
-        "type": "boolean",
-        "default": "false",
-        "description": "Shows the collapse toggle."
-      },
-      {
-        "name": "label",
-        "type": "string",
-        "default": "''",
-        "description": "Visible and accessible column title fallback."
-      },
-      {
-        "name": "value",
-        "type": "string",
-        "default": "''",
-        "description": "Stable column identifier used by events."
-      },
-      {
-        "name": "wip-limit",
-        "type": "number | undefined",
-        "default": "undefined",
-        "description": "Maximum number of cards allowed through drops; zero or absent means no limit."
-      }
-    ],
-    "properties": [
-      {
-        "name": "cards",
-        "type": "LmKanbanCard[]",
-        "default": "",
-        "description": "Direct card children in DOM order."
-      },
-      {
-        "name": "collapsed",
-        "type": "boolean",
-        "default": "false",
-        "description": "Whether the card list is hidden."
-      },
-      {
-        "name": "collapsible",
-        "type": "boolean",
-        "default": "false",
-        "description": "Shows the collapse toggle."
-      },
-      {
-        "name": "label",
-        "type": "string",
-        "default": "''",
-        "description": "Visible and accessible column title fallback."
-      },
-      {
-        "name": "text",
-        "type": "string",
-        "default": "",
-        "description": "Accessible column title derived from the header slot, label or localized fallback."
-      },
-      {
-        "name": "value",
-        "type": "string",
-        "default": "''",
-        "description": "Stable column identifier used by events."
-      },
-      {
-        "name": "wipLimit",
-        "type": "number | undefined",
-        "default": "undefined",
-        "description": "Maximum number of cards allowed through drops; zero or absent means no limit."
-      }
-    ],
-    "events": [
-      {
-        "name": "lm-column-collapse",
-        "type": "",
-        "default": "",
-        "description": "Emitted after the collapsed state changes. `detail` has `value` and `collapsed`."
-      },
-      {
-        "name": "lm-column-collapse-request",
-        "type": "",
-        "default": "",
-        "description": "Cancelable collapse request. `detail` has `value` and `collapsed`."
-      }
-    ],
-    "slots": [
-      {
-        "name": "",
-        "type": "",
-        "default": "",
-        "description": "`lm-kanban-card` children."
-      },
-      {
-        "name": "actions",
-        "type": "",
-        "default": "",
-        "description": "Header actions."
-      },
-      {
-        "name": "empty",
-        "type": "",
-        "default": "",
-        "description": "Replaces the default empty-column message."
-      },
-      {
-        "name": "header",
-        "type": "",
-        "default": "",
-        "description": "Visible and accessible column title; wins over `label`."
-      }
-    ],
-    "parts": [
-      {
-        "name": "actions",
-        "type": "",
-        "default": "",
-        "description": "The header actions wrapper."
-      },
-      {
-        "name": "base",
-        "type": "",
-        "default": "",
-        "description": "The column surface."
-      },
-      {
-        "name": "collapse",
-        "type": "",
-        "default": "",
-        "description": "The collapse toggle."
-      },
-      {
-        "name": "count",
-        "type": "",
-        "default": "",
-        "description": "The card count indicator."
-      },
-      {
-        "name": "empty",
-        "type": "",
-        "default": "",
-        "description": "The empty-column message."
-      },
-      {
-        "name": "header",
-        "type": "",
-        "default": "",
-        "description": "The header row."
-      },
-      {
-        "name": "heading",
-        "type": "",
-        "default": "",
-        "description": "The title wrapper."
-      },
-      {
-        "name": "list",
-        "type": "",
-        "default": "",
-        "description": "The cards list."
-      }
-    ],
-    "cssProperties": [
-      {
-        "name": "--lm-kanban-column-bg",
-        "type": "",
-        "default": "",
-        "description": "Column background."
-      },
-      {
-        "name": "--lm-kanban-column-border",
-        "type": "",
-        "default": "",
-        "description": "Column border color."
-      },
-      {
-        "name": "--lm-kanban-column-fg",
-        "type": "",
-        "default": "",
-        "description": "Column text color."
-      },
-      {
-        "name": "--lm-kanban-column-padding",
-        "type": "",
-        "default": "",
-        "description": "Column inner padding."
-      },
-      {
-        "name": "--lm-kanban-column-radius",
-        "type": "",
-        "default": "",
-        "description": "Column corner radius."
-      },
-      {
-        "name": "--lm-kanban-column-size",
-        "type": "",
-        "default": "",
-        "description": "Column width; defaults to a container-responsive size."
-      },
-      {
-        "name": "--lm-kanban-gap",
-        "type": "",
-        "default": "",
-        "description": "Space between cards."
       }
     ]
   },

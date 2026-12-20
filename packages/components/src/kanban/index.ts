@@ -5,13 +5,12 @@ export {
   type KanbanCardPosition,
   type KanbanMoveSource,
 } from './kanban.js';
-export { LmKanbanColumn, type KanbanColumnCollapseDetail } from './kanban-column.js';
-export { LmKanbanCard } from './kanban-card.js';
 export {
-  KanbanDndController,
-  type KanbanDndControllerOptions,
-  type KanbanDndMove,
-  type KanbanDndPoint,
-  type KanbanDndPosition,
-  type KanbanDndTarget,
-} from '@lumbre-ui/core/kanban';
+  DndController,
+  type DndCancelReason,
+  type DndControllerOptions,
+  type DndMove,
+  type DndPoint,
+  type DndPosition,
+  type DndTarget,
+} from '@lumbre-ui/core/dnd';

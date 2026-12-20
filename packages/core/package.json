@@ -48,6 +48,10 @@
       "types": "./dist/repl.d.ts",
       "import": "./dist/repl.js"
     },
+    "./dnd": {
+      "types": "./dist/dnd.d.ts",
+      "import": "./dist/dnd.js"
+    },
     "./kanban": {
       "types": "./dist/kanban.d.ts",
       "import": "./dist/kanban.js"

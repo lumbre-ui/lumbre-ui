@@ -1,24 +1,23 @@
-# Kanban composition with layout and card primitives
+# Custom drag-and-drop with DndController
 
 Status: **recipe**.
 
-The [`lm-kanban`](../components/kanban.md) family provides the full contract:
-accessible region/list/item semantics, roving focus, keyboard movement, WIP
-limits, column collapse, live announcements and pointer drag-and-drop. When a
-product needs a very different visual composition, the same behavior can be
-assembled from `lm-column`, `lm-card` and the opt-in
-`KanbanDndController`. This recipe records what the lower-level composition
-covers and what the application must add.
+[`lm-kanban`](../components/kanban.md) already composes `lm-column` and
+`lm-card` natively with the accessible contract: keyboard moves, roving focus,
+live announcements, WIP limits and column collapse. When the product needs a
+different DOM structure or a single sortable list, use the generic
+`DndController` from `@lumbre-ui/core/dnd` and own the rest of the interaction.
 
 ## When to use the recipe
 
-- The board needs card markup that does not fit `lm-kanban-card` slots.
-- Columns have a custom width, chrome or scroll behavior.
-- The application already owns its board keyboard model and live region.
-- You want a minimal board without WIP limits or collapse controls.
+- The board uses custom elements or plain HTML instead of `lm-column`/`lm-card`.
+- The surface is a single sortable list or a horizontal reorder row rather
+  than a multi-column board.
+- You want your own keyboard model, live region, collapse or WIP policy.
 
-For the default accessible board use `lm-kanban`; do not duplicate its
-keyboard and ARIA work unless the visual contract requires it.
+For the default accessible board use `lm-kanban` + `lm-column` + `lm-card`; do
+not duplicate its keyboard and ARIA work unless the visual contract requires
+it.
 
 ## Skeleton
 
@@ -31,7 +30,7 @@ keyboard and ARIA work unless the visual contract requires it.
     padding-block-end: var(--lm-space-2);
   }
 
-  .custom-board lm-column {
+  .custom-board [data-column] {
     flex: 0 0 18rem;
     padding: var(--lm-space-2);
     border: 1px solid var(--lm-color-border);
@@ -50,75 +49,69 @@ keyboard and ARIA work unless the visual contract requires it.
 </style>
 
 <div class="custom-board" role="region" aria-label="Project board">
-  <lm-column data-column="todo" gap="sm">
+  <section data-column="todo">
     <h3>To do</h3>
-    <lm-card data-card="task-1" tabindex="0">
-      <span slot="header">Write release notes</span>
-      <span slot="header" data-drag-handle aria-hidden="true">⠿</span>
+    <article data-card="task-1" tabindex="0">
+      <span data-drag-handle aria-hidden="true">⠿</span>
+      <h4>Write release notes</h4>
       <p>Cover the new renderers.</p>
-    </lm-card>
-  </lm-column>
-  <lm-column data-column="doing" gap="sm">
+    </article>
+  </section>
+  <section data-column="doing">
     <h3>In progress</h3>
-  </lm-column>
+  </section>
 </div>
 ```
 
-`lm-column` is the vertical layout wrapper; `lm-card` is the card surface.
-Add `tabindex`, roving `tabindex` management, roles (`group`, `list`,
-`listitem`) and accessible names from the application.
+Add your own roles (`group`, `list`, `listitem`), accessible names, roving
+`tabindex`, keyboard movement and announcements.
 
 ## Pointer drag-and-drop
 
-`KanbanDndController` from `@lumbre-ui/core/kanban` resolves columns, card
-insertion indexes, handles, Escape cancellation and auto-scroll. The host
-moves the card and updates its model:
+`DndController` resolves containers, item insertion indexes, handles, Escape
+cancellation and auto-scroll. The host moves the item and updates its model:
 
 ```ts
-import '@lumbre-ui/components/card';
-import '@lumbre-ui/components/column';
 import { animateFlip } from '@lumbre-ui/core';
-import { KanbanDndController } from '@lumbre-ui/core/kanban';
+import { DndController } from '@lumbre-ui/core/dnd';
 
 const board = document.querySelector<HTMLElement>('.custom-board')!;
-const columns = () => [...board.querySelectorAll<HTMLElement>('[data-column]')];
-const cards = (column: HTMLElement) => [...column.querySelectorAll<HTMLElement>('[data-card]')];
+const containers = () => [...board.querySelectorAll<HTMLElement>('[data-column]')];
+const items = (container: HTMLElement) => [
+  ...container.querySelectorAll<HTMLElement>('[data-card]'),
+];
 let dragged: HTMLElement | null = null;
 
-const dnd = new KanbanDndController({
-  board,
-  columns,
-  cards,
-  columnValue: (column) => column.dataset.column ?? '',
-  cardValue: (card) => card.dataset.card ?? '',
-  handle: (card) => card.querySelector('[data-drag-handle]'),
-  onDragStart(card, from, start) {
-    dragged = card;
-    card.setAttribute('dragging', '');
-    card.style.transform = 'translate(0, 0)';
-    card.dataset.startX = String(start.x);
-    card.dataset.startY = String(start.y);
-    card.setAttribute('data-from', `${from.column}:${from.index}`);
+const dnd = new DndController({
+  root: board,
+  containers,
+  items,
+  containerValue: (container) => container.dataset.column ?? '',
+  itemValue: (item) => item.dataset.card ?? '',
+  onDragStart(item, from) {
+    dragged = item;
+    item.setAttribute('dragging', '');
+    item.dataset.from = `${from.container}:${from.index}`;
   },
-  onDragMove(card, event, start) {
-    card.style.transform = `translate(${event.clientX - start.x}px, ${event.clientY - start.y}px)`;
+  onDragMove(item, event, start) {
+    item.style.transform = `translate(${event.clientX - start.x}px, ${event.clientY - start.y}px)`;
   },
   onTargetChange(target) {
-    for (const column of columns()) {
-      column.toggleAttribute('data-drop-target', column === target?.columnElement);
+    for (const container of containers()) {
+      container.toggleAttribute('data-drop-target', container === target?.containerElement);
     }
   },
   onDrop(target) {
     if (!dragged || !target) return;
-    const card = dragged;
-    const allCards = columns().flatMap(cards);
+    const item = dragged;
+    const allItems = containers().flatMap(items);
     animateFlip(
-      allCards,
+      allItems,
       () => {
-        card.style.transform = '';
-        target.columnElement.insertBefore(card, target.before);
+        item.style.transform = '';
+        target.containerElement.insertBefore(item, target.before);
       },
-      { skip: card },
+      { skip: item },
     );
     // Emit a host event, persist the order and announce the move here.
   },
@@ -129,21 +122,22 @@ const dnd = new KanbanDndController({
     dragged?.removeAttribute('dragging');
     if (dragged) dragged.style.transform = '';
     dragged = null;
-    for (const column of columns()) column.removeAttribute('data-drop-target');
+    for (const container of containers()) container.removeAttribute('data-drop-target');
   },
 });
 ```
 
-Call `dnd.destroy()` when the board is disconnected. The controller does not
-add keyboard movement, WIP limits, collapse, live announcements or focus
+Set `orientation: 'horizontal'` for a single horizontal sortable list. Use
+`canDrag` and `canTargetContainer` to restrict participation. Call
+`dnd.destroy()` when the board is disconnected. The controller does not add
+keyboard movement, WIP limits, collapse, live announcements or focus
 management; those remain host responsibilities. This is why the full
-`lm-kanban` family is still the default when those requirements apply.
+`lm-kanban` + `lm-column` + `lm-card` composition is the default when those
+requirements apply.
 
 ## Spike conclusion
 
-A composition using `lm-column` + `lm-card` + `KanbanDndController` is viable:
-the controller is DOM-agnostic and only needs element accessors, so it works
-with the layout/card primitives and custom classes. The tradeoff is that all
-accessible behavior above the pointer gesture must be reimplemented by the
-host. Keep the recipe for visual customization and keep the family for the
-complete accessible contract.
+Both paths share the same generic controller: `lm-kanban` builds on
+`DndController` with `lm-column` containers and `lm-card` items, while custom
+DOM can use `DndController` directly. The tradeoff for custom DOM is that all
+accessible behavior above the pointer gesture must be implemented by the host.

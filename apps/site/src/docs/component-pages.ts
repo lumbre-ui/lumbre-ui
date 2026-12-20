@@ -45,8 +45,6 @@ export const PLAYGROUND_SECTION_BY_SLUG: Record<string, string> = {
   'image-preview': 'image-preview',
   input: 'input',
   kanban: 'kanban',
-  'kanban-card': 'kanban',
-  'kanban-column': 'kanban',
   keyboard: 'keyboard',
   'keyboard-key': 'keyboard',
   list: 'list',

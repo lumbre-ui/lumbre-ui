@@ -3,23 +3,27 @@
 Status: **experimental**.
 
 `<lm-kanban>` is an accessible board of columns and cards. Columns are
-`lm-kanban-column` elements and cards are `lm-kanban-card` elements; the host
-renders them declaratively and owns the data model. The board coordinates
-pointer and keyboard movement, roving focus, WIP limits, collapse state,
-drop-target feedback and live announcements.
+`<lm-column>` elements and cards are `<lm-card>` elements; the host renders
+them declaratively and owns the data model. Inside the board the column renders
+its header, card count, optional WIP limit, collapse control and empty state,
+while the card exposes its value, label and kanban states. The board
+coordinates pointer and keyboard movement, roving focus, drop-target feedback
+and live announcements.
 
 ## Installation
 
 ```ts
 import '@lumbre-ui/tokens/tokens.css';
+import '@lumbre-ui/components/column';
+import '@lumbre-ui/components/card';
 import '@lumbre-ui/components/kanban';
 ```
 
-For a custom board without the Kanban elements, the opt-in drag controller is
-available separately:
+Importing the Kanban entry also registers `lm-column` and `lm-card`. For a
+custom board with your own elements, use the generic controller separately:
 
 ```ts
-import { KanbanDndController } from '@lumbre-ui/core/kanban';
+import { DndController } from '@lumbre-ui/core/dnd';
 ```
 
 ## Examples
@@ -28,39 +32,42 @@ Basic board:
 
 ```html
 <lm-kanban label="Project board">
-  <lm-kanban-column value="todo" label="To do" collapsible>
-    <lm-kanban-card value="task-1" label="Write release notes">
-      <h3>Write release notes</h3>
+  <lm-column value="todo" label="To do" collapsible gap="sm">
+    <lm-card value="task-1" label="Write release notes">
+      <h3 slot="header">Write release notes</h3>
       <p>Cover the new chart renderers.</p>
-    </lm-kanban-card>
-    <lm-kanban-card value="task-2" label="Review PR">
-      <h3>Review PR</h3>
+    </lm-card>
+    <lm-card value="task-2" label="Review PR">
+      <h3 slot="header">Review PR</h3>
       <p>Check keyboard navigation and axe.</p>
-    </lm-kanban-card>
-  </lm-kanban-column>
-  <lm-kanban-column value="doing" label="In progress" wip-limit="2">
-    <lm-kanban-card value="task-3" label="Fix focus ring">
-      <h3>Fix focus ring</h3>
-    </lm-kanban-card>
-  </lm-kanban-column>
-  <lm-kanban-column value="done" label="Done"></lm-kanban-column>
+    </lm-card>
+  </lm-column>
+  <lm-column value="doing" label="In progress" wip-limit="2" gap="sm">
+    <lm-card value="task-3" label="Fix focus ring">
+      <h3 slot="header">Fix focus ring</h3>
+      <p>Keep focus on the moved card.</p>
+    </lm-card>
+  </lm-column>
+  <lm-column value="done" label="Done" gap="sm"></lm-column>
 </lm-kanban>
 ```
 
 Card actions with the existing primitives:
 
 ```html
-<lm-kanban-card value="task-1" label="Write release notes">
-  <h3>Write release notes</h3>
+<lm-card value="task-1" label="Write release notes">
+  <h3 slot="header">Write release notes</h3>
   <lm-badge slot="actions" tone="warning">High</lm-badge>
   <button slot="actions" type="button" aria-label="Actions for Write release notes">⋯</button>
-</lm-kanban-card>
+  <p>Cover the current release.</p>
+</lm-card>
 ```
 
-The application opens edit dialogs with `lm-dialog`/`lm-drawer`, menu actions
-with `lm-menu` (`show({ x, y })` opens a context menu at a point) and filters
-with `lm-input` + host state. Persist the model in the host by listening to
-`lm-card-move` and column collapse events.
+The board enables the card's built-in drag handle and collection chrome in
+`lm-column`. The application opens edit dialogs with `lm-dialog`/`lm-drawer`,
+menu actions with `lm-menu` (`show({ x, y })` opens a context menu at a point)
+and filters with `lm-input` + host state. Persist the model in the host by
+listening to `lm-card-move` and `lm-column-collapse`.
 
 ## API
 
@@ -72,10 +79,10 @@ with `lm-input` + host state. Persist the model in the host by listening to
 
 Getters:
 
-| Member    | Description                        |
-| --------- | ---------------------------------- |
-| `columns` | Direct `lm-kanban-column` children |
-| `cards`   | Cards of every column in DOM order |
+| Member    | Description                    |
+| --------- | ------------------------------ |
+| `columns` | Direct `lm-column` children    |
+| `cards`   | Cards of every column in order |
 
 Methods:
 
@@ -98,23 +105,23 @@ position and focus is preserved.
 
 Slots:
 
-| Slot | Description                 |
-| ---- | --------------------------- |
-| —    | `lm-kanban-column` children |
+| Slot | Description                               |
+| ---- | ----------------------------------------- |
+| —    | `lm-column` children containing `lm-card` |
 
 Parts: `base`, `scroll`, `board`, `drop-indicator`, `status`.
 
 CSS custom properties:
 
-| Property                  | Description                                  |
-| ------------------------- | -------------------------------------------- |
-| `--lm-kanban-gap`         | Space between columns                        |
-| `--lm-kanban-column-size` | Shared column width (see `lm-kanban-column`) |
+| Property                  | Description                                       |
+| ------------------------- | ------------------------------------------------- |
+| `--lm-kanban-gap`         | Space between columns                             |
+| `--lm-kanban-column-size` | Shared column width (defaults to container-aware) |
 
 ### Behavior
 
-- Pointer drags start from each card's drag handle, use a 4 px threshold and
-  show a drop indicator in the target column.
+- Pointer drags start from each card's built-in drag handle, use a 4 px
+  threshold and show a drop indicator in the target column.
 - Dragging near the left or right edge of the board auto-scrolls the horizontal
   scroller. `Escape` cancels a drag and restores the source order.
 - Dropping over a column whose WIP limit is reached marks it blocked, rejects
@@ -126,8 +133,8 @@ CSS custom properties:
 
 ## Accessibility
 
-- The board renders a labeled `region`, columns are labeled `group`s, cards
-  live in `role="list"` containers as `role="listitem"` elements.
+- The board renders a labeled `region`, columns render a labeled `group` and
+  `role="list"` container, and cards are `role="listitem"` elements.
 - Each column has one roving tab stop among enabled cards; disabled cards are
   skipped. Focus stays on the moved card after reordering.
 - Keyboard: `ArrowUp`/`ArrowDown` move focus in a column, `ArrowLeft`/
@@ -150,14 +157,13 @@ Compose `lm-kanban` with `lm-menu`, `lm-dialog`/`lm-drawer`, `lm-field`,
 `lm-input`, `lm-select`, `lm-badge`, `lm-empty-state` and `lm-tabs` for actions,
 editing, filters and alternative views.
 
-If the family is too opinionated, build a custom board on `lm-column` and
-`lm-card` using `KanbanDndController` from `@lumbre-ui/core/kanban`; see the
+If the family is too opinionated, build a custom board with `lm-column`,
+`lm-card` and the generic `DndController` from `@lumbre-ui/core/dnd`; see the
 [Kanban composition recipe](../recipes/kanban.md).
 
 ## Related
 
-- [Kanban column](./kanban-column.md)
-- [Kanban card](./kanban-card.md)
-- [Kanban composition recipe](../recipes/kanban.md)
+- [Column](./column.md)
 - [Card](./card.md)
+- [Kanban composition recipe](../recipes/kanban.md)
 - [Accessibility](../accessibility.md)

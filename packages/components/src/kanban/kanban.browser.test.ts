@@ -5,22 +5,22 @@ import { resetViewport, setViewport } from '@test-utils/viewport';
 import '@lumbre-ui/tokens/tokens.css';
 import '@lumbre-ui/tokens/base.css';
 import './kanban.js';
-import './kanban-column.js';
-import './kanban-card.js';
+import '../column/column.js';
+import '../card/card.js';
 import type { LmKanban } from './kanban.js';
-import type { LmKanbanColumn } from './kanban-column.js';
-import type { LmKanbanCard } from './kanban-card.js';
+import type { LmColumn } from '../column/column.js';
+import type { LmCard } from '../card/card.js';
 import { kanbanStyles } from './kanban.styles.js';
-import { kanbanColumnStyles } from './kanban-column.styles.js';
-import { kanbanCardStyles } from './kanban-card.styles.js';
+import { columnStyles } from '../column/column.styles.js';
+import { cardStyles } from '../card/card.styles.js';
 
 function createBoard(
   width = 700,
   threeColumns = false,
 ): {
   board: LmKanban;
-  columns: LmKanbanColumn[];
-  cards: Record<string, LmKanbanCard>;
+  columns: LmColumn[];
+  cards: Record<string, LmCard>;
 } {
   const main = document.createElement('main');
   main.style.inlineSize = `${width}px`;
@@ -28,45 +28,45 @@ function createBoard(
   const board = document.createElement('lm-kanban') as LmKanban;
   board.label = 'Project board';
   board.innerHTML = `
-    <lm-kanban-column value="todo" label="To do" collapsible>
-      <lm-kanban-card value="a" label="Alpha">
+    <lm-column value="todo" label="To do" collapsible>
+      <lm-card value="a" label="Alpha">
         <h3>Alpha task</h3>
         <p>Prepare the release notes.</p>
         <button slot="actions" type="button" aria-label="Alpha actions">⋯</button>
-      </lm-kanban-card>
-      <lm-kanban-card value="b" label="Beta"><p>Beta task</p></lm-kanban-card>
-      <lm-kanban-card value="c" label="Gamma" disabled><p>Gamma task</p></lm-kanban-card>
-    </lm-kanban-column>
-    <lm-kanban-column value="doing" label="In progress">
-      <lm-kanban-card value="d" label="Delta"><p>Delta task</p></lm-kanban-card>
-    </lm-kanban-column>
+      </lm-card>
+      <lm-card value="b" label="Beta"><p>Beta task</p></lm-card>
+      <lm-card value="c" label="Gamma" disabled><p>Gamma task</p></lm-card>
+    </lm-column>
+    <lm-column value="doing" label="In progress">
+      <lm-card value="d" label="Delta"><p>Delta task</p></lm-card>
+    </lm-column>
     ${
       threeColumns
-        ? `<lm-kanban-column value="done" label="Done">
-            <lm-kanban-card value="e" label="Epsilon"><p>Epsilon task</p></lm-kanban-card>
-          </lm-kanban-column>`
+        ? `<lm-column value="done" label="Done">
+            <lm-card value="e" label="Epsilon"><p>Epsilon task</p></lm-card>
+          </lm-column>`
         : ''
     }
   `;
   main.append(board);
   document.body.append(main);
-  const columns = [...board.querySelectorAll<LmKanbanColumn>('lm-kanban-column')];
+  const columns = [...board.querySelectorAll<LmColumn>('lm-column')];
   const cards = Object.fromEntries(
-    [...board.querySelectorAll<LmKanbanCard>('lm-kanban-card')].map((card) => [card.value, card]),
+    [...board.querySelectorAll<LmCard>('lm-card')].map((card) => [card.value, card]),
   );
   return { board, columns, cards };
 }
 
-async function settle(board: LmKanban, columns: LmKanbanColumn[], cards: object): Promise<void> {
+async function settle(board: LmKanban, columns: LmColumn[], cards: object): Promise<void> {
   await board.updateComplete;
   await Promise.all(columns.map((column) => column.updateComplete));
   await Promise.all(
-    Object.values(cards as Record<string, LmKanbanCard>).map((card) => card.updateComplete),
+    Object.values(cards as Record<string, LmCard>).map((card) => card.updateComplete),
   );
   await board.updateComplete;
 }
 
-function dragHandle(card: LmKanbanCard): HTMLElement {
+function dragHandle(card: LmCard): HTMLElement {
   const handle = card.shadowRoot?.querySelector<HTMLElement>('[part~="drag-handle"]');
   if (!handle) throw new Error('Missing drag handle');
   return handle;
@@ -312,8 +312,8 @@ describe('lm-kanban in the browser', () => {
     await settle(board, columns, cards);
     expect(columns[1]?.cards.map((card) => card.value)).toEqual(['a', 'd']);
 
-    const columnCss = kanbanColumnStyles.cssText;
-    const cardCss = kanbanCardStyles.cssText;
+    const columnCss = columnStyles.cssText;
+    const cardCss = cardStyles.cssText;
     const boardCss = kanbanStyles.cssText;
     expect(columnCss).toContain('forced-colors: active');
     expect(columnCss).toContain('prefers-reduced-motion: reduce');
@@ -324,6 +324,7 @@ describe('lm-kanban in the browser', () => {
     expect(cardCss).toContain('Highlight');
     expect(boardCss).toContain('forced-colors: active');
     expect(columnCss).not.toContain('transition: all');
+    expect(cardCss).not.toContain('animation:');
     await expectAxeClean();
   });
 });

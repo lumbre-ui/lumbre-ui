@@ -635,51 +635,55 @@ const relocation = new RelocationGesture({
 - Target discovery, visual feedback, keyboard moves and state live in the host.
 - `lm-panel-group` uses it for panel relocation between zones.
 
-## KanbanDndController
+## DndController
 
-`@lumbre-ui/core/kanban` is an opt-in entry point for pointer drag-and-drop
-between columns. It is not part of the aggregate export, so it never ships
-unless imported.
+`@lumbre-ui/core/dnd` is an opt-in entry point for generic pointer
+drag-and-drop of items grouped in containers. It is not part of the aggregate
+export, so it never ships unless imported. `lm-kanban` uses it with
+`lm-column` containers and `lm-card` items; custom boards and flat sortable
+lists can reuse the same controller.
 
 ```ts
-import { KanbanDndController } from '@lumbre-ui/core/kanban';
+import { DndController } from '@lumbre-ui/core/dnd';
 
-const dnd = new KanbanDndController({
-  board,
-  columns: () => [...board.querySelectorAll('[data-column]')],
-  cards: (column) => [...column.querySelectorAll('[data-card]')],
-  columnValue: (column) => column.dataset.column ?? '',
-  cardValue: (card) => card.dataset.card ?? '',
+const dnd = new DndController({
+  root: board,
+  containers: () => [...board.querySelectorAll('[data-container]')],
+  items: (container) => [...container.querySelectorAll('[data-item]')],
+  containerValue: (container) => container.dataset.container ?? '',
+  itemValue: (item) => item.dataset.item ?? '',
+  orientation: 'vertical',
   onTargetChange: (target) => showDropIndicator(target),
-  onDrop: (target) => moveCard(target),
+  onDrop: (target) => moveItem(target),
   onDragEnd: () => clearDragVisuals(),
 });
 ```
 
-It composes `RelocationGesture` with column/card geometry and auto-scroll.
-Pointer drags start from a handle (`[part~="drag-handle"]` in the card shadow
+It composes `RelocationGesture` with container/item geometry and auto-scroll.
+Pointer drags start from a handle (`[part~="drag-handle"]` in the item shadow
 root or `[data-drag-handle]` in its light DOM), use a 4 px threshold and cancel
 with Escape or `pointercancel`.
 
-| Member / callback            | Description                                                                 |
-| ---------------------------- | --------------------------------------------------------------------------- |
-| `columns`                    | Columns in DOM order                                                        |
-| `cards(column)`              | Cards in DOM order for a column                                             |
-| `columnValue`/`cardValue`    | Stable identifiers for targets and events                                   |
-| `handle(card)`               | Drag handle; defaults to shadow part or `data-drag-handle`                  |
-| `canDrag`/`canTargetColumn`  | Restrict cards or columns that can participate                              |
-| `onDragStart/onDragMove`     | Start visual state and move the dragged card preview                        |
-| `onTargetChange`             | Resolved `{ card, from, to, columnElement, before }` target or `null`       |
-| `onDrop`                     | Final target on pointerup, or `null` outside valid targets                  |
-| `onCancel`                   | Escape or `pointercancel`; details include the reason and dragged card      |
-| `onDragEnd`                  | Always runs after drop or cancel to clear visual state                      |
-| `scrollContainer`            | Optional auto-scroll container; defaults to the nearest scrollable ancestor |
-| `active` / `card` / `target` | Current pointer state                                                       |
+| Member / callback              | Description                                                                 |
+| ------------------------------ | --------------------------------------------------------------------------- |
+| `containers`                   | Containers in DOM order                                                     |
+| `items(container)`             | Items in DOM order for a container                                          |
+| `containerValue`/`itemValue`   | Stable identifiers for targets and events                                   |
+| `handle(item)`                 | Drag handle; defaults to shadow part or `data-drag-handle`                  |
+| `canDrag`/`canTargetContainer` | Restrict items or containers that can participate                           |
+| `orientation`                  | `vertical` (default), `horizontal` or a getter for the insertion axis       |
+| `onDragStart/onDragMove`       | Start visual state and move the dragged preview                             |
+| `onTargetChange`               | Resolved `{ value, item, from, to, containerElement, before }` or `null`    |
+| `onDrop`                       | Final target on pointerup, or `null` outside valid targets                  |
+| `onCancel`                     | Escape or `pointercancel`; details include the reason and dragged item      |
+| `onDragEnd`                    | Always runs after drop or cancel to clear visual state                      |
+| `scrollContainer`              | Optional auto-scroll container; defaults to the nearest scrollable ancestor |
+| `active` / `item` / `target`   | Current pointer state                                                       |
 
-The controller never mutates the board or resolves WIP limits; the consumer
-owns DOM moves, focus, keyboard support, announcements and data persistence.
-`lm-kanban` builds its pointer behavior on this controller and adds the
-component semantics.
+The controller never mutates the DOM or enforces business limits; the consumer
+owns moves, focus, keyboard support, announcements and data persistence.
+`KanbanDndController` from `@lumbre-ui/core/kanban` remains as a deprecated
+board/column/card compatibility wrapper.
 
 ## CommandHistory
 
