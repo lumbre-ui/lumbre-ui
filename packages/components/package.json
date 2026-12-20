@@ -88,6 +88,7 @@
     "./dist/radio-group/index.js",
     "./dist/relative-time/index.js",
     "./dist/row/index.js",
+    "./dist/scheduler/index.js",
     "./dist/scrollbar/index.js",
     "./dist/select/index.js",
     "./dist/skeleton/index.js",
