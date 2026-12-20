@@ -23,6 +23,13 @@ export interface ReorderGestureOptions<T extends HTMLElement = HTMLElement> {
   companions?: (item: T) => readonly Element[];
   /** Called after a pointer drag changed the order. */
   onReorder?: (detail: ReorderDetail<T>) => void;
+  /**
+   * Called before a move is applied, whether from a pointer drag or `move()`.
+   * Return `false` to cancel the DOM reorder (for cancelable business rules).
+   */
+  onBeforeMove?: (detail: ReorderDetail<T>) => boolean;
+  /** Called after a move changed the DOM order. */
+  onAfterMove?: (detail: ReorderDetail<T>) => void;
   /** Called when a drag starts moving after the threshold. */
   onDragStart?: (item: T) => void;
   /** Called when a drag ends, whether or not the order changed. */
@@ -126,6 +133,9 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
 
   /** Moves an item relative to a target, with optional companion elements. */
   move(item: T, target: T, after: boolean, skipAnimationFor?: T): void {
+    const detail = this.detailFor(item, target, after);
+    if (!detail) return;
+    if (this.options.onBeforeMove?.(detail) === false) return;
     animateFlip(
       this.options.items(),
       () => {
@@ -140,6 +150,18 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
         skip: skipAnimationFor,
       },
     );
+    this.options.onAfterMove?.(detail);
+  }
+
+  private detailFor(item: T, target: T, after: boolean): ReorderDetail<T> | null {
+    const items = this.options.items();
+    const from = items.indexOf(item);
+    const targetIndex = items.indexOf(target);
+    if (from < 0 || targetIndex < 0 || item === target) return null;
+    const remaining = items.filter((candidate) => candidate !== item);
+    const to = remaining.indexOf(target) + (after ? 1 : 0);
+    if (to < 0 || to === from) return null;
+    return { item, from, to };
   }
 
   destroy(): void {
@@ -247,8 +269,13 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
     if (!target || target === drag.item || this.options.canDrag?.(target) === false) return;
 
     const rect = this.options.rectOf?.(target) ?? layoutRect(target);
+    const rtl = this.axis === 'x' && getComputedStyle(this.host).direction === 'rtl';
     const after =
-      this.axis === 'y' ? y > rect.top + rect.height / 2 : x > rect.left + rect.width / 2;
+      this.axis === 'y'
+        ? y > rect.top + rect.height / 2
+        : rtl
+          ? x < rect.left + rect.width / 2
+          : x > rect.left + rect.width / 2;
     this.move(drag.item, target, after, this.options.animateDragged ? undefined : drag.item);
   }
 

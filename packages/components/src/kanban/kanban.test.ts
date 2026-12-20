@@ -402,6 +402,31 @@ describe('lm-kanban', () => {
     expect(board.columns.map((column) => column.value)).toEqual(['doing', 'done', 'todo']);
   });
 
+  it('blocks all moves and hides handles when readonly', async () => {
+    const { board, todo, doing, done, cards } = createBoard();
+    board.reorderable = true;
+    await settle(board, [todo, doing, done], Object.values(cards));
+    board.readonly = true;
+    await settle(board, [todo, doing, done], Object.values(cards));
+
+    expect(todo.dragHandle).toBe(false);
+    expect(cards.a?.dragHandle).toBe(false);
+    expect(board.moveCard('a', 'doing', 0)).toBe(false);
+    expect(board.moveColumn('todo', 2)).toBe(false);
+    cards.a!.focus();
+    key(cards.a!, 'ArrowDown', { altKey: true });
+    key(cards.a!, 'ArrowRight', { altKey: true, shiftKey: true });
+    await settle(board, [todo, doing, done], Object.values(cards));
+    expect(todo.cards.map((card) => card.value)).toEqual(['a', 'b', 'c']);
+    expect(board.columns.map((column) => column.value)).toEqual(['todo', 'doing', 'done']);
+
+    board.reorderable = false;
+    board.readonly = false;
+    await settle(board, [todo, doing, done], Object.values(cards));
+    expect(todo.dragHandle).toBe(false);
+    expect(cards.a?.dragHandle).toBe(true);
+  });
+
   it('moves columns with Alt+Shift+Arrow verbs and preserves card focus', async () => {
     const { board, todo, doing, done, cards } = createBoard();
     board.reorderable = true;

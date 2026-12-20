@@ -489,6 +489,11 @@ const reorder = new ReorderGesture(list, {
   again so the item keeps moving.
 - Items animate with FLIP, respecting `prefers-reduced-motion`.
 - `move(item, target, after)` is public for keyboard reordering.
+- `onBeforeMove(detail)` runs before a pointer or `move()` reorder; return
+  `false` to cancel the DOM move for business-rule constraints.
+  `onAfterMove(detail)` runs after an applied move, and `onReorder(detail)`
+  still fires once when a pointer drag ends with a different order.
+- Horizontal pointer reordering accounts for RTL direction.
 - `destroy()` removes the pointer listener. Item selection and keyboard policy
   stay in the consumer.
 

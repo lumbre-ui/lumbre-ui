@@ -8381,8 +8381,8 @@ export const components: ComponentDoc[] = [
   {
     "tagName": "lm-kanban",
     "name": "LmKanban",
-    "summary": "Accessible Kanban board with draggable cards and optional column reordering.",
-    "description": "A horizontal Kanban board composed of `lm-column` and `lm-card` children.\n\nThe board coordinates pointer drag-and-drop, keyboard moves, roving focus,\naccessible announcements and column collapse. With `reorderable`, columns\ngain a second drag-and-drop layer: pointer relocation from their header\nhandle, `Alt+Shift+ArrowLeft`/`Alt+Shift+ArrowRight` from focused content and\nhorizontal auto-scroll. Slots are declarative: the host renders the columns\nand cards, and the board emits cancelable and pure events so the host can\nupdate and persist its model.",
+    "summary": "Accessible Kanban board with draggable cards, optional column reordering and readonly mode.",
+    "description": "A horizontal Kanban board composed of `lm-column` and `lm-card` children.\n\nThe board coordinates pointer drag-and-drop, keyboard moves, roving focus,\naccessible announcements and column collapse. With `reorderable`, columns\ngain live pointer reordering from their header handle (the same pattern as\n`lm-tabs`), `Alt+Shift+ArrowLeft`/`Alt+Shift+ArrowRight` from focused content\nand horizontal auto-scroll. `readonly` disables all card and column moves.\nSlots are declarative: the host renders the columns and cards, and the board\nemits cancelable and pure events so the host can update and persist its\nmodel.",
     "attributes": [
       {
         "name": "announcement",
@@ -8395,6 +8395,12 @@ export const components: ComponentDoc[] = [
         "type": "string",
         "default": "''",
         "description": "Accessible name of the board."
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "default": "false",
+        "description": "Disables card and column drag-and-drop moves and hides their drag handles."
       },
       {
         "name": "reorderable",
@@ -8421,6 +8427,12 @@ export const components: ComponentDoc[] = [
         "type": "string",
         "default": "''",
         "description": "Accessible name of the board."
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "default": "false",
+        "description": "Disables card and column drag-and-drop moves and hides their drag handles."
       },
       {
         "name": "reorderable",
@@ -8481,12 +8493,6 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "The flex row of columns."
-      },
-      {
-        "name": "column-drop-indicator",
-        "type": "",
-        "default": "",
-        "description": "The column pointer drop insertion marker."
       },
       {
         "name": "drop-indicator",

@@ -77,6 +77,7 @@ listening to `lm-card-move` and `lm-column-collapse`.
 | ------------- | ------------- | --------- | ------- | ------------------------------------------------------------- |
 | `label`       | `label`       | `string`  | `""`    | Accessible board name                                         |
 | `reorderable` | `reorderable` | `boolean` | `false` | Enables pointer and keyboard relocation/reordering of columns |
+| `readonly`    | `readonly`    | `boolean` | `false` | Disables card and column moves and hides drag handles         |
 
 Getters:
 
@@ -104,9 +105,12 @@ Events:
 | `lm-column-move`        | No         | `{ value, from, to, source }` after the column move  |
 
 Card `from` and `to` are `{ column, index }`; column `from` and `to` are
-zero-based indices; `source` is `pointer`, `keyboard` or `api`. Canceling a
-before event leaves the element in its original position and focus is
-preserved.
+zero-based indices; `source` is `pointer`, `keyboard` or `api`. Both DnD
+layers expose cancelable before events: call `preventDefault()` on
+`lm-before-card-move` or `lm-before-column-move` to block a move from host
+business rules. Canceling leaves the element in its original position and
+preserves focus. With `readonly`, card and column moves are disabled, drag
+handles disappear and `moveCard`/`moveColumn` return `false`.
 
 Slots:
 
@@ -114,8 +118,7 @@ Slots:
 | ---- | ----------------------------------------- |
 | —    | `lm-column` children containing `lm-card` |
 
-Parts: `base`, `scroll`, `board`, `drop-indicator`, `column-drop-indicator`,
-`status`.
+Parts: `base`, `scroll`, `board`, `drop-indicator`, `status`.
 
 CSS custom properties:
 
@@ -129,13 +132,18 @@ CSS custom properties:
 - Pointer drags start from each card's built-in drag handle, use a 4 px
   threshold and show a drop indicator in the target column.
 - Dragging near the left or right edge of the board auto-scrolls the horizontal
-  scroller. Scrolling during a drag keeps the preview anchored to the pointer
-  and refreshes the resolved target. `Escape` cancels a drag and restores the
-  source order.
-- With `reorderable`, each column header shows a second drag handle for
-  horizontal column relocation/reordering, with its own vertical drop
-  indicator, FLIP animation and horizontal auto-scroll. Column counts and cards
-  move together; WIP limits are preserved.
+  scroller. Scrolling during a card drag keeps the preview anchored to the
+  pointer and refreshes the resolved target. `Escape` cancels a card drag and
+  restores the source order.
+- With `reorderable`, each column header shows a second drag handle for live
+  column relocation/reordering using the same `ReorderGesture` pattern as
+  `lm-tabs`: moving the pointer over another column swaps it into place with
+  FLIP animations for the remaining columns, including the final position, and
+  horizontal auto-scroll brings off-screen columns into reach. Column counts
+  and cards move together; WIP limits are preserved.
+- `readonly` hides all card and column drag handles and blocks pointer,
+  keyboard and API moves; card activation and column collapse remain
+  available.
 - Dropping over a column whose WIP limit is reached marks it blocked, rejects
   the move and announces the limit through the live region.
 - The board does not mutate host data beyond moving the light-DOM card or

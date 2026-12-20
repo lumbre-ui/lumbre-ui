@@ -47,7 +47,8 @@ const markup = `
           <option value="3">3</option>
         </lm-select>
         <lm-button id="kanban-add">Add card</lm-button>
-        <lm-switch id="kanban-reorderable" label="Reorder columns" checked></lm-switch>
+        <lm-switch id="kanban-reorderable" label="Column drag and drop" checked></lm-switch>
+        <lm-switch id="kanban-readonly" label="Readonly board"></lm-switch>
       </div>
       <p id="kanban-status" class="muted" style="margin-block-start: var(--lm-space-3)"></p>
       <lm-dialog id="kanban-dialog" label="Edit card">
@@ -164,6 +165,7 @@ export function setup(): void {
   const wipSelect = document.querySelector<LmSelect>('#kanban-wip');
   const addButton = document.querySelector<HTMLElement>('#kanban-add');
   const reorderSwitch = document.querySelector<LmSwitch>('#kanban-reorderable');
+  const readonlySwitch = document.querySelector<LmSwitch>('#kanban-readonly');
   const status = document.querySelector<HTMLElement>('#kanban-status');
   const dialog = document.querySelector<LmDialog>('#kanban-dialog');
   const editInput = document.querySelector<LmInput>('#kanban-edit-input');
@@ -371,8 +373,15 @@ export function setup(): void {
     reorderSwitch.addEventListener('lm-change', () => {
       board.reorderable = reorderSwitch.checked;
       setStatus(
-        reorderSwitch.checked ? 'Column reordering enabled.' : 'Column reordering disabled.',
+        reorderSwitch.checked ? 'Column drag and drop enabled.' : 'Column drag and drop disabled.',
       );
+    });
+  }
+  if (readonlySwitch) {
+    readonlySwitch.checked = board.readonly;
+    readonlySwitch.addEventListener('lm-change', () => {
+      board.readonly = readonlySwitch.checked;
+      setStatus(readonlySwitch.checked ? 'Board is readonly.' : 'Board editing enabled.');
     });
   }
 
