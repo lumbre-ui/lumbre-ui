@@ -431,6 +431,10 @@
       "types": "./dist/row/index.d.ts",
       "import": "./dist/row/index.js"
     },
+    "./scheduler": {
+      "types": "./dist/scheduler/index.d.ts",
+      "import": "./dist/scheduler/index.js"
+    },
     "./scrollbar": {
       "types": "./dist/scrollbar/index.d.ts",
       "import": "./dist/scrollbar/index.js"

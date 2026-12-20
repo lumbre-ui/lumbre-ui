@@ -2,6 +2,12 @@
 
 Status: **experimental**.
 
+> **Implementation status:** the `<lm-scheduler-event>` element and its
+> `@lumbre-ui/components/scheduler-event` entry are deferred to later phases.
+> The shared contract types are available now from
+> `@lumbre-ui/components/scheduler`; the markup and API below describe the
+> target element.
+
 `<lm-scheduler-event>` is the presentational event piece of the
 [`lm-scheduler`](./scheduler.md) family. It renders one controlled
 `SchedulerEvent` with its title, localized time summary, status cue and
@@ -12,9 +18,11 @@ contract is needed.
 ## Installation
 
 ```ts
-import '@lumbre-ui/tokens/tokens.css';
-import '@lumbre-ui/components/scheduler-event';
+import type { SchedulerEvent } from '@lumbre-ui/components/scheduler';
 ```
+
+The individual `@lumbre-ui/components/scheduler-event` element entry is not
+published yet and is deferred to later phases.
 
 ## Examples
 

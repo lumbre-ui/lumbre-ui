@@ -16,10 +16,11 @@ reservas; el Gantt planifica tareas y dependencias a escala de días.
 
 ## Decisión
 
-- Se publican cuatro elementos: `lm-scheduler` como contenedor y
-  `lm-scheduler-resource`, `lm-scheduler-event` y `lm-scheduler-slot` como
-  piezas presentacionales. El contenedor compone las piezas y estas también
-  pueden usarse en composiciones propias con el mismo contrato.
+- El contrato v1 se publica con los tipos y la documentación; los cuatro
+  elementos (`lm-scheduler`, `lm-scheduler-resource`, `lm-scheduler-event` y
+  `lm-scheduler-slot`) se implementarán y publicarán en fases posteriores. El
+  contenedor compondrá las piezas y estas también podrán usarse en
+  composiciones propias con el mismo contrato.
 - El modelo es JSON controlado por propiedades del host: `events`,
   `resources` y `slots`. El scheduler no muta ni persiste esos datos. Las piezas
   reciben un objeto `event`, `resource` o `slot` de solo lectura.

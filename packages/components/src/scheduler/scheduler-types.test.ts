@@ -8,7 +8,7 @@ import type {
   SchedulerResource,
   SchedulerSelectDetail,
   SchedulerSlot,
-} from './index.js';
+} from '@lumbre-ui/components/scheduler';
 
 const event: SchedulerEvent = {
   id: 'consultation-1',

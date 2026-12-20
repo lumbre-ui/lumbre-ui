@@ -2,6 +2,12 @@
 
 Status: **experimental**.
 
+> **Implementation status:** the `<lm-scheduler-slot>` element and its
+> `@lumbre-ui/components/scheduler-slot` entry are deferred to later phases.
+> The shared contract types are available now from
+> `@lumbre-ui/components/scheduler`; the markup and API below describe the
+> target element.
+
 `<lm-scheduler-slot>` is the presentational availability or booking piece of
 the [`lm-scheduler`](./scheduler.md) family. It renders one controlled
 `SchedulerSlot` range with its availability state. `lm-scheduler` composes it
@@ -11,9 +17,11 @@ and accessible contract is needed.
 ## Installation
 
 ```ts
-import '@lumbre-ui/tokens/tokens.css';
-import '@lumbre-ui/components/scheduler-slot';
+import type { SchedulerSlot } from '@lumbre-ui/components/scheduler';
 ```
+
+The individual `@lumbre-ui/components/scheduler-slot` element entry is not
+published yet and is deferred to later phases.
 
 ## Examples
 

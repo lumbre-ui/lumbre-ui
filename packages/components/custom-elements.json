@@ -26414,6 +26414,14 @@
           "name": "*",
           "declaration": {
             "name": "*",
+            "module": "packages/components/src/scheduler/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "*",
+          "declaration": {
+            "name": "*",
             "module": "packages/components/src/scrollbar/index.js"
           }
         },

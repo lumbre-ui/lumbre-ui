@@ -2,6 +2,11 @@
 
 Status: **guide**.
 
+> **Implementation status:** the scheduler elements are deferred to later
+> phases (see [Scheduler](../components/scheduler.md)). The contract types
+> imported below are available now from `@lumbre-ui/components/scheduler`; the
+> markup and integration examples describe the target composition.
+
 [`lm-scheduler`](../components/scheduler.md) renders the controlled schedule and
 emits cancelable interaction requests. It does not own an editor, a form model
 or persistence. This recipe composes the scheduler with `lm-popover`,
@@ -221,7 +226,7 @@ function validateProposal(current: SchedulerEvent[], detail: SchedulerChangeDeta
   if (Date.parse(next.end) <= Date.parse(next.start)) {
     return 'The end must be after the start.';
   }
-  if (next.allDay !== Boolean(detail.event?.allDay)) {
+  if (detail.event && next.allDay !== Boolean(detail.event.allDay)) {
     return 'All-day state cannot be changed by dragging.';
   }
 

@@ -2,6 +2,14 @@
 
 Status: **experimental**.
 
+> **Implementation status:** this phase publishes the controlled v1 contract
+> and its TypeScript types from `@lumbre-ui/components/scheduler`. The
+> `<lm-scheduler>`, `<lm-scheduler-resource>`, `<lm-scheduler-event>` and
+> `<lm-scheduler-slot>` elements, their individual package entries, size
+> budgets, demos, translations and wrapper outputs are deferred to later phases
+> and are not yet importable. The markup, interaction and CSS sections below
+> describe the target contract those elements will implement.
+
 `<lm-scheduler>` is a presentational scheduling surface for appointments,
 rooms, shifts and availability. It renders configurable **day**, **week**,
 **month** and **agenda** views with resource lanes, bookable slots and
@@ -27,22 +35,7 @@ internally and they are also available for custom compositions.
 
 ## Installation
 
-```ts
-import '@lumbre-ui/tokens/tokens.css';
-import '@lumbre-ui/components/scheduler';
-```
-
-The scheduler entry registers `lm-scheduler` together with the resource, event
-and slot pieces. Import an individual piece entry when only that presentational
-element is needed:
-
-```ts
-import '@lumbre-ui/components/scheduler-resource';
-import '@lumbre-ui/components/scheduler-event';
-import '@lumbre-ui/components/scheduler-slot';
-```
-
-The v1 contract types are exported from the package entry:
+The v1 contract types are exported from the `scheduler` package entry:
 
 ```ts
 import type {
@@ -59,7 +52,19 @@ import type {
 } from '@lumbre-ui/components/scheduler';
 ```
 
+This entry is types-only in the current phase and does not register
+`lm-scheduler`, `lm-scheduler-resource`, `lm-scheduler-event` or
+`lm-scheduler-slot`. The elements and the individual piece entries
+(`@lumbre-ui/components/scheduler-resource`,
+`@lumbre-ui/components/scheduler-event`,
+`@lumbre-ui/components/scheduler-slot`) are deferred to later phases. When the
+elements ship, importing `@lumbre-ui/components/scheduler` will register
+`lm-scheduler` together with the resource, event and slot pieces.
+
 ## Examples
+
+These examples show the target element API for the deferred elements; the
+contract types above are usable now.
 
 Basic week view with controlled model properties:
 

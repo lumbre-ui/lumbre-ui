@@ -2,6 +2,12 @@
 
 Status: **experimental**.
 
+> **Implementation status:** the `<lm-scheduler-resource>` element and its
+> `@lumbre-ui/components/scheduler-resource` entry are deferred to later
+> phases. The shared contract types are available now from
+> `@lumbre-ui/components/scheduler`; the markup and API below describe the
+> target element.
+
 `<lm-scheduler-resource>` is the presentational lane piece of the
 [`lm-scheduler`](./scheduler.md) family. It renders one controlled
 `SchedulerResource` heading and exposes the lane body through the default slot.
@@ -11,9 +17,11 @@ when building a custom scheduler surface with the same contract.
 ## Installation
 
 ```ts
-import '@lumbre-ui/tokens/tokens.css';
-import '@lumbre-ui/components/scheduler-resource';
+import type { SchedulerResource } from '@lumbre-ui/components/scheduler';
 ```
+
+The individual `@lumbre-ui/components/scheduler-resource` element entry is not
+published yet and is deferred to later phases.
 
 ## Examples
 
