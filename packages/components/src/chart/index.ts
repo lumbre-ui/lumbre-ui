@@ -6,11 +6,18 @@ export {
   resolveChartRenderer,
   type ChartGeometry,
   type ChartHit,
+  type ChartLabel,
+  type ChartLabelKind,
   type ChartLegendItem,
   type ChartMark,
+  type ChartPadding,
   type ChartRenderContext,
   type ChartRenderer,
   type ChartScales,
+  type ChartTableCell,
+  type ChartTableColumn,
+  type ChartTableModel,
+  type ChartTableRow,
 } from './chart-renderer.js';
 export {
   bandScaleFactory,

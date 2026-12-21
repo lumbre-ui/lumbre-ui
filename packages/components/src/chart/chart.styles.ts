@@ -73,6 +73,20 @@ export const chartStyles = css`
     text-overflow: ellipsis;
   }
 
+  .label {
+    position: absolute;
+    display: flex;
+  }
+
+  .label-text {
+    max-inline-size: 100%;
+    overflow: hidden;
+    padding: 0 var(--lm-space-1, 0.25rem);
+    background: var(--lm-color-surface, #fff);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .tooltip {
     position: absolute;
     z-index: 1;
@@ -162,7 +176,8 @@ export const chartStyles = css`
     color: var(--lm-color-text-muted, #6b7486);
   }
 
-  .table {
+  .table,
+  .description {
     position: absolute;
     inline-size: 1px;
     block-size: 1px;
@@ -190,6 +205,12 @@ export const chartStyles = css`
 
     .legend-swatch {
       border: 1px solid CanvasText;
+    }
+
+    .label-text {
+      border: 1px solid CanvasText;
+      background: Canvas;
+      color: CanvasText;
     }
   }
 `;

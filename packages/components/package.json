@@ -168,6 +168,14 @@
       "types": "./dist/chart/renderers/choropleth/index.d.ts",
       "import": "./dist/chart/renderers/choropleth/index.js"
     },
+    "./chart/renderers/bento": {
+      "types": "./dist/chart/renderers/bento/index.d.ts",
+      "import": "./dist/chart/renderers/bento/index.js"
+    },
+    "./chart/renderers/radar": {
+      "types": "./dist/chart/renderers/radar/index.d.ts",
+      "import": "./dist/chart/renderers/radar/index.js"
+    },
     "./chart/projections": {
       "types": "./dist/chart/projections/index.d.ts",
       "import": "./dist/chart/projections/index.js"
