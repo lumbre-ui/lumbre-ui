@@ -76,23 +76,23 @@ export const schedulerSlotStyles = css`
     );
   }
 
-  .base[data-tone='neutral'] {
+  .base[data-tone-explicit][data-tone='neutral'] {
     --lm-scheduler-slot-accent: var(--lm-color-border-strong, #c9cfda);
   }
 
-  .base[data-tone='primary'] {
+  .base[data-tone-explicit][data-tone='primary'] {
     --lm-scheduler-slot-accent: var(--lm-color-accent, #4666e0);
   }
 
-  .base[data-tone='success'] {
+  .base[data-tone-explicit][data-tone='success'] {
     --lm-scheduler-slot-accent: var(--lm-color-success, #1f9d74);
   }
 
-  .base[data-tone='warning'] {
+  .base[data-tone-explicit][data-tone='warning'] {
     --lm-scheduler-slot-accent: var(--lm-color-warning, #a86b00);
   }
 
-  .base[data-tone='danger'] {
+  .base[data-tone-explicit][data-tone='danger'] {
     --lm-scheduler-slot-accent: var(--lm-color-danger, #c92a3a);
   }
 

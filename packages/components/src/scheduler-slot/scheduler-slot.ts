@@ -2,6 +2,7 @@ import { html, nothing } from 'lit';
 import { defineElement, LumbreElement } from '@lumbre-ui/core';
 import { enableLocaleUpdates, getLocale } from '@lumbre-ui/core/i18n';
 import {
+  SCHEDULER_TONES,
   safeSchedulerCssColor,
   schedulerSlotStatus,
   schedulerSlotStatusGlyph,
@@ -30,13 +31,11 @@ import { schedulerSlotStyles } from './scheduler-slot.styles.js';
  * @part label - The visible slot title when provided.
  * @part status - The availability cue and localized status text.
  *
- * @cssprop --lm-scheduler-bg - Slot background.
  * @cssprop --lm-scheduler-fg - Slot text color.
  * @cssprop --lm-scheduler-slot-bg - Slot surface background.
  * @cssprop --lm-scheduler-slot-available - Available slot accent.
  * @cssprop --lm-scheduler-slot-unavailable - Unavailable slot accent.
  * @cssprop --lm-scheduler-slot-pending - Pending slot accent.
- * @cssprop --lm-scheduler-border - Slot border color.
  */
 export class LmSchedulerSlot extends LumbreElement {
   static styles = schedulerSlotStyles;
@@ -95,6 +94,7 @@ export class LmSchedulerSlot extends LumbreElement {
     }
     const status = schedulerSlotStatus(slot);
     const tone = schedulerSlotTone(slot);
+    const explicitTone = slot.tone !== undefined && SCHEDULER_TONES.includes(slot.tone);
     const color = safeSchedulerCssColor(slot.color);
     const statusLabel = schedulerSlotStatusLabel(status);
     const title = slot.title?.trim() ?? '';
@@ -109,6 +109,7 @@ export class LmSchedulerSlot extends LumbreElement {
         aria-label=${this.accessibleLabel(slot)}
         data-status=${status}
         data-tone=${tone}
+        ?data-tone-explicit=${explicitTone}
         ?data-cues=${this.cues}
         style=${style}
       >

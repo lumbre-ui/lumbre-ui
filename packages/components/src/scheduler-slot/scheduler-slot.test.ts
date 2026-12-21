@@ -37,6 +37,7 @@ describe('lm-scheduler-slot', () => {
     expect(base?.getAttribute('role')).toBe('group');
     expect(base?.dataset.status).toBe('available');
     expect(base?.dataset.tone).toBe('success');
+    expect(base?.hasAttribute('data-tone-explicit')).toBe(false);
     expect(element.shadowRoot?.querySelector('[part="label"]')?.textContent).toBe('Open booking');
     expect(element.shadowRoot?.querySelector('[part="status"]')?.textContent).toContain(
       'Available',
@@ -83,6 +84,11 @@ describe('lm-scheduler-slot', () => {
     expect(pending.shadowRoot?.querySelector<HTMLElement>('[part="base"]')?.dataset.tone).toBe(
       'neutral',
     );
+    expect(
+      pending.shadowRoot?.querySelector<HTMLElement>('[part="base"]')?.hasAttribute(
+        'data-tone-explicit',
+      ),
+    ).toBe(true);
     expect(pending.shadowRoot?.querySelector('[part="status"]')?.textContent).toContain('Pending');
     expect(pending.shadowRoot?.querySelector('[part="status"]')?.textContent).toContain('…');
     expect(

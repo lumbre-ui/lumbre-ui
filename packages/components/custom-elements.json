@@ -41093,10 +41093,25 @@
             },
             {
               "kind": "field",
+              "name": "headerLabel",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
               "name": "label",
               "type": {
                 "text": "string"
               },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleHeaderSlotChange",
               "privacy": "private",
               "readonly": true
             }
@@ -41157,10 +41172,6 @@
           "name": "LmSchedulerSlot",
           "cssProperties": [
             {
-              "description": "Slot background.",
-              "name": "--lm-scheduler-bg"
-            },
-            {
               "description": "Slot text color.",
               "name": "--lm-scheduler-fg"
             },
@@ -41179,10 +41190,6 @@
             {
               "description": "Pending slot accent.",
               "name": "--lm-scheduler-slot-pending"
-            },
-            {
-              "description": "Slot border color.",
-              "name": "--lm-scheduler-border"
             }
           ],
           "cssParts": [

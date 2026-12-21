@@ -52,10 +52,26 @@ export class LmSchedulerResource extends LumbreElement {
     enableLocaleUpdates(this);
   }
 
+  private get headerLabel(): string {
+    const parts: string[] = [];
+    for (const child of Array.from(this.children ?? [])) {
+      if (child.getAttribute('slot') !== 'header') continue;
+      const text = child.textContent?.trim();
+      if (text) parts.push(text);
+    }
+    return parts.join(' ').replace(/\s+/g, ' ').trim();
+  }
+
   private get label(): string {
+    const header = this.headerLabel;
+    if (header) return header;
     const title = this.resource?.title?.trim();
     return title || msg('Resource', { id: 'scheduler.resource' });
   }
+
+  private readonly handleHeaderSlotChange = (): void => {
+    this.requestUpdate();
+  };
 
   protected render() {
     const resource = this.resource;
@@ -74,7 +90,7 @@ export class LmSchedulerResource extends LumbreElement {
         style=${color ? `--lm-scheduler-resource-custom: ${color}` : nothing}
       >
         <div part="header" class="header">
-          <slot name="header">
+          <slot name="header" @slotchange=${this.handleHeaderSlotChange}>
             <span part="title" class="title" role="heading" aria-level="3">${label}</span>
             ${subtitle ? html`<span part="subtitle" class="subtitle">${subtitle}</span>` : nothing}
           </slot>

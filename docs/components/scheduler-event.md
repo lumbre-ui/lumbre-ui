@@ -97,7 +97,6 @@ Continuation flags mark segments of multi-day/all-day spans.
 | `--lm-scheduler-event-border`       | Event border color                          |
 | `--lm-scheduler-event-radius`       | Event corner radius                         |
 | `--lm-scheduler-event-stack-offset` | Offset used by the `stack` overlap strategy |
-| `--lm-scheduler-selection-bg`       | Selected event treatment fallback           |
 
 ### Events
 

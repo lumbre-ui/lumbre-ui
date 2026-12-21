@@ -79,6 +79,9 @@ describe('lm-scheduler-resource', () => {
     expect(slot?.assignedElements()[0]).toBe(heading);
     expect(slot?.assignedElements()).toHaveLength(1);
     expect(element.textContent).toContain('Support team');
+    expect(
+      element.shadowRoot?.querySelector<HTMLElement>('[part="base"]')?.getAttribute('aria-label'),
+    ).toBe('Support team');
   });
 
   it('applies an explicit color, tone cues and rejects unsafe colors', async () => {

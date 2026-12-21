@@ -13480,18 +13480,6 @@ export const components: ComponentDoc[] = [
     ],
     "cssProperties": [
       {
-        "name": "--lm-scheduler-bg",
-        "type": "",
-        "default": "",
-        "description": "Slot background."
-      },
-      {
-        "name": "--lm-scheduler-border",
-        "type": "",
-        "default": "",
-        "description": "Slot border color."
-      },
-      {
         "name": "--lm-scheduler-fg",
         "type": "",
         "default": "",

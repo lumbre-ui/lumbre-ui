@@ -67,6 +67,10 @@ describe('lm-scheduler-slot in the browser', () => {
     element.slot = { ...baseSlot, status: 'unavailable' };
     await element.updateComplete;
     expect(getComputedStyle(base).borderTopStyle).toBe('dashed');
+    const unavailableBorder = getComputedStyle(base).borderTopColor;
+    element.style.setProperty('--lm-scheduler-slot-unavailable', 'rgb(1, 2, 3)');
+    expect(getComputedStyle(base).borderTopColor).not.toBe(unavailableBorder);
+    element.style.removeProperty('--lm-scheduler-slot-unavailable');
     expect(element.shadowRoot?.querySelector('[part="status"]')?.textContent).toContain(
       'Unavailable',
     );

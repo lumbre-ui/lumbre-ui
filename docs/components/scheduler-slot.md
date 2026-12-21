@@ -47,7 +47,7 @@ Custom label content:
 
 ```html
 <lm-scheduler-slot id="blocked">
-  <span slot="default">Maintenance window</span>
+  <span>Maintenance window</span>
 </lm-scheduler-slot>
 ```
 
@@ -85,13 +85,11 @@ and falls back to the active locale and system zone.
 
 | Property                          | Description             |
 | --------------------------------- | ----------------------- |
-| `--lm-scheduler-bg`               | Slot background         |
 | `--lm-scheduler-fg`               | Slot text color         |
 | `--lm-scheduler-slot-bg`          | Slot surface background |
 | `--lm-scheduler-slot-available`   | Available accent        |
 | `--lm-scheduler-slot-unavailable` | Unavailable accent      |
 | `--lm-scheduler-slot-pending`     | Pending accent          |
-| `--lm-scheduler-border`           | Slot border color       |
 
 ### Events
 
