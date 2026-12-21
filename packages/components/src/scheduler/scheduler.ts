@@ -297,6 +297,7 @@ export class LmScheduler extends LumbreElement {
   private readonly statusId = createId('lm-scheduler-status');
   private now = new Date();
   private timer: number | undefined;
+  private scrollFrame: number | undefined;
   private lastScrollKey = '';
 
   constructor() {
@@ -528,6 +529,10 @@ export class LmScheduler extends LumbreElement {
 
   override disconnectedCallback(): void {
     this.stopTimer();
+    if (this.scrollFrame !== undefined && typeof window !== 'undefined') {
+      window.cancelAnimationFrame(this.scrollFrame);
+      this.scrollFrame = undefined;
+    }
     super.disconnectedCallback();
   }
 
@@ -575,6 +580,14 @@ export class LmScheduler extends LumbreElement {
 
   private applyInitialScroll(): void {
     if (typeof window === 'undefined') return;
+    if (this.scrollFrame !== undefined) {
+      window.cancelAnimationFrame(this.scrollFrame);
+      this.scrollFrame = undefined;
+    }
+    this.scrollToInitialHour();
+  }
+
+  private scrollToInitialHour(): void {
     const view = this.resolvedView;
     if (view !== 'day' && view !== 'week') {
       this.lastScrollKey = '';
@@ -583,14 +596,29 @@ export class LmScheduler extends LumbreElement {
     const range = this.visibleRange;
     const key = `${view}:${this.resolvedScrollHour}:${range.start}:${range.end}`;
     if (key === this.lastScrollKey) return;
-    this.lastScrollKey = key;
     const scroll = this.renderRoot?.querySelector<HTMLElement>('[data-scroll]');
     const body = this.renderRoot?.querySelector<HTMLElement>('.day-body');
-    if (!scroll || !body) return;
+    if (!scroll || !body) {
+      this.scheduleInitialScroll();
+      return;
+    }
     const height =
       body.scrollHeight || body.offsetHeight || body.getBoundingClientRect().height || 0;
-    if (height <= 0) return;
+    if (height <= 0) {
+      this.scheduleInitialScroll();
+      return;
+    }
+    this.lastScrollKey = key;
     scroll.scrollTop = (this.resolvedScrollHour * 60 * height) / 1440;
+  }
+
+  private scheduleInitialScroll(): void {
+    if (typeof window === 'undefined' || this.scrollFrame !== undefined) return;
+    this.scrollFrame = window.requestAnimationFrame(() => {
+      this.scrollFrame = undefined;
+      if (!this.isConnected) return;
+      this.applyInitialScroll();
+    });
   }
 
   private get rangeTitle(): string {

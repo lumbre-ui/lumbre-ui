@@ -51,7 +51,7 @@ export const schedulerEventStyles = css`
   .base[data-tone='success'] {
     --_tone-bg: color-mix(
       in srgb,
-      var(--lm-color-success, #1f9d74) 14%,
+      var(--lm-color-success, #1f9d74) 12%,
       var(--lm-color-surface, #ffffff)
     );
     --_tone-fg: var(--lm-color-success-text, #0e7a57);
@@ -61,7 +61,7 @@ export const schedulerEventStyles = css`
   .base[data-tone='warning'] {
     --_tone-bg: color-mix(
       in srgb,
-      var(--lm-color-warning, #a86b00) 16%,
+      var(--lm-color-warning, #a86b00) 12%,
       var(--lm-color-surface, #ffffff)
     );
     --_tone-fg: var(--lm-color-warning-text, #8a5a00);
@@ -71,7 +71,7 @@ export const schedulerEventStyles = css`
   .base[data-tone='danger'] {
     --_tone-bg: color-mix(
       in srgb,
-      var(--lm-color-danger, #c92a3a) 14%,
+      var(--lm-color-danger, #c92a3a) 12%,
       var(--lm-color-surface, #ffffff)
     );
     --_tone-fg: var(--lm-color-danger-text, #b42333);
@@ -132,7 +132,6 @@ export const schedulerEventStyles = css`
   .base[data-status='cancelled'] {
     border-style: dashed;
     text-decoration: line-through;
-    opacity: 0.72;
   }
 
   .base[data-selected] {

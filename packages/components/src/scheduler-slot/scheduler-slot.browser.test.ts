@@ -15,15 +15,27 @@ const baseSlot: SchedulerSlot = {
   title: 'Open booking',
 };
 
-function createSlot(overrides: Partial<LmSchedulerSlot> = {}): LmSchedulerSlot {
+async function settleAnimations(): Promise<void> {
+  await Promise.all(
+    document.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+  );
+}
+
+function getMain(): HTMLElement {
+  const existing = document.body.querySelector<HTMLElement>('main');
+  if (existing) return existing;
   const main = document.createElement('main');
+  document.body.append(main);
+  return main;
+}
+
+function createSlot(overrides: Partial<LmSchedulerSlot> = {}): LmSchedulerSlot {
   const element = document.createElement('lm-scheduler-slot') as LmSchedulerSlot;
   element.locale = 'en-US';
   element.timeZone = 'UTC';
   element.slot = baseSlot;
   Object.assign(element, overrides);
-  main.append(element);
-  document.body.append(main);
+  getMain().append(element);
   return element;
 }
 
@@ -46,6 +58,7 @@ describe('lm-scheduler-slot in the browser', () => {
     }
     for (const theme of ['light', 'dark'] as const) {
       document.documentElement.dataset.lmTheme = theme;
+      await settleAnimations();
       await expectAxeClean();
     }
   });
@@ -72,9 +85,11 @@ describe('lm-scheduler-slot in the browser', () => {
     element.slot = { ...baseSlot };
     document.documentElement.dataset.lmTheme = 'light';
     await element.updateComplete;
+    await settleAnimations();
     const light = getComputedStyle(base).backgroundColor;
     document.documentElement.dataset.lmTheme = 'dark';
     await element.updateComplete;
+    await settleAnimations();
     const dark = getComputedStyle(base).backgroundColor;
     expect(dark).not.toBe(light);
 

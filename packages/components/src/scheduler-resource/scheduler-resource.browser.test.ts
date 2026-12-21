@@ -5,16 +5,28 @@ import '@lumbre-ui/tokens/base.css';
 import { LmSchedulerResource } from './scheduler-resource.js';
 import { schedulerResourceStyles } from './scheduler-resource.styles.js';
 
-function createResource(overrides: Partial<LmSchedulerResource> = {}): LmSchedulerResource {
+async function settleAnimations(): Promise<void> {
+  await Promise.all(
+    document.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+  );
+}
+
+function getMain(): HTMLElement {
+  const existing = document.body.querySelector<HTMLElement>('main');
+  if (existing) return existing;
   const main = document.createElement('main');
+  document.body.append(main);
+  return main;
+}
+
+function createResource(overrides: Partial<LmSchedulerResource> = {}): LmSchedulerResource {
   const element = document.createElement('lm-scheduler-resource') as LmSchedulerResource;
   element.resource = { id: 'room-a', title: 'Room A', subtitle: 'Second floor' };
   Object.assign(element, overrides);
   const body = document.createElement('p');
   body.textContent = 'Lane body';
   element.append(body);
-  main.append(element);
-  document.body.append(main);
+  getMain().append(element);
   return element;
 }
 
@@ -35,6 +47,7 @@ describe('lm-scheduler-resource in the browser', () => {
     }
     for (const theme of ['light', 'dark'] as const) {
       document.documentElement.dataset.lmTheme = theme;
+      await settleAnimations();
       await expectAxeClean();
     }
   });
@@ -49,9 +62,11 @@ describe('lm-scheduler-resource in the browser', () => {
 
     document.documentElement.dataset.lmTheme = 'light';
     await element.updateComplete;
+    await settleAnimations();
     const light = getComputedStyle(base).backgroundColor;
     document.documentElement.dataset.lmTheme = 'dark';
     await element.updateComplete;
+    await settleAnimations();
     const dark = getComputedStyle(base).backgroundColor;
     expect(dark).not.toBe(light);
 
