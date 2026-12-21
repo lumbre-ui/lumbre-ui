@@ -5,12 +5,6 @@ import '@lumbre-ui/tokens/base.css';
 import { LmSchedulerResource } from './scheduler-resource.js';
 import { schedulerResourceStyles } from './scheduler-resource.styles.js';
 
-async function settleAnimations(): Promise<void> {
-  await Promise.all(
-    document.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
-  );
-}
-
 function getMain(): HTMLElement {
   const existing = document.body.querySelector<HTMLElement>('main');
   if (existing) return existing;
@@ -26,6 +20,7 @@ function createResource(overrides: Partial<LmSchedulerResource> = {}): LmSchedul
   const body = document.createElement('p');
   body.textContent = 'Lane body';
   element.append(body);
+  element.style.setProperty('--lm-duration-fast', '0ms');
   getMain().append(element);
   return element;
 }
@@ -47,7 +42,6 @@ describe('lm-scheduler-resource in the browser', () => {
     }
     for (const theme of ['light', 'dark'] as const) {
       document.documentElement.dataset.lmTheme = theme;
-      await settleAnimations();
       await expectAxeClean();
     }
   });
@@ -62,11 +56,9 @@ describe('lm-scheduler-resource in the browser', () => {
 
     document.documentElement.dataset.lmTheme = 'light';
     await element.updateComplete;
-    await settleAnimations();
     const light = getComputedStyle(base).backgroundColor;
     document.documentElement.dataset.lmTheme = 'dark';
     await element.updateComplete;
-    await settleAnimations();
     const dark = getComputedStyle(base).backgroundColor;
     expect(dark).not.toBe(light);
 

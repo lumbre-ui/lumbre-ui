@@ -43,12 +43,6 @@ const resources = [
   { id: 'room-b', title: 'Room B' },
 ];
 
-async function settleAnimations(): Promise<void> {
-  await Promise.all(
-    document.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
-  );
-}
-
 function createScheduler(overrides: Partial<LmScheduler> = {}): LmScheduler {
   const main = document.createElement('main');
   const scheduler = document.createElement('lm-scheduler') as LmScheduler;
@@ -59,6 +53,7 @@ function createScheduler(overrides: Partial<LmScheduler> = {}): LmScheduler {
   scheduler.events = events;
   scheduler.resources = resources;
   Object.assign(scheduler, overrides);
+  scheduler.style.setProperty('--lm-duration-fast', '0ms');
   main.append(scheduler);
   document.body.append(main);
   return scheduler;
@@ -82,7 +77,6 @@ describe('lm-scheduler in the browser', () => {
       await scheduler.updateComplete;
       for (const theme of ['light', 'dark'] as const) {
         document.documentElement.dataset.lmTheme = theme;
-        await settleAnimations();
         await expectAxeClean();
       }
     }
@@ -311,17 +305,14 @@ describe('lm-scheduler in the browser', () => {
     if (!eventBase) throw new Error('Missing event piece base');
     document.documentElement.dataset.lmTheme = 'light';
     await scheduler.updateComplete;
-    await settleAnimations();
     const light = getComputedStyle(eventBase).backgroundColor;
     document.documentElement.dataset.lmTheme = 'dark';
     await scheduler.updateComplete;
-    await settleAnimations();
     const dark = getComputedStyle(eventBase).backgroundColor;
     expect(dark).not.toBe(light);
 
     for (const theme of ['light', 'dark'] as const) {
       document.documentElement.dataset.lmTheme = theme;
-      await settleAnimations();
       await expectAxeClean();
     }
 
