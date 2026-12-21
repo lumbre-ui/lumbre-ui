@@ -9,7 +9,7 @@ import './menu-item.js';
 import type { LmMenu } from './menu.js';
 import type { LmMenuItem } from './menu-item.js';
 
-function createMenu(): {
+function createMenu(presentation: 'popover' | 'sheet' = 'popover'): {
   menu: LmMenu;
   trigger: HTMLButtonElement;
   items: LmMenuItem[];
@@ -18,6 +18,7 @@ function createMenu(): {
 } {
   const main = document.createElement('main');
   const menu = document.createElement('lm-menu') as LmMenu;
+  menu.presentation = presentation;
   const trigger = document.createElement('button');
   trigger.slot = 'trigger';
   trigger.textContent = 'Menu';
@@ -54,7 +55,7 @@ afterEach(async () => {
 
 describe('lm-menu in the browser', () => {
   it('has no axe violations in light and dark themes while open', async () => {
-    const { menu, trigger } = createMenu();
+    const { menu, trigger } = createMenu('sheet');
     await menu.updateComplete;
     trigger.click();
     await menu.updateComplete;
@@ -91,7 +92,7 @@ ${menuItemStyles.cssText}`;
   });
 
   it('navigates inside the mobile sheet and returns with the back action', async () => {
-    const { menu, trigger, items, submenu, submenuItems } = createMenu();
+    const { menu, trigger, items, submenu, submenuItems } = createMenu('sheet');
     await menu.updateComplete;
     trigger.click();
     await menu.updateComplete;
@@ -126,7 +127,7 @@ ${menuItemStyles.cssText}`;
   });
 
   it('keeps the back row visible while scrolling a long nested view', async () => {
-    const { menu, trigger, items, submenu } = createMenu();
+    const { menu, trigger, items, submenu } = createMenu('sheet');
     for (let index = 0; index < 6; index += 1) {
       const extra = document.createElement('lm-menu-item');
       extra.textContent = `Extra ${index + 1}`;
@@ -230,6 +231,7 @@ ${menuItemStyles.cssText}`;
   it('positions a context menu at a point anchor and can move it', async () => {
     await page.viewport(900, 700);
     const menu = document.createElement('lm-menu') as LmMenu;
+    menu.presentation = 'popover';
     menu.innerHTML = '<lm-menu-item>Duplicate</lm-menu-item><lm-menu-item>Delete</lm-menu-item>';
     document.body.append(menu);
     await menu.updateComplete;
@@ -261,6 +263,7 @@ ${menuItemStyles.cssText}`;
 
     try {
       const menu = document.createElement('lm-menu') as LmMenu;
+      menu.presentation = 'popover';
       menu.innerHTML = '<lm-menu-item>Duplicate</lm-menu-item><lm-menu-item>Delete</lm-menu-item>';
       document.body.append(menu);
       await menu.updateComplete;
