@@ -17,6 +17,7 @@ import type { LmSvgEditor } from '@lumbre-ui/components/svg-editor';
 import type { LmTable } from '@lumbre-ui/components/table';
 import type { LmTerminal } from '@lumbre-ui/components/terminal';
 import type { LmVectorEditor } from '@lumbre-ui/components/vector-editor';
+import { schedulerEditorMarkup, setupSchedulerDemo } from '../playground/scheduler-demo.js';
 
 export interface ComponentPreview {
   /** Static markup for the component in its default configuration. */
@@ -619,57 +620,54 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     load: () => Promise.all([entries.row(), entries.button()]),
   },
   scheduler: {
-    markup: `<lm-scheduler label="Team schedule" view="week" date="2026-12-20" time-zone="UTC" style="max-inline-size: 52rem"></lm-scheduler>`,
-    load: entries.scheduler,
-    setup: (root) => {
-      const scheduler = root.querySelector<LmScheduler>('lm-scheduler');
-      if (!scheduler) return;
-      scheduler.resources = [
-        { id: 'room-a', title: 'Room A' },
-        { id: 'room-b', title: 'Room B' },
-      ];
-      scheduler.events = [
-        {
-          id: 'consultation',
-          title: 'Morning consultation',
-          start: '2026-12-20T09:00:00Z',
-          end: '2026-12-20T10:00:00Z',
-          resourceId: 'room-a',
-          status: 'confirmed',
+    markup: `<lm-scheduler
+        id="scheduler-preview-demo"
+        label="Team schedule"
+        view="week"
+        date="2026-12-20"
+        time-zone="UTC"
+        locale="en-US"
+        interactive
+        cues
+        style="max-inline-size: 52rem"
+      ></lm-scheduler>
+      <p id="scheduler-preview-notice" class="muted" role="status"></p>
+      ${schedulerEditorMarkup('scheduler-preview')}`,
+    load: () =>
+      Promise.all([
+        entries.scheduler(),
+        entries.button(),
+        entries.dialog(),
+        entries.input(),
+        entries['date-picker'](),
+        entries['time-picker'](),
+        entries['timezone-picker'](),
+        entries.select(),
+      ]),
+    setup: async (root) => {
+      const {
+        addSchedulerDays,
+        instantToZonedParts,
+        isSchedulerDate,
+        localDateTimeToInstant,
+        parseSchedulerInstant,
+      } = await import('@lumbre-ui/components/scheduler');
+      const scheduler = root.querySelector<LmScheduler>('#scheduler-preview-demo');
+      if (scheduler) {
+        scheduler.interactive = true;
+        scheduler.cues = true;
+      }
+      setupSchedulerDemo({
+        root,
+        prefix: 'scheduler-preview',
+        utils: {
+          addSchedulerDays,
+          instantToZonedParts: (value, zone) => instantToZonedParts(value, zone),
+          localDateTimeToInstant: (date, time, zone) => localDateTimeToInstant(date, time, zone),
+          parseSchedulerInstant,
+          isSchedulerDate,
         },
-        {
-          id: 'review',
-          title: 'Afternoon review',
-          start: '2026-12-20T15:00:00Z',
-          end: '2026-12-20T16:00:00Z',
-          resourceId: 'room-b',
-          status: 'tentative',
-        },
-        {
-          id: 'conference',
-          title: 'Conference',
-          start: '2026-12-21',
-          end: '2026-12-23',
-          allDay: true,
-          resourceId: 'room-a',
-        },
-      ];
-      scheduler.slots = [
-        {
-          id: 'booking-1',
-          start: '2026-12-20T10:00:00Z',
-          end: '2026-12-20T10:30:00Z',
-          resourceId: 'room-a',
-          status: 'available',
-        },
-        {
-          id: 'booking-2',
-          start: '2026-12-20T16:00:00Z',
-          end: '2026-12-20T16:30:00Z',
-          resourceId: 'room-b',
-          status: 'pending',
-        },
-      ];
+      });
     },
   },
   'scheduler-event': {

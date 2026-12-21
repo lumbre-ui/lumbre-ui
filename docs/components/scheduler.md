@@ -69,7 +69,12 @@ Each piece also has its own entry (`@lumbre-ui/components/scheduler-resource`,
 
 The `<lm-scheduler>` view, navigation, resource lane, slot, overlap and piece
 examples work with the published elements. The cancelable selection, open and
-change proposal examples work with the optional `interactive` layer.
+change proposal examples work with the optional `interactive` layer. The live
+preview and playground on this page demonstrate week and agenda views with
+resource lanes, overlapping events, booking slots, header navigation, view
+switching, time-zone changes and a host-composed editor using `lm-dialog`,
+`lm-date-picker`, `lm-time-picker` and `lm-timezone-picker`; double-click an
+item or empty cell, or press `Enter` on a focused item, to open it.
 
 Basic week view with controlled model properties:
 
@@ -705,7 +710,7 @@ Interaction flow:
   moved/selected item or returns to the control that opened an overlay.
 - Styles use logical properties, tokens and container queries; they mirror in
   RTL, honor `prefers-reduced-motion` (no animation by default; transitions
-  only under `no-preference`?), and map states to system colors under
+  only under `no-preference`), and map states to system colors under
   `forced-colors` with visible borders and focus.
 
 ## Related
