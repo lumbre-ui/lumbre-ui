@@ -3,13 +3,13 @@
 Status: **experimental**.
 
 > **Implementation status:** this phase publishes the controlled v1 contract,
-> its TypeScript types and the framework-free scheduling utilities from
-> `@lumbre-ui/components/scheduler`. The `<lm-scheduler>`,
-> `<lm-scheduler-resource>`, `<lm-scheduler-event>` and `<lm-scheduler-slot>`
-> elements, their individual package entries, size budgets, demos, translations
-> and wrapper outputs are deferred to later phases and are not yet importable.
-> The markup, interaction and CSS sections below describe the target contract
-> those elements will implement.
+> its TypeScript types, the framework-free scheduling utilities and the
+> `<lm-scheduler>` container with day, week, month and agenda views, navigation,
+> current-time marker and initial scroll. The `<lm-scheduler-resource>`,
+> `<lm-scheduler-event>` and `<lm-scheduler-slot>` piece elements, resource
+> lanes, booking slots, full visual states and opt-in editing gestures are
+> deferred to later phases. The markup, interaction and CSS sections below
+> describe the target contract those elements will implement.
 
 `<lm-scheduler>` is a presentational scheduling surface for appointments,
 rooms, shifts and availability. It renders configurable **day**, **week**,
@@ -59,18 +59,20 @@ import {
 } from '@lumbre-ui/components/scheduler';
 ```
 
-This entry does not register `lm-scheduler`, `lm-scheduler-resource`,
-`lm-scheduler-event` or `lm-scheduler-slot` yet. The elements and the
-individual piece entries (`@lumbre-ui/components/scheduler-resource`,
+Importing `@lumbre-ui/components/scheduler` registers `<lm-scheduler>` and
+exports the types and pure utilities above. The piece entries
+(`@lumbre-ui/components/scheduler-resource`,
 `@lumbre-ui/components/scheduler-event`,
 `@lumbre-ui/components/scheduler-slot`) are deferred to later phases. When the
-elements ship, importing `@lumbre-ui/components/scheduler` will register
+pieces ship, importing `@lumbre-ui/components/scheduler` will register
 `lm-scheduler` together with the resource, event and slot pieces.
 
 ## Examples
 
-These examples show the target element API for the deferred elements; the
-contract types above are usable now.
+The `<lm-scheduler>` view and navigation examples work with the container
+published in this phase. The cancelable selection, open and change proposal
+examples and the resource, event and slot piece examples describe the target API
+for the deferred interaction and piece phases.
 
 Basic week view with controlled model properties:
 
@@ -273,12 +275,14 @@ Slots:
 
 | Slot      | Description                                                      |
 | --------- | ---------------------------------------------------------------- |
+| `header`  | Replaces the visible range title in the header                   |
 | `toolbar` | Host actions appended to the scheduler header                    |
 | `empty`   | Content shown in the agenda view when the visible range is empty |
 
 Parts: `base`, `header`, `toolbar`, `navigation`, `previous`, `today`, `next`,
-`title`, `view-switcher`, `viewport`, `all-day`, `time-axis`, `time-grid`,
-`resource`, `event`, `slot`, `selection`, `now`, `agenda`, `agenda-row`,
+`title`, `view-switcher`, `view-button`, `viewport`, `day-header`, `all-day`,
+`time-axis`, `time-grid`, `day`, `day-body`, `resource`, `event`, `slot`,
+`selection`, `now`, `month`, `month-day`, `agenda`, `agenda-row`,
 `agenda-empty`, `status`.
 
 ### `lm-scheduler-resource`

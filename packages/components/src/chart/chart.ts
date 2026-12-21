@@ -1,5 +1,5 @@
 import { html, nothing, svg, type PropertyValues } from 'lit';
-import { createId, defineElement, LumbreElement } from '@lumbre-ui/core';
+import { defineElement, LumbreElement } from '@lumbre-ui/core';
 import { enableLocaleUpdates, getLocale, msg } from '@lumbre-ui/core/i18n';
 import {
   isEmptySpec,
@@ -22,10 +22,13 @@ import {
   subscribeChartRenderers,
   type ChartGeometry,
   type ChartHit,
+  type ChartLabel,
   type ChartLegendItem,
   type ChartMark,
   type ChartRenderer,
   type ChartRenderContext,
+  type ChartTableCell,
+  type ChartTableModel,
 } from './chart-renderer.js';
 import { chartStyles } from './chart.styles.js';
 import { interpolateMarks } from './chart-animation.js';
@@ -42,6 +45,14 @@ type ChartAxes = NonNullable<ChartRenderer['axes']>;
 
 function round(value: number): number {
   return Math.round(value * 100) / 100;
+}
+
+function percent(value: number, total: number): number {
+  return round((value / total) * 100);
+}
+
+function descriptionParagraph(text: string): unknown {
+  return html`<p id="chart-description" part="description" class="description">${text}</p>`;
 }
 
 function arcPath(mark: Extract<ChartMark, { kind: 'arc' }>): string {
@@ -82,6 +93,7 @@ function arcPath(mark: Extract<ChartMark, { kind: 'arc' }>): string {
  * @part legend - The legend list.
  * @part legend-item - One legend entry.
  * @part mark - One data mark.
+ * @part label - One in-plot data label.
  * @part tooltip - Pointer tooltip fed by the renderer hit test.
  * @part description - Visually hidden accessible description.
  * @part table - The visually hidden data table.
@@ -98,6 +110,7 @@ export class LmChart extends LumbreElement {
     ohlc: { attribute: false },
     orientation: { type: String },
     label: { type: String },
+    description: { type: String },
     xLabel: { attribute: 'x-label', type: String },
     yLabel: { attribute: 'y-label', type: String },
     xMin: { attribute: 'x-min', type: Number },
@@ -130,6 +143,8 @@ export class LmChart extends LumbreElement {
   declare orientation: ChartOrientation;
   /** Accessible name of the chart. */
   declare label: string;
+  /** Accessible description; overrides the default `ChartRenderer.description`. */
+  declare description: string;
   /** Title of the x axis. */
   declare xLabel: string;
   /** Title of the y axis. */
@@ -163,7 +178,6 @@ export class LmChart extends LumbreElement {
   /** Instance renderers; they take precedence over the global registry. */
   declare renderers: readonly ChartRenderer[];
 
-  private readonly descriptionId = createId('lm-chart');
   private formatters = new Map<string, Intl.NumberFormat>();
   private disposers: Array<() => void> = [];
   private tooltipPinned = false;
@@ -177,6 +191,7 @@ export class LmChart extends LumbreElement {
     this.series = [];
     this.categories = [];
     this.label = '';
+    this.description = '';
     this.xLabel = '';
     this.yLabel = '';
     this.stack = 'none';
@@ -272,6 +287,14 @@ export class LmChart extends LumbreElement {
       element.setAttribute('y', String(round(mark.y)));
       element.setAttribute('width', String(round(mark.width)));
       element.setAttribute('height', String(round(mark.height)));
+      if (mark.radius == null) {
+        element.removeAttribute('rx');
+        element.removeAttribute('ry');
+      } else {
+        const radius = String(round(mark.radius));
+        element.setAttribute('rx', radius);
+        element.setAttribute('ry', radius);
+      }
       if (mark.opacity == null) element.removeAttribute('opacity');
       else element.setAttribute('opacity', String(round(mark.opacity)));
       if (mark.fill) element.setAttribute('fill', mark.fill);
@@ -394,11 +417,28 @@ export class LmChart extends LumbreElement {
     return this.format(value);
   }
 
+  private formatPercent(fraction: number): string {
+    return this.formatter('p', {
+      style: 'percent',
+      maximumFractionDigits: 0,
+    }).format(fraction);
+  }
+
+  private seriesValue(
+    seriesIndex: number,
+    categoryIndex: number,
+    spec: ChartSpec = this.spec,
+  ): number | undefined {
+    const series = spec.series[seriesIndex];
+    if (!series) return undefined;
+    return seriesPoints(series, spec).find((point) => point.x === categoryIndex)?.y;
+  }
+
   /** Axis and legend values, which read as percentages when stacking percent. */
   private format(value: number): string {
     if (this.formatValue) return this.formatValue(value);
     if (this.stack !== 'percent') return this.formatNumber(value);
-    return this.formatter('p', { style: 'percent', maximumFractionDigits: 0 }).format(value / 100);
+    return this.formatPercent(value / 100);
   }
 
   private colors(count: number): string[] {
@@ -408,8 +448,9 @@ export class LmChart extends LumbreElement {
     });
   }
 
-  private frame(axes: ChartAxes) {
-    const padding = axes === 'polar' ? POLAR_PADDING : XY_PADDING;
+  private frame(renderer?: ChartRenderer) {
+    const axes = renderer?.axes ?? 'none';
+    const padding = renderer?.padding ?? (axes === 'polar' ? POLAR_PADDING : XY_PADDING);
     return {
       width: FRAME_WIDTH,
       height: FRAME_HEIGHT,
@@ -486,7 +527,7 @@ export class LmChart extends LumbreElement {
 
   private context(renderer?: ChartRenderer): ChartRenderContext {
     const axes = renderer?.axes ?? 'none';
-    const frame = this.frame(axes);
+    const frame = this.frame(renderer);
     return {
       spec: this.spec,
       frame,
@@ -529,8 +570,12 @@ export class LmChart extends LumbreElement {
     return `url(#${this.patternId(index)})`;
   }
 
-  private stroke(index: number): string {
-    return this.series[index]?.color ?? `var(--lm-color-chart-${(index % PALETTE_SIZE) + 1})`;
+  private strokeSeries(series: ChartSeries | undefined, index: number): string {
+    return (
+      series?.color ??
+      this.series[index]?.color ??
+      `var(--lm-color-chart-${(index % PALETTE_SIZE) + 1})`
+    );
   }
 
   private renderPatterns(): unknown {
@@ -565,7 +610,8 @@ export class LmChart extends LumbreElement {
       return svg`<path part="mark" class="mark" d=${arcPath(mark)} fill=${mark.fill ?? this.fill(series, mark.series)}></path>`;
     }
     if (mark.kind === 'rect') {
-      return svg`<rect part="mark" class="mark" x=${mark.x} y=${mark.y} width=${mark.width} height=${mark.height} fill=${mark.fill ?? this.fill(series, mark.series)} opacity=${mark.opacity ?? nothing}></rect>`;
+      const radius = mark.radius == null ? nothing : round(mark.radius);
+      return svg`<rect part="mark" class="mark" x=${mark.x} y=${mark.y} width=${mark.width} height=${mark.height} rx=${radius} ry=${radius} fill=${mark.fill ?? this.fill(series, mark.series)} opacity=${mark.opacity ?? nothing}></rect>`;
     }
     if (mark.kind === 'circle') {
       return svg`<circle part="mark" class="mark" cx=${mark.cx} cy=${mark.cy} r=${mark.r} fill=${this.fill(series, mark.series)}></circle>`;
@@ -581,7 +627,7 @@ export class LmChart extends LumbreElement {
       class="mark"
       d=${mark.d}
       fill="none"
-      stroke=${mark.stroke ?? this.stroke(mark.series)}
+      stroke=${mark.stroke ?? this.strokeSeries(series, mark.series)}
       stroke-dasharray=${dash || nothing}
       stroke-linecap=${pattern === 'dots' ? 'round' : nothing}
     ></path>`;
@@ -678,10 +724,58 @@ export class LmChart extends LumbreElement {
     </ul>`;
   }
 
-  private renderDataTable(
-    headers: readonly unknown[],
-    rows: readonly (readonly unknown[])[],
-  ): unknown {
+  private labelText(context: ChartRenderContext, label: ChartLabel): string {
+    const { spec } = context;
+    if (label.kind === 'category') return spec.categories?.[label.category ?? -1] ?? '';
+    if (label.kind === 'share') {
+      return label.share == null ? '' : this.formatPercent(label.share);
+    }
+    if (label.value != null) return this.formatNumber(label.value);
+    if (label.series == null || label.category == null) return '';
+    const value = this.seriesValue(label.series, label.category, spec);
+    return value == null ? '' : this.formatNumber(value);
+  }
+
+  private renderLabels(context: ChartRenderContext, geometry: ChartGeometry): unknown {
+    const labels = geometry.labels;
+    if (!labels || labels.length === 0) return nothing;
+    return labels.map((label) => {
+      const text = this.labelText(context, label);
+      if (!text) return nothing;
+      const { box } = label;
+      const style = `left:${percent(box.x, FRAME_WIDTH)}%;top:${percent(
+        box.y,
+        FRAME_HEIGHT,
+      )}%;width:${percent(box.width, FRAME_WIDTH)}%;height:${percent(
+        box.height,
+        FRAME_HEIGHT,
+      )}%;justify-content:${
+        label.align === 'center' ? 'center' : label.align === 'end' ? 'flex-end' : 'flex-start'
+      };align-items:${
+        label.baseline === 'middle'
+          ? 'center'
+          : label.baseline === 'bottom'
+            ? 'flex-end'
+            : 'flex-start'
+      }`;
+      return html`<span part="label" class="label" style=${style}>
+        <span class="label-text">${text}</span>
+      </span>`;
+    });
+  }
+
+  private tableCellText(context: ChartRenderContext, cell: ChartTableCell): string {
+    if (cell.kind === 'value') {
+      const value = this.seriesValue(cell.series, cell.index, context.spec);
+      return value == null ? '' : this.formatNumber(value);
+    }
+    if (cell.kind === 'share') return this.formatPercent(cell.share);
+    if (cell.kind === 'total') return this.formatNumber(cell.value);
+    if (cell.kind === 'text') return cell.text;
+    return '';
+  }
+
+  private renderStructuredTable(context: ChartRenderContext, table: ChartTableModel): unknown {
     const caption = this.label || msg('Chart data', { id: 'chart.data' });
     return html`<table part="table" class="table">
       <caption>
@@ -689,19 +783,44 @@ export class LmChart extends LumbreElement {
       </caption>
       <thead>
         <tr>
-          ${headers.map((header) => html`<th scope="col">${header}</th>`)}
+          <th scope="col">
+            ${table.rowHeader?.label ?? msg('Category', { id: 'chart.category' })}
+          </th>
+          ${table.columns.map(
+            (column) =>
+              html`<th scope="col">
+                ${
+                  column.kind === 'share'
+                    ? msg('Share', { id: 'chart.share' })
+                    : column.kind === 'text'
+                      ? (column.label ?? column.id)
+                      : context.spec.series[column.series]?.label || msg('Value', { id: 'chart.x' })
+                }
+              </th>`,
+          )}
         </tr>
       </thead>
       <tbody>
-        ${rows.map(
+        ${table.rows.map(
           (row) =>
             html`<tr>
-              ${row.map((cell, index) =>
-                index === 0 ? html`<th scope="row">${cell}</th>` : html`<td>${cell}</td>`,
-              )}
+              <th scope="row">${row.header ?? context.spec.categories?.[row.category] ?? ''}</th>
+              ${row.cells.map((cell) => html`<td>${this.tableCellText(context, cell)}</td>`)}
             </tr>`,
         )}
       </tbody>
+      ${
+        table.footer
+          ? html`<tfoot>
+              <tr>
+                <th scope="row">
+                  ${table.footerHeader?.label ?? msg('Total', { id: 'chart.total' })}
+                </th>
+                ${table.footer.map((cell) => html`<td>${this.tableCellText(context, cell)}</td>`)}
+              </tr>
+            </tfoot>`
+          : nothing
+      }
     </table>`;
   }
 
@@ -711,50 +830,67 @@ export class LmChart extends LumbreElement {
     renderer?: ChartRenderer,
   ): unknown {
     const { spec } = context;
-    const custom = renderer?.table?.(context);
-    if (custom) {
-      return this.renderDataTable(
-        [
-          this.xLabel || custom.rowHeader?.label || msg('Value', { id: 'chart.x' }),
-          ...custom.columns.map((column) => column.label ?? column.id),
-        ],
-        custom.rows.map((row) => [
-          row.header,
-          ...row.cells.map((cell) =>
-            cell == null ? '' : typeof cell === 'number' ? this.formatNumber(cell) : cell,
-          ),
-        ]),
-      );
-    }
+    const structured = renderer?.table?.(context);
+    if (structured) return this.renderStructuredTable(context, structured);
     const categorical = isCategorical(spec);
     if (spec.series.length === 0) return nothing;
+    const caption = this.label || msg('Chart data', { id: 'chart.data' });
     if (categorical || axes === 'polar') {
       const categories = spec.categories ?? [];
       const series = axes === 'polar' ? spec.series.slice(0, 1) : spec.series;
-      return this.renderDataTable(
-        [msg('Category', { id: 'chart.category' }), ...series.map((entry) => entry.label)],
-        categories.map((category, index) => [
-          category,
-          ...series.map((entry) => {
-            const value = seriesPoints(entry, spec).find((point) => point.x === index)?.y;
-            return typeof value === 'number' ? this.formatNumber(value) : '';
-          }),
-        ]),
-      );
+      return html`<table part="table" class="table">
+        <caption>
+          ${caption}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">${msg('Category', { id: 'chart.category' })}</th>
+            ${series.map((entry) => html`<th scope="col">${entry.label}</th>`)}
+          </tr>
+        </thead>
+        <tbody>
+          ${categories.map(
+            (category, index) =>
+              html`<tr>
+                <th scope="row">${category}</th>
+                ${series.map((entry) => {
+                  const value = seriesPoints(entry, spec).find((point) => point.x === index)?.y;
+                  const text = typeof value === 'number' ? this.formatNumber(value) : '';
+                  return html`<td>${text}</td>`;
+                })}
+              </tr>`,
+          )}
+        </tbody>
+      </table>`;
     }
     const xs = [
       ...new Set(spec.series.flatMap((entry) => seriesPoints(entry, spec).map((point) => point.x))),
     ].sort((a, b) => a - b);
-    return this.renderDataTable(
-      [this.xLabel || msg('Value', { id: 'chart.x' }), ...spec.series.map((entry) => entry.label)],
-      xs.map((x) => [
-        this.formatNumber(x),
-        ...spec.series.map((entry) => {
-          const value = seriesPoints(entry, spec).find((point) => point.x === x)?.y;
-          return typeof value === 'number' ? this.formatNumber(value) : '';
-        }),
-      ]),
-    );
+    return html`<table part="table" class="table">
+      <caption>
+        ${caption}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">${this.xLabel || msg('Value', { id: 'chart.x' })}</th>
+          ${spec.series.map((entry) => html`<th scope="col">${entry.label}</th>`)}
+        </tr>
+      </thead>
+      <tbody>
+        ${xs.map((x) => {
+          const points = spec.series.map((entry) =>
+            seriesPoints(entry, spec).find((point) => point.x === x),
+          );
+          return html`<tr>
+            <th scope="row">${this.formatNumber(x)}</th>
+            ${points.map((point) => {
+              const value = point?.y;
+              return html`<td>${typeof value === 'number' ? this.formatNumber(value) : ''}</td>`;
+            })}
+          </tr>`;
+        })}
+      </tbody>
+    </table>`;
   }
 
   private renderMessage(text: string): unknown {
@@ -763,7 +899,7 @@ export class LmChart extends LumbreElement {
 
   private tooltipText(hit: ChartHit): string {
     const spec = this.spec;
-    const series = spec.series[hit.series] ?? spec.series[0];
+    const series = hit.series == null ? undefined : spec.series[hit.series];
     const parts: string[] = [];
     if (series?.label) parts.push(series.label);
     const category = spec.categories?.[hit.dataX ?? hit.index];
@@ -783,7 +919,9 @@ export class LmChart extends LumbreElement {
       return title ? `${title}\n${details}` : details;
     }
     const label = parts.join(' · ');
-    return label ? `${label}: ${this.formatNumber(hit.value)}` : this.formatNumber(hit.value);
+    const value = this.formatNumber(hit.value);
+    const share = hit.share == null ? '' : ` (${this.formatPercent(hit.share)})`;
+    return label ? `${label}: ${value}${share}` : `${value}${share}`;
   }
 
   private hideTooltip = (): void => {
@@ -867,24 +1005,18 @@ export class LmChart extends LumbreElement {
     const context = this.context(renderer);
     const isEmpty = isEmptySpec(spec);
     const geometry: ChartGeometry = renderer && !isEmpty ? renderer.layout(context) : { marks: [] };
+    const description = this.description || renderer?.description?.(context) || '';
     this.targetGeometry = geometry;
     const interactive = Boolean(renderer) && !isEmpty && !this.loading && !this.error;
-    const description = interactive ? (renderer?.description?.(context) ?? '') : '';
 
     return html`<figure
       part="base"
       class="base"
       aria-busy=${this.loading ? 'true' : nothing}
       aria-label=${this.label || nothing}
-      aria-describedby=${description ? this.descriptionId : nothing}
+      aria-describedby=${description ? 'chart-description' : nothing}
     >
-      ${
-        description
-          ? html`<p part="description" class="description" id=${this.descriptionId}>
-              ${description}
-            </p>`
-          : nothing
-      }
+      ${description ? descriptionParagraph(description) : nothing}
       ${this.yLabel && interactive ? html`<span part="axis-title" class="axis-title axis-title-y">${this.yLabel}</span>` : nothing}
       <div
         part="plot"
@@ -904,6 +1036,7 @@ export class LmChart extends LumbreElement {
             </svg>`
             : nothing
         }
+        ${interactive ? this.renderLabels(context, geometry) : nothing}
         ${interactive ? this.renderAxisLabels(context) : nothing}
         <div part="tooltip" class="tooltip" hidden></div>
       </div>

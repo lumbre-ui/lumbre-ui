@@ -19,6 +19,8 @@ const markup = `
           <option value="donut">Donut</option>
           <option value="heatmap">Heatmap</option>
           <option value="choropleth">Choropleth</option>
+          <option value="bento">Bento</option>
+          <option value="radar">Radar</option>
           <option value="candlestick">Candlestick</option>
           <option value="ohlc">OHLC bars</option>
         </lm-select>
@@ -32,6 +34,8 @@ const markup = `
           <option value="activity-alt">Activity alt · 7 days × 8 hours</option>
           <option value="regions">Regions · 5 areas</option>
           <option value="regions-alt">Regions alt · 5 areas</option>
+          <option value="bento">Bento · weighted tiles</option>
+          <option value="radar">Radar · 5 metrics × 2 series</option>
         </lm-select>
         <lm-select id="chart-pattern" label="Pattern" value="solid">
           <option value="solid">Solid</option>
@@ -127,6 +131,30 @@ const markup = `
         label="Population by region"
         style="margin-block-start: var(--lm-space-3); max-inline-size: 40rem"
       ></lm-chart>
+
+      <h3>Bento</h3>
+      <p class="muted">
+        Weighted tiles packed as a squarified treemap: each tile area is proportional to its value.
+        Labels appear when a tile fits, and the table lists each value and its share of the total.
+      </p>
+      <lm-chart
+        id="chart-bento"
+        type="bento"
+        label="Traffic by channel"
+        style="margin-block-start: var(--lm-space-3); max-inline-size: 40rem"
+      ></lm-chart>
+
+      <h3>Radar</h3>
+      <p class="muted">
+        One axis per category and one straight-sided polygon per series over optional grid rings,
+        numeric labels and a table with every raw value.
+      </p>
+      <lm-chart
+        id="chart-radar"
+        type="radar"
+        label="Service health"
+        style="margin-block-start: var(--lm-space-3); max-inline-size: 40rem"
+      ></lm-chart>
     </section>
 
 `;
@@ -150,6 +178,8 @@ export function setup(): void {
   const chartPercent = document.querySelector<LmChart>('#chart-percent');
   const chartHeatmap = document.querySelector<LmChart>('#chart-heatmap');
   const chartGeo = document.querySelector<LmChart>('#chart-geo');
+  const chartBento = document.querySelector<LmChart>('#chart-bento');
+  const chartRadar = document.querySelector<LmChart>('#chart-radar');
   const chartStatus = document.querySelector<HTMLElement>('#chart-status');
 
   const QUARTERS = ['Q1', 'Q2', 'Q3', 'Q4'];
@@ -226,6 +256,17 @@ export function setup(): void {
     'regions-alt': {
       categories: REGION_IDS,
       series: [{ id: 'density', label: 'Density', values: [30, 12, 22, 8, 17] }],
+    },
+    bento: {
+      categories: ['Catalog', 'API', 'Search', 'Storage', 'Other'],
+      series: [{ id: 'usage', label: 'Usage', values: [50, 12.5, 12.5, 12.5, 12.5] }],
+    },
+    radar: {
+      categories: ['Speed', 'Reliability', 'Cost', 'Comfort', 'Safety'],
+      series: [
+        { id: 'alpha', label: 'Alpha', values: [80, 60, 90, 70, 50] },
+        { id: 'beta', label: 'Beta', values: [60, 85, 55, 75, 95] },
+      ],
     },
   };
 
@@ -421,7 +462,11 @@ export function setup(): void {
           ? 'sequential opacity scale'
           : type === 'choropleth'
             ? 'mercator projection'
-            : `${pattern === 'solid' ? 'solid series' : `${pattern} second series`} · ${chartDemo.stack}`;
+            : type === 'bento'
+              ? 'weighted tiles'
+              : type === 'radar'
+                ? 'radial polygons'
+                : `${pattern === 'solid' ? 'solid series' : `${pattern} second series`} · ${chartDemo.stack}`;
       const orientation = chartDemo.orientation === 'horizontal' ? 'horizontal' : 'vertical';
       chartStatus.textContent = `${type} · ${datasetKey} · ${chartDemo.legend ? 'legend on' : 'legend off'} · ${scale}${type === 'bar' ? ` · ${orientation}` : ''}`;
     }
@@ -459,5 +504,15 @@ export function setup(): void {
   if (chartHeatmap) {
     chartHeatmap.categories = CHART_DATASETS.activity!.categories;
     chartHeatmap.series = CHART_DATASETS.activity!.series;
+  }
+
+  if (chartBento) {
+    chartBento.categories = CHART_DATASETS.bento!.categories;
+    chartBento.series = CHART_DATASETS.bento!.series;
+  }
+
+  if (chartRadar) {
+    chartRadar.categories = CHART_DATASETS.radar!.categories;
+    chartRadar.series = CHART_DATASETS.radar!.series;
   }
 }

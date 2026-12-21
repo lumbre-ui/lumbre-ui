@@ -8,7 +8,7 @@
   {
     "name": "@lumbre-ui/core/i18n",
     "path": "packages/core/dist/i18n.js",
-    "limit": "4 kB",
+    "limit": "5 kB",
     "ignore": ["lit", "lit/*", "@lit/localize"]
   },
   {
@@ -110,7 +110,7 @@
   {
     "name": "lm-chart",
     "path": "packages/components/dist/chart/index.js",
-    "limit": "8 kB",
+    "limit": "9 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
@@ -150,6 +150,18 @@
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
+    "name": "lm-chart/renderers/bento",
+    "path": "packages/components/dist/chart/renderers/bento/index.js",
+    "limit": "2 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
+    "name": "lm-chart/renderers/radar",
+    "path": "packages/components/dist/chart/renderers/radar/index.js",
+    "limit": "3 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
     "name": "lm-chart/projections",
     "path": "packages/components/dist/chart/projections/index.js",
     "limit": "2 kB",
@@ -158,7 +170,7 @@
   {
     "name": "lm-chart/renderers/all",
     "path": "packages/components/dist/chart/renderers/all/index.js",
-    "limit": "8 kB",
+    "limit": "9 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
@@ -504,9 +516,9 @@
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
-    "name": "@lumbre-ui/components/scheduler",
+    "name": "lm-scheduler",
     "path": "packages/components/dist/scheduler/index.js",
-    "limit": "12 kB",
+    "limit": "24 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {

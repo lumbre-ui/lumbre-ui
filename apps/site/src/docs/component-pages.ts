@@ -68,6 +68,7 @@ export const PLAYGROUND_SECTION_BY_SLUG: Record<string, string> = {
   'radio-group': 'radio-group',
   'relative-time': 'format-relative',
   row: 'layout-primitives',
+  scheduler: 'scheduler',
   scrollbar: 'scrollbar',
   select: 'select',
   skeleton: 'skeleton',

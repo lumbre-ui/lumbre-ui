@@ -205,35 +205,55 @@ function financeTable(context: ChartRenderContext): ChartTableModel | undefined 
   const categorical = isCategorical(spec);
   const categories = spec.categories ?? [];
   const hasVolume = points.some((point) => typeof point.volume === 'number');
-  const columns = [
-    { id: 'open', label: msg('Open', { id: 'chart.finance.open' }) },
-    { id: 'high', label: msg('High', { id: 'chart.finance.high' }) },
-    { id: 'low', label: msg('Low', { id: 'chart.finance.low' }) },
-    { id: 'close', label: msg('Close', { id: 'chart.finance.close' }) },
-    { id: 'change', label: msg('Change', { id: 'chart.finance.change' }) },
-    ...(hasVolume ? [{ id: 'volume', label: msg('Volume', { id: 'chart.finance.volume' }) }] : []),
+  const columns: ChartTableModel['columns'] = [
+    { kind: 'text', id: 'open', label: msg('Open', { id: 'chart.finance.open' }) },
+    { kind: 'text', id: 'high', label: msg('High', { id: 'chart.finance.high' }) },
+    { kind: 'text', id: 'low', label: msg('Low', { id: 'chart.finance.low' }) },
+    { kind: 'text', id: 'close', label: msg('Close', { id: 'chart.finance.close' }) },
+    { kind: 'text', id: 'change', label: msg('Change', { id: 'chart.finance.change' }) },
+    ...(hasVolume
+      ? [
+          {
+            kind: 'text' as const,
+            id: 'volume',
+            label: msg('Volume', { id: 'chart.finance.volume' }),
+          },
+        ]
+      : []),
   ];
   const formatValue = (value: number): string => context.formatValue(value);
   const rows = points
     .filter((point) =>
       categorical ? Number.isInteger(point.x) && point.x >= 0 && point.x < categories.length : true,
     )
-    .map((point) => {
+    .map((point, index) => {
       const header = categorical
         ? (categories[point.x] ?? String(point.x))
         : formatX(context, point.x);
       const change =
         point.open === 0 ? null : ((point.close - point.open) / Math.abs(point.open)) * 100;
       return {
+        category: index,
         header,
         cells: [
-          formatValue(point.open),
-          formatValue(point.high),
-          formatValue(point.low),
-          formatValue(point.close),
-          change === null ? '' : formatSignedPercent(context, change),
+          { kind: 'text' as const, text: formatValue(point.open) },
+          { kind: 'text' as const, text: formatValue(point.high) },
+          { kind: 'text' as const, text: formatValue(point.low) },
+          { kind: 'text' as const, text: formatValue(point.close) },
+          {
+            kind: 'text' as const,
+            text: change === null ? '' : formatSignedPercent(context, change),
+          },
           ...(hasVolume
-            ? [typeof point.volume === 'number' ? formatVolumeValue(context, point.volume) : '']
+            ? [
+                {
+                  kind: 'text' as const,
+                  text:
+                    typeof point.volume === 'number'
+                      ? formatVolumeValue(context, point.volume)
+                      : '',
+                },
+              ]
             : []),
         ],
       };

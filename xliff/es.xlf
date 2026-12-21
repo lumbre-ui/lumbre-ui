@@ -622,6 +622,22 @@
   <source>Register a chart renderer to draw this chart.</source>
   <target state="translated">Registra un renderer de gráfico para dibujar este gráfico.</target>
 </trans-unit>
+<trans-unit id="chart.share">
+  <source>Share</source>
+  <target state="translated">Cuota</target>
+</trans-unit>
+<trans-unit id="chart.total">
+  <source>Total</source>
+  <target state="translated">Total</target>
+</trans-unit>
+<trans-unit id="chart.bento.description">
+  <source>Each tile's area represents its value; the table lists each value and its share of the total.</source>
+  <target state="translated">El área de cada celda representa su valor; la tabla muestra cada valor y su cuota del total.</target>
+</trans-unit>
+<trans-unit id="chart.radar.description">
+  <source>Radar chart with one axis per category and one polygon per series; the table lists each value by category and series.</source>
+  <target state="translated">Gráfico de radar con un eje por categoría y un polígono por serie; la tabla muestra cada valor por categoría y serie.</target>
+</trans-unit>
 <trans-unit id="sparkline.label">
   <source>Sparkline</source>
   <target state="translated">Minigráfico</target>
@@ -1177,6 +1193,90 @@
 <trans-unit id="kanban.columnExpanded">
   <source>Column expanded</source>
   <target state="translated">Columna expandida</target>
+</trans-unit>
+<trans-unit id="scheduler.day">
+  <source>Day</source>
+  <target state="translated">Día</target>
+</trans-unit>
+<trans-unit id="scheduler.week">
+  <source>Week</source>
+  <target state="translated">Semana</target>
+</trans-unit>
+<trans-unit id="scheduler.month">
+  <source>Month</source>
+  <target state="translated">Mes</target>
+</trans-unit>
+<trans-unit id="scheduler.agenda">
+  <source>Agenda</source>
+  <target state="translated">Agenda</target>
+</trans-unit>
+<trans-unit id="scheduler.statusTentative">
+  <source>Tentative</source>
+  <target state="translated">Provisional</target>
+</trans-unit>
+<trans-unit id="scheduler.statusCancelled">
+  <source>Cancelled</source>
+  <target state="translated">Cancelada</target>
+</trans-unit>
+<trans-unit id="scheduler.statusConfirmed">
+  <source>Confirmed</source>
+  <target state="translated">Confirmada</target>
+</trans-unit>
+<trans-unit id="scheduler.unassigned">
+  <source>Unassigned</source>
+  <target state="translated">Sin asignar</target>
+</trans-unit>
+<trans-unit id="scheduler.allDay">
+  <source>All day</source>
+  <target state="translated">Todo el día</target>
+</trans-unit>
+<trans-unit id="scheduler.navigation">
+  <source>Calendar navigation</source>
+  <target state="translated">Navegación del calendario</target>
+</trans-unit>
+<trans-unit id="scheduler.previous">
+  <source>Previous</source>
+  <target state="translated">Anterior</target>
+</trans-unit>
+<trans-unit id="scheduler.today">
+  <source>Today</source>
+  <target state="translated">Hoy</target>
+</trans-unit>
+<trans-unit id="scheduler.next">
+  <source>Next</source>
+  <target state="translated">Siguiente</target>
+</trans-unit>
+<trans-unit id="scheduler.view">
+  <source>View</source>
+  <target state="translated">Vista</target>
+</trans-unit>
+<trans-unit id="scheduler.empty">
+  <source>No events</source>
+  <target state="translated">Sin eventos</target>
+</trans-unit>
+<trans-unit id="scheduler.date">
+  <source>Date</source>
+  <target state="translated">Fecha</target>
+</trans-unit>
+<trans-unit id="scheduler.time">
+  <source>Time</source>
+  <target state="translated">Hora</target>
+</trans-unit>
+<trans-unit id="scheduler.event">
+  <source>Event</source>
+  <target state="translated">Evento</target>
+</trans-unit>
+<trans-unit id="scheduler.resource">
+  <source>Resource</source>
+  <target state="translated">Recurso</target>
+</trans-unit>
+<trans-unit id="scheduler.status">
+  <source>Status</source>
+  <target state="translated">Estado</target>
+</trans-unit>
+<trans-unit id="scheduler.label">
+  <source>Scheduler</source>
+  <target state="translated">Planificador</target>
 </trans-unit>
 </body>
 </file>

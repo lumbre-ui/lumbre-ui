@@ -62,6 +62,12 @@ export default defineConfig({
         'chart/renderers/finance/index': fileURLToPath(
           new URL('./src/chart/renderers/finance/index.ts', import.meta.url),
         ),
+        'chart/renderers/bento/index': fileURLToPath(
+          new URL('./src/chart/renderers/bento/index.ts', import.meta.url),
+        ),
+        'chart/renderers/radar/index': fileURLToPath(
+          new URL('./src/chart/renderers/radar/index.ts', import.meta.url),
+        ),
         'chart/projections/index': fileURLToPath(
           new URL('./src/chart/projections/index.ts', import.meta.url),
         ),

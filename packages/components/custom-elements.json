@@ -4691,6 +4691,10 @@
               "name": "mark"
             },
             {
+              "description": "One in-plot data label.",
+              "name": "label"
+            },
+            {
               "description": "Pointer tooltip fed by the renderer hit test.",
               "name": "tooltip"
             },
@@ -4778,6 +4782,17 @@
               "description": "Accessible name of the chart.",
               "default": "''",
               "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "description",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible description; overrides the default `ChartRenderer.description`.",
+              "default": "''",
+              "attribute": "description"
             },
             {
               "kind": "field",
@@ -4947,12 +4962,6 @@
               },
               "description": "Instance renderers; they take precedence over the global registry.",
               "default": "[]"
-            },
-            {
-              "kind": "field",
-              "name": "descriptionId",
-              "privacy": "private",
-              "readonly": true
             },
             {
               "kind": "field",
@@ -5172,6 +5181,55 @@
             },
             {
               "kind": "method",
+              "name": "formatPercent",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "fraction",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "seriesValue",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number | undefined"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "seriesIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "categoryIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "spec",
+                  "default": "this.spec",
+                  "type": {
+                    "text": "ChartSpec"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "format",
               "privacy": "private",
               "return": {
@@ -5213,9 +5271,10 @@
               "privacy": "private",
               "parameters": [
                 {
-                  "name": "axes",
+                  "name": "renderer",
+                  "optional": true,
                   "type": {
-                    "text": "ChartAxes"
+                    "text": "ChartRenderer"
                   }
                 }
               ]
@@ -5327,7 +5386,7 @@
             },
             {
               "kind": "method",
-              "name": "stroke",
+              "name": "strokeSeries",
               "privacy": "private",
               "return": {
                 "type": {
@@ -5335,6 +5394,12 @@
                 }
               },
               "parameters": [
+                {
+                  "name": "series",
+                  "type": {
+                    "text": "ChartSeries | undefined"
+                  }
+                },
                 {
                   "name": "index",
                   "type": {
@@ -5427,7 +5492,31 @@
             },
             {
               "kind": "method",
-              "name": "renderDataTable",
+              "name": "labelText",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "context",
+                  "type": {
+                    "text": "ChartRenderContext"
+                  }
+                },
+                {
+                  "name": "label",
+                  "type": {
+                    "text": "ChartLabel"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "renderLabels",
               "privacy": "private",
               "return": {
                 "type": {
@@ -5436,15 +5525,63 @@
               },
               "parameters": [
                 {
-                  "name": "headers",
+                  "name": "context",
                   "type": {
-                    "text": "readonly unknown[]"
+                    "text": "ChartRenderContext"
                   }
                 },
                 {
-                  "name": "rows",
+                  "name": "geometry",
                   "type": {
-                    "text": "readonly (readonly unknown[])[]"
+                    "text": "ChartGeometry"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "tableCellText",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "context",
+                  "type": {
+                    "text": "ChartRenderContext"
+                  }
+                },
+                {
+                  "name": "cell",
+                  "type": {
+                    "text": "ChartTableCell"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "renderStructuredTable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "context",
+                  "type": {
+                    "text": "ChartRenderContext"
+                  }
+                },
+                {
+                  "name": "table",
+                  "type": {
+                    "text": "ChartTableModel"
                   }
                 }
               ]
@@ -5592,6 +5729,15 @@
               "description": "Accessible name of the chart.",
               "default": "''",
               "fieldName": "label"
+            },
+            {
+              "name": "description",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible description; overrides the default `ChartRenderer.description`.",
+              "default": "''",
+              "fieldName": "description"
             },
             {
               "name": "x-label",
@@ -5781,6 +5927,22 @@
         },
         {
           "kind": "js",
+          "name": "ChartLabel",
+          "declaration": {
+            "name": "ChartLabel",
+            "module": "./chart-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ChartLabelKind",
+          "declaration": {
+            "name": "ChartLabelKind",
+            "module": "./chart-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "ChartLegendItem",
           "declaration": {
             "name": "ChartLegendItem",
@@ -5792,6 +5954,14 @@
           "name": "ChartMark",
           "declaration": {
             "name": "ChartMark",
+            "module": "./chart-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ChartPadding",
+          "declaration": {
+            "name": "ChartPadding",
             "module": "./chart-renderer.js"
           }
         },
@@ -5837,6 +6007,14 @@
         },
         {
           "kind": "js",
+          "name": "ChartTableCell",
+          "declaration": {
+            "name": "ChartTableCell",
+            "module": "./chart-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "ChartTableColumn",
           "declaration": {
             "name": "ChartTableColumn",
@@ -5845,17 +6023,17 @@
         },
         {
           "kind": "js",
-          "name": "ChartTableRow",
+          "name": "ChartTableModel",
           "declaration": {
-            "name": "ChartTableRow",
+            "name": "ChartTableModel",
             "module": "./chart-renderer.js"
           }
         },
         {
           "kind": "js",
-          "name": "ChartTableModel",
+          "name": "ChartTableRow",
           "declaration": {
-            "name": "ChartTableModel",
+            "name": "ChartTableRow",
             "module": "./chart-renderer.js"
           }
         },
@@ -6233,7 +6411,7 @@
           "type": {
             "text": "readonly ChartRenderer[]"
           },
-          "default": "[ lineChartRenderer, barChartRenderer, areaChartRenderer, pieChartRenderer, donutChartRenderer, heatmapChartRenderer, choroplethChartRenderer, candlestickChartRenderer, ohlcChartRenderer, ]",
+          "default": "[ lineChartRenderer, barChartRenderer, areaChartRenderer, pieChartRenderer, donutChartRenderer, heatmapChartRenderer, choroplethChartRenderer, bentoChartRenderer, radarChartRenderer, candlestickChartRenderer, ohlcChartRenderer, ]",
           "description": "Every built-in renderer, for documentation and playgrounds only."
         }
       ],
@@ -6304,6 +6482,22 @@
         },
         {
           "kind": "js",
+          "name": "bentoChartRenderer",
+          "declaration": {
+            "name": "bentoChartRenderer",
+            "module": "packages/components/src/chart/renderers/all/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "radarChartRenderer",
+          "declaration": {
+            "name": "radarChartRenderer",
+            "module": "packages/components/src/chart/renderers/all/index.ts"
+          }
+        },
+        {
+          "kind": "js",
           "name": "candlestickChartRenderer",
           "declaration": {
             "name": "candlestickChartRenderer",
@@ -6316,6 +6510,31 @@
           "declaration": {
             "name": "ohlcChartRenderer",
             "module": "packages/components/src/chart/renderers/all/index.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/chart/renderers/bento/index.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "bentoChartRenderer",
+          "type": {
+            "text": "ChartRenderer"
+          },
+          "default": "{ id: 'bento', axes: 'none', padding: { top: 8, right: 8, bottom: 8, left: 8 }, test: (spec) => isCategorical(spec) && spec.series.length > 0, layout(context: ChartRenderContext): ChartGeometry { const cells = packedCells(context); if (cells.length === 0) return { marks: [] }; return { marks: cells.map(cellMark), labels: cells.flatMap(cellLabels), }; }, hitTest(context: ChartRenderContext, _geometry, x, y): ChartHit | null { for (const cell of packedCells(context)) { if (x >= cell.x && x <= cell.x + cell.width && y >= cell.y && y <= cell.y + cell.height) { return { index: cell.index, dataX: cell.index, value: cell.value, share: cell.share, x, y, }; } } return null; }, legend: bentoLegend, table: bentoTable, description: () => msg( \"Each tile's area represents its value; the table lists each value and its share of the total.\", { id: 'chart.bento.description', }, ), }",
+          "description": "Bento renderer: weighted tiles packed as a squarified treemap.\n\n`categories` label each tile and the first series supplies its weight, so\nthe tile area stays proportional to the value. Non-positive values do not\ndraw a tile but remain in the accessible table. The host itself handles\nlabels, legend, tooltip and table through the generic renderer contract."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "bentoChartRenderer",
+          "declaration": {
+            "name": "bentoChartRenderer",
+            "module": "packages/components/src/chart/renderers/bento/index.ts"
           }
         }
       ]
@@ -6467,6 +6686,57 @@
           "declaration": {
             "name": "donutChartRenderer",
             "module": "packages/components/src/chart/renderers/polar/index.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/chart/renderers/radar/index.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "createRadarChartRenderer",
+          "return": {
+            "type": {
+              "text": "ChartRenderer"
+            }
+          },
+          "parameters": [
+            {
+              "name": "options",
+              "default": "{}",
+              "type": {
+                "text": "RadarRendererOptions"
+              }
+            }
+          ],
+          "description": "Creates a radar renderer that draws one polygon per series across radial\ncategory axes.\n\n`categories` are spread clockwise starting at the top; the first series\nvalue sets each vertex radius. `yMin`/`yMax` configure the radial domain\n(`0` and the largest finite value by default). Values below the minimum\nclamp to the center. Missing or non-finite values omit that vertex and the\nseries polygon requires at least three valid vertices. The table lists every\nraw value by category and series."
+        },
+        {
+          "kind": "variable",
+          "name": "radarChartRenderer",
+          "type": {
+            "text": "ChartRenderer"
+          },
+          "description": "Radar renderer: closed polygons over radial category axes."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "createRadarChartRenderer",
+          "declaration": {
+            "name": "createRadarChartRenderer",
+            "module": "packages/components/src/chart/renderers/radar/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "radarChartRenderer",
+          "declaration": {
+            "name": "radarChartRenderer",
+            "module": "packages/components/src/chart/renderers/radar/index.ts"
           }
         }
       ]
@@ -41395,6 +41665,14 @@
       "exports": [
         {
           "kind": "js",
+          "name": "LmScheduler",
+          "declaration": {
+            "name": "LmScheduler",
+            "module": "./scheduler.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "SchedulerChangeDetail",
           "declaration": {
             "name": "SchedulerChangeDetail",
@@ -44371,6 +44649,1140 @@
       "path": "packages/components/src/scheduler/scheduler-types.ts",
       "declarations": [],
       "exports": []
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/scheduler/scheduler.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A controlled scheduling container with day, week, month and agenda views.\n\nThe host owns the controlled `events`, `resources` and `slots` model and the\nbusiness rules. `lm-scheduler` owns view state, internal navigation, localized\nlabels, time-zone projection, the current-time marker and the semantic agenda\nalternative. Programmatic property updates do not emit user events; internal\nnavigation updates the properties and emits `lm-scheduler-date-change` and\n`lm-scheduler-view-change`.",
+          "name": "LmScheduler",
+          "cssProperties": [
+            {
+              "description": "Scheduler background.",
+              "name": "--lm-scheduler-bg"
+            },
+            {
+              "description": "Primary text color.",
+              "name": "--lm-scheduler-fg"
+            },
+            {
+              "description": "Secondary and axis text.",
+              "name": "--lm-scheduler-muted"
+            },
+            {
+              "description": "Grid and lane borders.",
+              "name": "--lm-scheduler-border"
+            },
+            {
+              "description": "Height of one `slotMinutes` row.",
+              "name": "--lm-scheduler-slot-height"
+            },
+            {
+              "description": "Time-axis gutter width.",
+              "name": "--lm-scheduler-axis-width"
+            },
+            {
+              "description": "Resource lane width in horizontal layouts.",
+              "name": "--lm-scheduler-resource-width"
+            },
+            {
+              "description": "Event background.",
+              "name": "--lm-scheduler-event-bg"
+            },
+            {
+              "description": "Event text color.",
+              "name": "--lm-scheduler-event-fg"
+            },
+            {
+              "description": "Event border color.",
+              "name": "--lm-scheduler-event-border"
+            },
+            {
+              "description": "Event corner radius.",
+              "name": "--lm-scheduler-event-radius"
+            },
+            {
+              "description": "Visual offset for stacked overlaps.",
+              "name": "--lm-scheduler-event-stack-offset"
+            },
+            {
+              "description": "Slot surface background.",
+              "name": "--lm-scheduler-slot-bg"
+            },
+            {
+              "description": "Available slot accent.",
+              "name": "--lm-scheduler-slot-available"
+            },
+            {
+              "description": "Unavailable slot accent.",
+              "name": "--lm-scheduler-slot-unavailable"
+            },
+            {
+              "description": "Pending slot accent.",
+              "name": "--lm-scheduler-slot-pending"
+            },
+            {
+              "description": "Selection preview background.",
+              "name": "--lm-scheduler-selection-bg"
+            },
+            {
+              "description": "Current-time marker color.",
+              "name": "--lm-scheduler-now-color"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The scheduler surface.",
+              "name": "base"
+            },
+            {
+              "description": "The header row.",
+              "name": "header"
+            },
+            {
+              "description": "Previous, today and next controls.",
+              "name": "navigation"
+            },
+            {
+              "description": "Previous span button.",
+              "name": "previous"
+            },
+            {
+              "description": "Today button.",
+              "name": "today"
+            },
+            {
+              "description": "Next span button.",
+              "name": "next"
+            },
+            {
+              "description": "Visible range title.",
+              "name": "title"
+            },
+            {
+              "description": "View selector group.",
+              "name": "view-switcher"
+            },
+            {
+              "description": "View selector button.",
+              "name": "view-button"
+            },
+            {
+              "description": "Host toolbar wrapper.",
+              "name": "toolbar"
+            },
+            {
+              "description": "View viewport wrapper.",
+              "name": "viewport"
+            },
+            {
+              "description": "Day column header.",
+              "name": "day-header"
+            },
+            {
+              "description": "All-day band.",
+              "name": "all-day"
+            },
+            {
+              "description": "Time axis.",
+              "name": "time-axis"
+            },
+            {
+              "description": "Timed day grid.",
+              "name": "time-grid"
+            },
+            {
+              "description": "One day column.",
+              "name": "day"
+            },
+            {
+              "description": "One day timed body.",
+              "name": "day-body"
+            },
+            {
+              "description": "Rendered event.",
+              "name": "event"
+            },
+            {
+              "description": "Current-time marker.",
+              "name": "now"
+            },
+            {
+              "description": "Month day grid.",
+              "name": "month"
+            },
+            {
+              "description": "One month day cell.",
+              "name": "month-day"
+            },
+            {
+              "description": "Semantic agenda table.",
+              "name": "agenda"
+            },
+            {
+              "description": "One agenda event row.",
+              "name": "agenda-row"
+            },
+            {
+              "description": "Empty agenda state.",
+              "name": "agenda-empty"
+            },
+            {
+              "description": "Polite live status region.",
+              "name": "status"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Replaces the visible range title in the header.",
+              "name": "header"
+            },
+            {
+              "description": "Host actions added to the header.",
+              "name": "toolbar"
+            },
+            {
+              "description": "Content shown when the agenda view has no events.",
+              "name": "empty"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "view",
+              "privacy": "public",
+              "type": {
+                "text": "SchedulerView"
+              },
+              "description": "Active view: day, week, month or agenda.",
+              "default": "'week'",
+              "attribute": "view",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "date",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Active anchor date (`YYYY-MM-DD`) in the display time zone.",
+              "default": "''",
+              "attribute": "date"
+            },
+            {
+              "kind": "field",
+              "name": "range",
+              "privacy": "public",
+              "type": {
+                "text": "SchedulerDateRange | null"
+              },
+              "description": "Optional explicit inclusive visible date range.",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "views",
+              "privacy": "public",
+              "type": {
+                "text": "readonly SchedulerView[]"
+              },
+              "description": "Views offered in the switcher, in order.",
+              "default": "[...VIEWS]"
+            },
+            {
+              "kind": "field",
+              "name": "timeZone",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "IANA display time zone; invalid values fall back to the system zone then UTC.",
+              "default": "''",
+              "attribute": "time-zone"
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "BCP 47 locale override for labels and date formatting.",
+              "default": "''",
+              "attribute": "locale"
+            },
+            {
+              "kind": "field",
+              "name": "firstDayOfWeek",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "First weekday: 0 Sunday … 6 Saturday; derived from the locale when unset.",
+              "default": "undefined",
+              "attribute": "first-day-of-week"
+            },
+            {
+              "kind": "field",
+              "name": "resources",
+              "privacy": "public",
+              "type": {
+                "text": "readonly SchedulerResource[]"
+              },
+              "description": "Controlled resource lanes.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "events",
+              "privacy": "public",
+              "type": {
+                "text": "readonly SchedulerEvent[]"
+              },
+              "description": "Controlled events.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "slots",
+              "privacy": "public",
+              "type": {
+                "text": "readonly SchedulerSlot[]"
+              },
+              "description": "Controlled availability slots.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "overlapStrategy",
+              "privacy": "public",
+              "type": {
+                "text": "SchedulerOverlapStrategy"
+              },
+              "description": "Overlap layout strategy for timed events.",
+              "default": "'columns'",
+              "attribute": "overlap-strategy",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "slotMinutes",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "description": "Time-grid row increment in minutes.",
+              "default": "30",
+              "attribute": "slot-minutes"
+            },
+            {
+              "kind": "field",
+              "name": "snapMinutes",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "description": "Interaction snapping increment in minutes.",
+              "default": "15",
+              "attribute": "snap-minutes"
+            },
+            {
+              "kind": "field",
+              "name": "scrollHour",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "description": "Initial vertical scroll hour for day and week grids.",
+              "default": "8",
+              "attribute": "scroll-hour"
+            },
+            {
+              "kind": "field",
+              "name": "showCurrentTime",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Renders the current-time marker when today is visible.",
+              "default": "true",
+              "attribute": "show-current-time",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "interactive",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables optional interaction gestures in later phases.",
+              "default": "false",
+              "attribute": "interactive",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible name for the scheduler region.",
+              "default": "''",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "announcement",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "announcement"
+            },
+            {
+              "kind": "field",
+              "name": "statusId",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "now",
+              "privacy": "private",
+              "default": "new Date()"
+            },
+            {
+              "kind": "field",
+              "name": "timer",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "lastScrollKey",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "visibleRange",
+              "type": {
+                "text": "SchedulerDateRange"
+              },
+              "description": "Effective inclusive visible date range in the resolved time zone.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "resolvedTimeZone",
+              "type": {
+                "text": "string"
+              },
+              "description": "Effective IANA time zone used for projection.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "resolvedLocale",
+              "type": {
+                "text": "string"
+              },
+              "description": "Effective BCP 47 locale used for labels and formatting.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "resolvedView",
+              "type": {
+                "text": "SchedulerView"
+              },
+              "description": "Normalized active view after checking `views`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "effectiveDate",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "enabledViews",
+              "type": {
+                "text": "SchedulerView[]"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "resolvedFirstDayOfWeek",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "resolvedSlotMinutes",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "resolvedScrollHour",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "resolvedOverlapStrategy",
+              "type": {
+                "text": "SchedulerOverlapStrategy"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "eventList",
+              "type": {
+                "text": "readonly SchedulerEvent[]"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "resourceList",
+              "type": {
+                "text": "readonly SchedulerResource[]"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "previous",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Moves the active date or range back one view span."
+            },
+            {
+              "kind": "method",
+              "name": "next",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Moves the active date or range forward one view span."
+            },
+            {
+              "kind": "method",
+              "name": "today",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Moves to today in the resolved time zone."
+            },
+            {
+              "kind": "method",
+              "name": "goToDate",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "date",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Sets an ISO anchor date (`YYYY-MM-DD`) and emits navigation events."
+            },
+            {
+              "kind": "method",
+              "name": "setView",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "view",
+                  "type": {
+                    "text": "SchedulerView"
+                  }
+                }
+              ],
+              "description": "Switches to one of the enabled views; returns false when unavailable."
+            },
+            {
+              "kind": "method",
+              "name": "focusEvent",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Focuses and reveals an event by id; returns false when unavailable."
+            },
+            {
+              "kind": "method",
+              "name": "focusSlot",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Focuses and reveals a slot by id; returns false when unavailable."
+            },
+            {
+              "kind": "method",
+              "name": "focusById",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "attribute",
+                  "type": {
+                    "text": "'eventId' | 'slotId'"
+                  }
+                },
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "commitDate",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "targetDate",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "'previous' | 'next' | 'today' | 'api'"
+                  }
+                },
+                {
+                  "name": "explicitNextRange",
+                  "optional": true,
+                  "type": {
+                    "text": "SchedulerDateRange | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "startTimer",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "stopTimer",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "applyInitialScroll",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "rangeTitle",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "viewLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "view",
+                  "type": {
+                    "text": "SchedulerView"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "statusLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "status",
+                  "type": {
+                    "text": "SchedulerEvent['status']"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "resourceLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "resourceId",
+                  "type": {
+                    "text": "string | undefined"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "eventTimeLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "eventLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "date",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "formatWallClock",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "minutes",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "handleViewSelect",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleViewKeyDown",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "focusViewButton",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "view",
+                  "type": {
+                    "text": "SchedulerView"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "renderHeader",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "renderNowMarker",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "renderTimedEvent",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "box",
+                  "type": {
+                    "text": "SchedulerOverlapBox<LayoutEvent>"
+                  }
+                },
+                {
+                  "name": "date",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "renderEventChip",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "date",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "extraClass",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "renderAxisSlot",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "slot",
+                  "type": {
+                    "text": "SchedulerTimeSlot"
+                  }
+                },
+                {
+                  "name": "slotMinutes",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "renderTimeView",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "renderMonthView",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "agendaEntries",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "AgendaEntry[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "renderAgendaView",
+              "privacy": "private"
+            }
+          ],
+          "events": [
+            {
+              "description": "Emitted when the active view changes.",
+              "name": "lm-scheduler-view-change"
+            },
+            {
+              "description": "Emitted when internal navigation changes the date/range.",
+              "name": "lm-scheduler-date-change"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "view",
+              "type": {
+                "text": "SchedulerView"
+              },
+              "description": "Active view: day, week, month or agenda.",
+              "default": "'week'",
+              "fieldName": "view"
+            },
+            {
+              "name": "date",
+              "type": {
+                "text": "string"
+              },
+              "description": "Active anchor date (`YYYY-MM-DD`) in the display time zone.",
+              "default": "''",
+              "fieldName": "date"
+            },
+            {
+              "name": "time-zone",
+              "type": {
+                "text": "string"
+              },
+              "description": "IANA display time zone; invalid values fall back to the system zone then UTC.",
+              "default": "''",
+              "fieldName": "timeZone"
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "description": "BCP 47 locale override for labels and date formatting.",
+              "default": "''",
+              "fieldName": "locale"
+            },
+            {
+              "name": "first-day-of-week",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "First weekday: 0 Sunday … 6 Saturday; derived from the locale when unset.",
+              "default": "undefined",
+              "fieldName": "firstDayOfWeek"
+            },
+            {
+              "name": "overlap-strategy",
+              "type": {
+                "text": "SchedulerOverlapStrategy"
+              },
+              "description": "Overlap layout strategy for timed events.",
+              "default": "'columns'",
+              "fieldName": "overlapStrategy"
+            },
+            {
+              "name": "slot-minutes",
+              "type": {
+                "text": "number"
+              },
+              "description": "Time-grid row increment in minutes.",
+              "default": "30",
+              "fieldName": "slotMinutes"
+            },
+            {
+              "name": "snap-minutes",
+              "type": {
+                "text": "number"
+              },
+              "description": "Interaction snapping increment in minutes.",
+              "default": "15",
+              "fieldName": "snapMinutes"
+            },
+            {
+              "name": "scroll-hour",
+              "type": {
+                "text": "number"
+              },
+              "description": "Initial vertical scroll hour for day and week grids.",
+              "default": "8",
+              "fieldName": "scrollHour"
+            },
+            {
+              "name": "show-current-time",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Renders the current-time marker when today is visible.",
+              "default": "true",
+              "fieldName": "showCurrentTime"
+            },
+            {
+              "name": "interactive",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables optional interaction gestures in later phases.",
+              "default": "false",
+              "fieldName": "interactive"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible name for the scheduler region.",
+              "default": "''",
+              "fieldName": "label"
+            },
+            {
+              "name": "announcement",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "announcement"
+            }
+          ],
+          "superclass": {
+            "name": "LumbreElement",
+            "package": "@lumbre-ui/core"
+          },
+          "tagName": "lm-scheduler",
+          "customElement": true,
+          "summary": "Accessible scheduling container with day, week, month and agenda views."
+        },
+        {
+          "kind": "variable",
+          "name": "previous"
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "LmScheduler",
+          "declaration": {
+            "name": "LmScheduler",
+            "module": "packages/components/src/scheduler/scheduler.ts"
+          }
+        }
+      ]
     },
     {
       "kind": "javascript-module",

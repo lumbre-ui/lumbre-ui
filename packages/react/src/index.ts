@@ -63,6 +63,7 @@ export { Radio } from './radio.js';
 export { RadioGroup } from './radio-group.js';
 export { RelativeTime } from './relative-time.js';
 export { Row } from './row.js';
+export { Scheduler } from './scheduler.js';
 export { Scrollbar } from './scrollbar.js';
 export { Select } from './select.js';
 export { Skeleton } from './skeleton.js';

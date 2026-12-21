@@ -54,6 +54,7 @@ export const SECTION_LOADERS: Record<string, () => Promise<SectionModule>> = {
   progress: () => import('./sections/progress.js'),
   prompt: () => import('./sections/prompt.js'),
   'radio-group': () => import('./sections/radio-group.js'),
+  scheduler: () => import('./sections/scheduler.js'),
   scrollbar: () => import('./sections/scrollbar.js'),
   select: () => import('./sections/select.js'),
   skeleton: () => import('./sections/skeleton.js'),

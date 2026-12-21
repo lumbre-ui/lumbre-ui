@@ -181,19 +181,22 @@ describe.each([
     const context = makeContext(spec, renderer);
     const table = renderer.table?.(context);
     expect(table?.rowHeader).toEqual({ id: 'interval', label: 'Interval' });
-    expect(table?.columns.map((column) => column.id)).toEqual([
-      'open',
-      'high',
-      'low',
-      'close',
-      'change',
-      'volume',
-    ]);
+    expect(
+      table?.columns.map((column) => (column.kind === 'text' ? column.id : column.kind)),
+    ).toEqual(['open', 'high', 'low', 'close', 'change', 'volume']);
     expect(table?.rows[0]).toEqual({
+      category: 0,
       header: 'D10',
-      cells: ['$100', '$108', '$98', '$105', '+5%', 'V1200'],
+      cells: [
+        { kind: 'text', text: '$100' },
+        { kind: 'text', text: '$108' },
+        { kind: 'text', text: '$98' },
+        { kind: 'text', text: '$105' },
+        { kind: 'text', text: '+5%' },
+        { kind: 'text', text: 'V1200' },
+      ],
     });
-    expect(table?.rows[3]?.cells[5]).toBe('');
+    expect(table?.rows[3]?.cells[5]).toEqual({ kind: 'text', text: '' });
     const noVolume = renderer.table?.(
       makeContext(
         {
@@ -203,13 +206,9 @@ describe.each([
         renderer,
       ),
     );
-    expect(noVolume?.columns.map((column) => column.id)).toEqual([
-      'open',
-      'high',
-      'low',
-      'close',
-      'change',
-    ]);
+    expect(
+      noVolume?.columns.map((column) => (column.kind === 'text' ? column.id : column.kind)),
+    ).toEqual(['open', 'high', 'low', 'close', 'change']);
   });
 
   it('exposes Up/Down legend entries and a localized description', () => {

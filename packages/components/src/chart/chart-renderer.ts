@@ -1,5 +1,13 @@
-import type { ChartFrame, ChartPattern, ChartSpec } from './chart-model.js';
+import type { ChartFrame, ChartPattern, ChartRect, ChartSpec } from './chart-model.js';
 import type { ChartScale } from './chart-scale.js';
+
+/** Inset applied around the plot area, in frame coordinates. */
+export interface ChartPadding {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
 
 /** One drawable mark, in frame coordinates. */
 export type ChartMark =
@@ -23,6 +31,8 @@ export type ChartMark =
       y: number;
       width: number;
       height: number;
+      /** Corner radius in frame coordinates. Defaults to square corners. */
+      radius?: number;
       series: number;
       /** Fill opacity in the 0–1 range; defaults to fully opaque. */
       opacity?: number;
@@ -43,9 +53,39 @@ export type ChartMark =
       fill?: string;
     };
 
-/** Deterministic output of a renderer. Never contains markup or text. */
+/** Kind of data label drawn inside the plot. */
+export type ChartLabelKind = 'category' | 'value' | 'share';
+
+/**
+ * One text label positioned by a renderer, without containing text.
+ *
+ * The host resolves the referenced category, series value or share and renders
+ * it as accessible-hidden HTML on top of the plot. The data table remains the
+ * accessible source of truth.
+ */
+export interface ChartLabel {
+  kind: ChartLabelKind;
+  /** Category index; required for `category` and data `value` labels. */
+  category?: number;
+  /** Series index for data `value` labels. */
+  series?: number;
+  /** Literal numeric value for grid ticks or threshold `value` labels. */
+  value?: number;
+  /** Share in the 0–1 range; required when `kind` is `share`. */
+  share?: number;
+  /** Box in frame coordinates available to the label. */
+  box: ChartRect;
+  /** Horizontal alignment inside the box. Defaults to `start`. */
+  align?: 'start' | 'center' | 'end';
+  /** Vertical alignment inside the box. Defaults to `top`. */
+  baseline?: 'top' | 'middle' | 'bottom';
+}
+
+/** Deterministic output of a renderer. Never contains markup or user text. */
 export interface ChartGeometry {
   marks: ChartMark[];
+  /** Optional labels; the host resolves their text and locale formatting. */
+  labels?: readonly ChartLabel[];
 }
 
 /** Resolved scales for the current spec. */
@@ -91,13 +131,15 @@ export interface ChartHitDetail {
 
 /** A datum under the pointer. */
 export interface ChartHit {
-  /** Series index in the spec. */
-  series: number;
-  /** Point index inside the series or OHLC array. */
+  /** Series index in the spec when the datum belongs to a series. */
+  series?: number;
+  /** Point or category index inside the series. */
   index: number;
   /** Data-space x value of the hit point. */
   dataX?: number;
   value: number;
+  /** Share of the relevant total, in the 0–1 range, when meaningful. */
+  share?: number;
   /** Position in frame coordinates. */
   x: number;
   y: number;
@@ -118,28 +160,43 @@ export interface ChartLegendItem {
   pattern?: ChartPattern;
 }
 
-/** One column of a renderer-provided accessible table. */
-export interface ChartTableColumn {
-  /** Semantic id used by the host to localize known labels. */
-  id: string;
-  /** Optional already-localized label; overrides the host lookup. */
-  label?: string;
-}
+/** Header of a structured accessible table column. */
+export type ChartTableColumn =
+  | { kind: 'value'; series: number }
+  | { kind: 'share' }
+  | { kind: 'text'; id: string; label?: string };
 
-/** One row of a renderer-provided accessible table. */
+/** Cell of a structured accessible table. Contains data references, not text. */
+export type ChartTableCell =
+  | { kind: 'value'; series: number; index: number }
+  | { kind: 'share'; share: number }
+  | { kind: 'total'; value: number }
+  | { kind: 'text'; text: string }
+  | { kind: 'blank' };
+
+/** One category row of a structured accessible table. */
 export interface ChartTableRow {
-  /** Row header text, usually the interval or category. */
-  header: string;
-  /** Raw cell values; numbers are formatted by the host with `formatValue`. */
-  cells: readonly (number | string | null | undefined)[];
+  category: number;
+  /** Optional explicit row header; overrides the category lookup. */
+  header?: string;
+  cells: readonly ChartTableCell[];
 }
 
-/** Structured accessible table model returned by a renderer. */
+/**
+ * Structured table model returned by a renderer.
+ *
+ * Labels and numbers are resolved by the host with the active locale and the
+ * data table stays the accessible source of truth.
+ */
 export interface ChartTableModel {
   columns: readonly ChartTableColumn[];
   rows: readonly ChartTableRow[];
-  /** Header of the row-label column; defaults to the chart x label or `Value`. */
-  rowHeader?: ChartTableColumn;
+  /** Optional total row, one cell per column. */
+  footer?: readonly ChartTableCell[];
+  /** Optional row-header column; defaults to the localized Category header. */
+  rowHeader?: { id: string; label?: string };
+  /** Optional footer row header; defaults to the localized Total label. */
+  footerHeader?: { id: string; label?: string };
 }
 
 /**
@@ -153,6 +210,8 @@ export interface ChartRenderer {
   priority?: number;
   /** Axis model: default `xy`. `matrix` is a categorical grid of series rows. */
   axes?: 'xy' | 'polar' | 'matrix' | 'none';
+  /** Optional plot inset; overrides the default padding of the axis model. */
+  padding?: ChartPadding;
   /** Whether this renderer can plot the spec. Defaults to `true`. */
   test?(spec: ChartSpec): boolean;
   /** Optional value-axis domain override, including zero-inclusion policy. */
@@ -170,9 +229,9 @@ export interface ChartRenderer {
   ): ChartHit | null;
   /** Optional legend model; defaults to one entry per series. */
   legend?(context: ChartRenderContext): readonly ChartLegendItem[];
-  /** Optional accessible description; the host localizes or reads it as-is. */
-  description?(context: ChartRenderContext): string;
-  /** Optional structured table; the host resolves labels and formats cells. */
+  /** Optional default accessible description, already localized with `msg()`. */
+  description?(context: ChartRenderContext): string | undefined;
+  /** Optional structured accessible table; falls back to the generic table. */
   table?(context: ChartRenderContext): ChartTableModel | undefined;
 }
 
