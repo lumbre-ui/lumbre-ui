@@ -7,6 +7,7 @@ import { resetViewport } from '@test-utils/viewport';
 import { SSR_FIXTURE_MANIFEST } from '@test-utils/ssr-fixture-manifest';
 import type { LmButton } from './button/button.js';
 import type { LmInput } from './input/input.js';
+import type { LmScheduler } from './scheduler/scheduler.js';
 import type { LmSelect } from './select/select.js';
 import type { LmTreeItem } from './tree/tree-item.js';
 import { registerChartRenderer, unregisterChartRenderer } from './chart/chart-renderer.js';
@@ -89,6 +90,23 @@ describe.skipIf(!supportsDeclarativeShadowDom)('SSR hydration in the browser', (
       expect(element.shadowRoot).not.toBeNull();
     },
   );
+
+  it('hydrates scheduler data and interactive controls without replacing server nodes', async () => {
+    const scheduler = (await hydrateFixture('scheduler', 'base')) as LmScheduler;
+    expect(scheduler.resources).toHaveLength(2);
+    expect(scheduler.events).toHaveLength(3);
+    expect(scheduler.slots).toHaveLength(1);
+    expect(scheduler.interactive).toBe(true);
+    expect(scheduler.cues).toBe(true);
+    expect(
+      scheduler.shadowRoot?.querySelectorAll('lm-scheduler-event[data-event-id]').length,
+    ).toBeGreaterThanOrEqual(3);
+    expect(
+      scheduler.shadowRoot?.querySelector('lm-scheduler-resource[data-resource-id]'),
+    ).not.toBeNull();
+    expect(scheduler.shadowRoot?.querySelector('lm-scheduler-slot[data-slot-id]')).not.toBeNull();
+    expect(scheduler.shadowRoot?.querySelector('[role="status"]')).not.toBeNull();
+  });
 
   it('hydrates a server-rendered finance chart without replacing its marks', async () => {
     const markup = await serverFixture('chart-finance');

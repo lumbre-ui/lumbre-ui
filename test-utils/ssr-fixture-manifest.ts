@@ -9,6 +9,53 @@ export interface SsrFixtureManifest {
   properties?: Record<string, unknown>;
 }
 
+/** Scheduler resources shared by the SSR smoke test and browser hydration test. */
+export const SCHEDULER_SSR_RESOURCES = [
+  { id: 'room-a', title: 'Room A' },
+  { id: 'room-b', title: 'Room B' },
+] as const;
+
+/** Timed overlapping and all-day scheduler events used by SSR and hydration tests. */
+export const SCHEDULER_SSR_EVENTS = [
+  {
+    id: 'consultation',
+    title: 'Morning consultation',
+    start: '2020-01-15T09:00:00Z',
+    end: '2020-01-15T10:00:00Z',
+    resourceId: 'room-a',
+    status: 'confirmed',
+    tone: 'success',
+  },
+  {
+    id: 'standup',
+    title: 'Team stand-up',
+    start: '2020-01-15T09:30:00Z',
+    end: '2020-01-15T10:15:00Z',
+    resourceId: 'room-a',
+    status: 'tentative',
+    tone: 'warning',
+  },
+  {
+    id: 'conference',
+    title: 'Conference',
+    start: '2020-01-16',
+    end: '2020-01-18',
+    allDay: true,
+    resourceId: 'room-b',
+  },
+] as const;
+
+/** Controlled availability slots used by SSR and hydration tests. */
+export const SCHEDULER_SSR_SLOTS = [
+  {
+    id: 'booking-1',
+    start: '2020-01-15T11:00:00Z',
+    end: '2020-01-15T11:30:00Z',
+    resourceId: 'room-a',
+    status: 'available',
+  },
+] as const;
+
 /**
  * Fixture metadata shared by the Node renderer and the browser hydration test.
  *
@@ -162,7 +209,21 @@ export const SSR_FIXTURE_MANIFEST: Record<string, SsrFixtureManifest> = {
   radio: { tag: 'lm-radio', entry: 'radio' },
   'radio-group': { tag: 'lm-radio-group', entry: 'radio-group' },
   'relative-time': { tag: 'lm-relative-time', entry: 'relative-time' },
-  scheduler: { tag: 'lm-scheduler', entry: 'scheduler' },
+  scheduler: {
+    tag: 'lm-scheduler',
+    entry: 'scheduler',
+    properties: {
+      view: 'week',
+      date: '2020-01-15',
+      timeZone: 'UTC',
+      locale: 'en-US',
+      interactive: true,
+      cues: true,
+      resources: SCHEDULER_SSR_RESOURCES,
+      events: SCHEDULER_SSR_EVENTS,
+      slots: SCHEDULER_SSR_SLOTS,
+    },
+  },
   'scheduler-event': {
     tag: 'lm-scheduler-event',
     entry: 'scheduler-event',
@@ -170,8 +231,8 @@ export const SSR_FIXTURE_MANIFEST: Record<string, SsrFixtureManifest> = {
       event: {
         id: 'consultation',
         title: 'Consultation',
-        start: '2026-12-20T09:00:00Z',
-        end: '2026-12-20T10:00:00Z',
+        start: '2020-01-15T09:00:00Z',
+        end: '2020-01-15T10:00:00Z',
         resourceId: 'room-a',
         status: 'confirmed',
         tone: 'primary',
@@ -198,8 +259,8 @@ export const SSR_FIXTURE_MANIFEST: Record<string, SsrFixtureManifest> = {
     properties: {
       slot: {
         id: 'booking-1',
-        start: '2026-12-20T09:00:00Z',
-        end: '2026-12-20T09:30:00Z',
+        start: '2020-01-15T09:00:00Z',
+        end: '2020-01-15T09:30:00Z',
         resourceId: 'room-a',
         status: 'available',
         title: 'Open booking',

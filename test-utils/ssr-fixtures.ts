@@ -2,7 +2,13 @@ import { html, type TemplateResult } from 'lit';
 import { render } from '@lit-labs/ssr';
 import { collectResultSync } from '@lit-labs/ssr/lib/render-result.js';
 import { resetIdCounter } from '@lumbre-ui/core';
-import { SSR_FIXTURE_MANIFEST, type SsrFixtureManifest } from './ssr-fixture-manifest.js';
+import {
+  SCHEDULER_SSR_EVENTS,
+  SCHEDULER_SSR_RESOURCES,
+  SCHEDULER_SSR_SLOTS,
+  SSR_FIXTURE_MANIFEST,
+  type SsrFixtureManifest,
+} from './ssr-fixture-manifest.js';
 import { registerChartRenderer } from '../packages/components/src/chart/chart-renderer.js';
 import { candlestickChartRenderer } from '../packages/components/src/chart/renderers/finance/index.js';
 
@@ -171,6 +177,11 @@ const templates: Record<string, TemplateResult> = {
     date="2020-01-15"
     time-zone="UTC"
     locale="en-US"
+    interactive
+    cues
+    .resources=${SCHEDULER_SSR_RESOURCES}
+    .events=${SCHEDULER_SSR_EVENTS}
+    .slots=${SCHEDULER_SSR_SLOTS}
   ></lm-scheduler>`,
   'scheduler-event': html`<lm-scheduler-event
     locale="en-US"
