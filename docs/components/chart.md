@@ -35,7 +35,7 @@ message; it never shows a blank surface.
 
 | Subpath                                            | Renderers                                                  | Budget |
 | -------------------------------------------------- | ---------------------------------------------------------- | ------ |
-| `@lumbre-ui/components/chart`                      | Element, contract, registry, linear and band scales        | 8 kB   |
+| `@lumbre-ui/components/chart`                      | Element, contract, registry, linear and band scales        | 9 kB   |
 | `@lumbre-ui/components/chart/renderers/xy`         | `line`, `bar`, `area`                                      | 2 kB   |
 | `@lumbre-ui/components/chart/renderers/polar`      | `pie`, `donut`                                             | 2 kB   |
 | `@lumbre-ui/components/chart/renderers/heatmap`    | `heatmap`                                                  | 976 B  |
