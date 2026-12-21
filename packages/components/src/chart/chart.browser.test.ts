@@ -6,6 +6,7 @@ import '@lumbre-ui/tokens/tokens.css';
 import '@lumbre-ui/tokens/base.css';
 import './chart.js';
 import { registerChartRenderer, unregisterChartRenderer } from './chart-renderer.js';
+import type { ChartRenderer } from './chart-renderer.js';
 import type { LmChart } from './chart.js';
 import { chartStyles } from './chart.styles.js';
 import { areaChartRenderer, barChartRenderer, lineChartRenderer } from './renderers/xy/index.js';
@@ -190,6 +191,56 @@ describe('lm-chart in the browser', () => {
     expect(middle).not.toBe(start);
     expect(middle).not.toBe(end);
     expect(end).not.toBe(start);
+  });
+
+  it('animates rectangle corner radius between data sets', async () => {
+    const renderer: ChartRenderer = {
+      id: 'rounded',
+      layout: ({ spec }) => {
+        const radius = spec.series[0]?.values?.[0] ?? 0;
+        return {
+          marks: [
+            {
+              kind: 'rect',
+              x: 0,
+              y: 0,
+              width: 100,
+              height: 60,
+              ...(radius > 0 ? { radius } : {}),
+              series: 0,
+            },
+          ],
+        };
+      },
+    };
+    const chart = createChart('rounded');
+    chart.renderers = [renderer];
+    chart.series = [{ id: 'alpha', label: 'Alpha', values: [2] }];
+    chart.style.setProperty('--lm-chart-animation-ms', '400');
+    await chart.updateComplete;
+    await chart.updateComplete;
+
+    const radius = (): number => {
+      const mark = chart.shadowRoot?.querySelector('rect[part~="mark"]');
+      return Number(mark?.getAttribute('rx'));
+    };
+    expect(radius()).toBe(2);
+
+    chart.series = [{ id: 'alpha', label: 'Alpha', values: [10] }];
+    await chart.updateComplete;
+    expect(radius()).toBeCloseTo(2, 1);
+
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const middle = radius();
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const end = radius();
+    expect(middle).toBeGreaterThan(2);
+    expect(middle).toBeLessThan(10);
+    expect(end).toBe(10);
+
+    chart.series = [{ id: 'alpha', label: 'Alpha', values: [0] }];
+    await chart.updateComplete;
+    expect(chart.shadowRoot?.querySelector('rect[part~="mark"]')?.getAttribute('rx')).toBeNull();
   });
 
   it('fades marks when the data set changes structure', async () => {

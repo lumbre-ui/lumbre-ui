@@ -112,7 +112,15 @@ describe('bento renderer', () => {
     expect(geometry.marks).toHaveLength(1);
     const table = bentoChartRenderer.table?.(ctx);
     expect(table?.rows).toHaveLength(4);
-    expect(table?.rows[0]?.cells).toEqual([{ kind: 'blank' }, { kind: 'blank' }]);
+    expect(table?.rows[0]?.cells).toEqual([
+      { kind: 'value', series: 0, index: 0 },
+      { kind: 'blank' },
+    ]);
+    expect(table?.rows[1]?.cells).toEqual([{ kind: 'blank' }, { kind: 'blank' }]);
+    expect(table?.rows[2]?.cells).toEqual([
+      { kind: 'value', series: 0, index: 2 },
+      { kind: 'blank' },
+    ]);
     expect(table?.rows[3]?.cells).toEqual([
       { kind: 'value', series: 0, index: 3 },
       { kind: 'share', share: 1 },
@@ -133,6 +141,67 @@ describe('bento renderer', () => {
     expect(geometry.marks).toEqual([]);
     expect(geometry.labels ?? []).toEqual([]);
     expect(bentoChartRenderer.legend?.(ctx)).toEqual([]);
+    const table = bentoChartRenderer.table?.(ctx);
+    expect(table?.rows).toEqual([
+      {
+        category: 0,
+        cells: [
+          { kind: 'value', series: 0, index: 0 },
+          { kind: 'blank' },
+        ],
+      },
+      {
+        category: 1,
+        cells: [
+          { kind: 'value', series: 0, index: 1 },
+          { kind: 'blank' },
+        ],
+      },
+    ]);
+    expect(table?.footer).toEqual([{ kind: 'total', value: 0 }, { kind: 'blank' }]);
+  });
+
+  it('ignores out-of-range and duplicate points when computing totals and shares', () => {
+    const ctx = context({
+      type: 'bento',
+      categories: ['A', 'B'],
+      series: [
+        {
+          id: 'usage',
+          label: 'Usage',
+          points: [
+            { x: 0, y: 10 },
+            { x: 1, y: 10 },
+            { x: 0, y: 10 },
+            { x: 2, y: 100 },
+            { x: -1, y: 50 },
+          ],
+        },
+      ],
+    });
+    const geometry = bentoChartRenderer.layout(ctx);
+    expect(geometry.marks).toHaveLength(2);
+    const table = bentoChartRenderer.table?.(ctx);
+    expect(table?.rows).toEqual([
+      {
+        category: 0,
+        cells: [
+          { kind: 'value', series: 0, index: 0 },
+          { kind: 'share', share: 0.5 },
+        ],
+      },
+      {
+        category: 1,
+        cells: [
+          { kind: 'value', series: 0, index: 1 },
+          { kind: 'share', share: 0.5 },
+        ],
+      },
+    ]);
+    expect(table?.footer).toEqual([
+      { kind: 'total', value: 20 },
+      { kind: 'share', share: 1 },
+    ]);
   });
 
   it('uses matching colors for marks and legend entries', () => {

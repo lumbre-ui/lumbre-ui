@@ -248,6 +248,14 @@ export class LmChart extends LumbreElement {
       element.setAttribute('y', String(round(mark.y)));
       element.setAttribute('width', String(round(mark.width)));
       element.setAttribute('height', String(round(mark.height)));
+      if (mark.radius == null) {
+        element.removeAttribute('rx');
+        element.removeAttribute('ry');
+      } else {
+        const radius = String(round(mark.radius));
+        element.setAttribute('rx', radius);
+        element.setAttribute('ry', radius);
+      }
       if (mark.opacity == null) element.removeAttribute('opacity');
       else element.setAttribute('opacity', String(round(mark.opacity)));
       if (mark.fill) element.setAttribute('fill', mark.fill);

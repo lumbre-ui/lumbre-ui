@@ -47,6 +47,14 @@ interface BentoCell extends BentoDatum {
   radius: number;
 }
 
+interface BentoData {
+  /** Finite in-range values keyed by category index; duplicates keep the last. */
+  raw: Map<number, number>;
+  /** Positive finite values keyed by category index; the tiles to draw. */
+  positive: Map<number, number>;
+  total: number;
+}
+
 function round(value: number): number {
   return Math.round(value * 100) / 100;
 }
@@ -55,13 +63,26 @@ function firstSeries(context: ChartRenderContext): ChartSeries | undefined {
   return context.spec.series[0];
 }
 
-function seriesTotal(series: ChartSeries | undefined, context: ChartRenderContext): number {
-  if (!series) return 0;
-  let total = 0;
-  for (const point of seriesPoints(series, context.spec)) {
-    if (point.y > 0 && Number.isFinite(point.y)) total += point.y;
+function bentoData(context: ChartRenderContext): BentoData {
+  const { spec } = context;
+  const categories = spec.categories ?? [];
+  const series = firstSeries(context);
+  const raw = new Map<number, number>();
+  if (series) {
+    for (const point of seriesPoints(series, spec)) {
+      if (point.x < 0 || point.x >= categories.length) continue;
+      if (!Number.isFinite(point.y)) continue;
+      raw.set(point.x, point.y);
+    }
   }
-  return total;
+  const positive = new Map<number, number>();
+  let total = 0;
+  for (const [index, value] of raw) {
+    if (value <= 0) continue;
+    positive.set(index, value);
+    total += value;
+  }
+  return { raw, positive, total };
 }
 
 function tileColor(context: ChartRenderContext, index: number): string {
@@ -70,20 +91,14 @@ function tileColor(context: ChartRenderContext, index: number): string {
 }
 
 /** Positive data points in category order; used by legend and table. */
-function dataCells(context: ChartRenderContext): BentoDatum[] {
-  const { spec } = context;
-  const categories = spec.categories ?? [];
-  const series = firstSeries(context);
-  const total = seriesTotal(series, context);
-  if (!series || total <= 0) return [];
-  const values = new Map<number, number>();
-  for (const point of seriesPoints(series, spec)) {
-    if (point.x < 0 || point.x >= categories.length) continue;
-    if (!Number.isFinite(point.y) || point.y <= 0) continue;
-    values.set(point.x, point.y);
-  }
+function dataCells(
+  context: ChartRenderContext,
+  data: BentoData = bentoData(context),
+): BentoDatum[] {
+  const { positive, total } = data;
+  if (total <= 0) return [];
   const result: BentoDatum[] = [];
-  for (const [index, value] of values) {
+  for (const [index, value] of positive) {
     result.push({
       index,
       value,
@@ -282,26 +297,22 @@ function bentoLegend(context: ChartRenderContext): ChartLegendItem[] {
 function bentoTable(context: ChartRenderContext): ChartTableModel {
   const { spec } = context;
   const categories = spec.categories ?? [];
-  const series = firstSeries(context);
-  const total = seriesTotal(series, context);
-  const byIndex = new Map(dataCells(context).map((datum) => [datum.index, datum]));
+  const data = bentoData(context);
+  const byIndex = new Map(dataCells(context, data).map((datum) => [datum.index, datum]));
   const rows = categories.map((_, index) => {
     const datum = byIndex.get(index);
-    const cells: ChartTableCell[] = datum
-      ? [
-          { kind: 'value', series: 0, index },
-          { kind: 'share', share: datum.share },
-        ]
-      : [{ kind: 'blank' }, { kind: 'blank' }];
+    const cells: ChartTableCell[] = [
+      data.raw.has(index) ? { kind: 'value', series: 0, index } : { kind: 'blank' },
+      datum ? { kind: 'share', share: datum.share } : { kind: 'blank' },
+    ];
     return { category: index, cells };
   });
+  const shareCell: ChartTableCell =
+    data.total > 0 ? { kind: 'share', share: 1 } : { kind: 'blank' };
   return {
     columns: [{ kind: 'value', series: 0 }, { kind: 'share' }],
     rows,
-    footer: [
-      { kind: 'total', value: total },
-      { kind: 'share', share: 1 },
-    ],
+    footer: [{ kind: 'total', value: data.total }, shareCell],
   };
 }
 
