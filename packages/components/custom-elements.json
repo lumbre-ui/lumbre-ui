@@ -16161,6 +16161,14 @@
             "name": "LmColumn",
             "module": "./column.js"
           }
+        },
+        {
+          "kind": "js",
+          "name": "ColumnCollapseDetail",
+          "declaration": {
+            "name": "ColumnCollapseDetail",
+            "module": "./column.js"
+          }
         }
       ]
     },
@@ -28984,6 +28992,14 @@
           "name": "KanbanCardPosition",
           "declaration": {
             "name": "KanbanCardPosition",
+            "module": "./kanban.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanColumnMoveDetail",
+          "declaration": {
+            "name": "KanbanColumnMoveDetail",
             "module": "./kanban.js"
           }
         },

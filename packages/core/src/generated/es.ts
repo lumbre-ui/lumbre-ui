@@ -3,7 +3,7 @@
     // Re-generate this file by running lit-localize
 
     
-    
+    import {str} from '@lit/localize';
 
     /* eslint-disable no-irregular-whitespace */
     /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -175,19 +175,19 @@
 'imagePreview.unsafe': `Origen de imagen no compatible`,
 'input.invalid': `Valor no válido`,
 'kanban.card.label': `Tarjeta`,
-'kanban.cardMoved': `Movido`,
+'kanban.cardMoved': str`Movido: ${0} → ${1} (${2}/${3})`,
 'kanban.column.collapse': `Contraer columna`,
 'kanban.column.count': `Tarjetas`,
 'kanban.column.empty': `Sin tarjetas`,
 'kanban.column.expand': `Expandir columna`,
 'kanban.column.label': `Columna`,
 'kanban.column.overLimit': `por encima del límite`,
-'kanban.columnCollapsed': `Columna contraída`,
-'kanban.columnExpanded': `Columna expandida`,
-'kanban.columnMoved': `Columna movida`,
+'kanban.columnCollapsed': str`Columna contraída: ${0}`,
+'kanban.columnExpanded': str`Columna expandida: ${0}`,
+'kanban.columnMoved': str`Columna movida: ${0} (${1}/${2})`,
 'kanban.label': `Tablero Kanban`,
 'kanban.moveCanceled': `Movimiento cancelado`,
-'kanban.wipLimit': `Límite WIP alcanzado en`,
+'kanban.wipLimit': str`Límite WIP alcanzado en ${0} (${1})`,
 'keyboard.label': `Teclado`,
 'keyboard.space': `Espacio`,
 'list.label': `Lista`,

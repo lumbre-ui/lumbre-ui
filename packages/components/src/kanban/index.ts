@@ -3,6 +3,7 @@ export {
   type KanbanCardActivateDetail,
   type KanbanCardMoveDetail,
   type KanbanCardPosition,
+  type KanbanColumnMoveDetail,
   type KanbanMoveSource,
 } from './kanban.js';
 export {

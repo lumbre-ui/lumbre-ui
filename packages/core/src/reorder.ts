@@ -78,6 +78,7 @@ interface DragState<T extends HTMLElement> {
   lastX: number;
   lastY: number;
   moved: boolean;
+  nodes: Node[];
 }
 
 /**
@@ -231,6 +232,7 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
       lastX: event.clientX,
       lastY: event.clientY,
       moved: false,
+      nodes: Array.from(this.host.childNodes),
     };
     this.suppressClick = false;
     document.addEventListener('pointermove', this.handlePointerMove);
@@ -441,6 +443,8 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
   };
 
   private readonly handlePointerCancel = (): void => {
+    const drag = this.drag;
+    if (drag?.moved) this.host.replaceChildren(...drag.nodes);
     this.stopDrag();
   };
 
