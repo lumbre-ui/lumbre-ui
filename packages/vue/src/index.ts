@@ -40,6 +40,7 @@ export { Icon, type IconElement } from './icon.js';
 export { ImageEditor, type ImageEditorElement } from './image-editor.js';
 export { ImagePreview, type ImagePreviewElement } from './image-preview.js';
 export { Input, type InputElement } from './input.js';
+export { Kanban, type KanbanElement } from './kanban.js';
 export { Keyboard, type KeyboardElement } from './keyboard.js';
 export { KeyboardKey, type KeyboardKeyElement } from './keyboard-key.js';
 export { List, type ListElement } from './list.js';

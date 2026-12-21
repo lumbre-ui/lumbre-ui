@@ -3578,7 +3578,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A surface that groups related content.\n\nUse the default slot for the body and the optional `media`, `header` and\n`footer` slots for the other regions. Cards do not add heading semantics:\nchoose the right heading level inside the slotted content.",
+          "description": "A surface that groups related content.\n\nUse the default slot for the body and the optional `media`, `header`,\n`actions` and `footer` slots for the other regions. Inside `lm-kanban`, the\ncard also exposes its `value`, `label`, `disabled`, `selected` and `dragging`\nstates and the built-in drag handle. Cards do not add heading semantics:\nchoose the right heading level inside the slotted content.",
           "name": "LmCard",
           "cssProperties": [
             {
@@ -3600,6 +3600,10 @@
             {
               "description": "Surface shadow.",
               "name": "--lm-card-shadow"
+            },
+            {
+              "description": "Pointer cursor; `lm-kanban` sets `pointer`.",
+              "name": "--lm-card-cursor"
             }
           ],
           "cssParts": [
@@ -3614,6 +3618,18 @@
             {
               "description": "The header region.",
               "name": "header"
+            },
+            {
+              "description": "The header content wrapper.",
+              "name": "heading"
+            },
+            {
+              "description": "The header actions wrapper.",
+              "name": "actions"
+            },
+            {
+              "description": "The built-in drag handle.",
+              "name": "drag-handle"
             },
             {
               "description": "The body region.",
@@ -3638,6 +3654,10 @@
               "name": "header"
             },
             {
+              "description": "Optional action controls aligned in the header.",
+              "name": "actions"
+            },
+            {
               "description": "Actions or metadata below the body.",
               "name": "footer"
             }
@@ -3653,6 +3673,77 @@
               "description": "Visual treatment.",
               "default": "'default'",
               "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Stable card identifier used by `lm-kanban` events.",
+              "default": "''",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible card name fallback.",
+              "default": "''",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Disables the card in `lm-kanban`.",
+              "default": "false",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "selected",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the card is visually marked as the current card.",
+              "default": "false",
+              "attribute": "selected",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "dragging",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the card is being dragged. Managed by `lm-kanban`.",
+              "default": "false",
+              "attribute": "dragging",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "dragHandle",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the built-in drag handle. `lm-kanban` enables it on its cards.",
+              "default": "false",
+              "attribute": "drag-handle",
               "reflects": true
             },
             {
@@ -3677,6 +3768,16 @@
             },
             {
               "kind": "field",
+              "name": "hasActions",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "attribute": "hasActions"
+            },
+            {
+              "kind": "field",
               "name": "hasFooter",
               "privacy": "private",
               "type": {
@@ -3687,9 +3788,28 @@
             },
             {
               "kind": "field",
+              "name": "text",
+              "type": {
+                "text": "string"
+              },
+              "description": "Text used as fallback card name.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
               "name": "handleSlotChange",
               "privacy": "private",
               "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "syncAccessibility",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
             }
           ],
           "attributes": [
@@ -3701,6 +3821,60 @@
               "description": "Visual treatment.",
               "default": "'default'",
               "fieldName": "variant"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "Stable card identifier used by `lm-kanban` events.",
+              "default": "''",
+              "fieldName": "value"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible card name fallback.",
+              "default": "''",
+              "fieldName": "label"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Disables the card in `lm-kanban`.",
+              "default": "false",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the card is visually marked as the current card.",
+              "default": "false",
+              "fieldName": "selected"
+            },
+            {
+              "name": "dragging",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the card is being dragged. Managed by `lm-kanban`.",
+              "default": "false",
+              "fieldName": "dragging"
+            },
+            {
+              "name": "drag-handle",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the built-in drag handle. `lm-kanban` enables it on its cards.",
+              "default": "false",
+              "fieldName": "dragHandle"
             },
             {
               "name": "hasMedia",
@@ -3719,6 +3893,14 @@
               "fieldName": "hasHeader"
             },
             {
+              "name": "hasActions",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "hasActions"
+            },
+            {
               "name": "hasFooter",
               "type": {
                 "text": "boolean"
@@ -3733,7 +3915,7 @@
           },
           "tagName": "lm-card",
           "customElement": true,
-          "summary": "Content surface with optional media, header and footer regions."
+          "summary": "Content surface with optional media, header, actions and footer regions and kanban states."
         }
       ],
       "exports": [
@@ -15250,18 +15432,88 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Lays out its children in a vertical column with a consistent gap.",
+          "description": "Lays out its children in a vertical column with a consistent gap.\n\nPlain columns are presentational. Inside `lm-kanban`, or when a collection\nlabel/value, WIP limit, collapse option or header/actions/empty slot is used,\nthe column renders an accessible header, card count, optional collapse\ncontrol and empty state around its `lm-card` children.",
           "name": "LmColumn",
           "cssProperties": [
             {
               "description": "Space between children. Defaults to the `gap` attribute.",
               "name": "--lm-column-gap"
+            },
+            {
+              "description": "Column surface background in collection mode.",
+              "name": "--lm-column-bg"
+            },
+            {
+              "description": "Column text color in collection mode.",
+              "name": "--lm-column-fg"
+            },
+            {
+              "description": "Column border color in collection mode.",
+              "name": "--lm-column-border"
+            },
+            {
+              "description": "Column inner padding in collection mode.",
+              "name": "--lm-column-padding"
+            },
+            {
+              "description": "Column corner radius in collection mode.",
+              "name": "--lm-column-radius"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The column surface in collection mode.",
+              "name": "base"
+            },
+            {
+              "description": "The collection header row.",
+              "name": "header"
+            },
+            {
+              "description": "The collapse toggle.",
+              "name": "collapse"
+            },
+            {
+              "description": "The column drag handle when provided by `lm-kanban[reorderable]`.",
+              "name": "drag-handle"
+            },
+            {
+              "description": "The title wrapper.",
+              "name": "heading"
+            },
+            {
+              "description": "The card count indicator.",
+              "name": "count"
+            },
+            {
+              "description": "The header actions wrapper.",
+              "name": "actions"
+            },
+            {
+              "description": "The cards list.",
+              "name": "list"
+            },
+            {
+              "description": "The empty-column message.",
+              "name": "empty"
             }
           ],
           "slots": [
             {
-              "description": "The column content.",
+              "description": "Column content, normally `lm-card` elements inside `lm-kanban`.",
               "name": ""
+            },
+            {
+              "description": "Visible and accessible column title; wins over `label`.",
+              "name": "header"
+            },
+            {
+              "description": "Header actions.",
+              "name": "actions"
+            },
+            {
+              "description": "Replaces the default empty-column message.",
+              "name": "empty"
             }
           ],
           "members": [
@@ -15312,6 +15564,198 @@
               "default": "'inline-size'",
               "attribute": "container",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Stable column identifier used by `lm-kanban` events.",
+              "default": "''",
+              "attribute": "value",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Visible and accessible column title fallback.",
+              "default": "''",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "wipLimit",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Maximum number of cards allowed through kanban drops; zero or absent means no limit.",
+              "default": "undefined",
+              "attribute": "wip-limit"
+            },
+            {
+              "kind": "field",
+              "name": "collapsible",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the collapse toggle in collection mode.",
+              "default": "false",
+              "attribute": "collapsible",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "collapsed",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the collection card list is hidden.",
+              "default": "false",
+              "attribute": "collapsed",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "dragHandle",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the built-in column drag handle. `lm-kanban[reorderable]` enables it.",
+              "default": "false",
+              "attribute": "drag-handle",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "dragging",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the column is being dragged. Managed by `lm-kanban`.",
+              "default": "false",
+              "attribute": "dragging",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "listId",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "observer",
+              "type": {
+                "text": "MutationObserver | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "collapsedObserved",
+              "type": {
+                "text": "boolean | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "cards",
+              "type": {
+                "text": "LmCard[]"
+              },
+              "description": "Direct `lm-card` children in DOM order.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "text",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible column title derived from the header slot, label or localized fallback.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "hasNamedContent",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "collection",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "syncCards",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "handleSlotChange",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "requestCollapse",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "countText",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "countLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              }
+            }
+          ],
+          "events": [
+            {
+              "description": "Cancelable collapse request. `detail` has `value` and `collapsed`.",
+              "name": "lm-column-collapse-request"
+            },
+            {
+              "description": "Emitted after the collapsed state changes. `detail` has `value` and `collapsed`.",
+              "name": "lm-column-collapse"
             }
           ],
           "attributes": [
@@ -15350,6 +15794,69 @@
               "description": "Size-container behavior for descendants.",
               "default": "'inline-size'",
               "fieldName": "container"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "description": "Stable column identifier used by `lm-kanban` events.",
+              "default": "''",
+              "fieldName": "value"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Visible and accessible column title fallback.",
+              "default": "''",
+              "fieldName": "label"
+            },
+            {
+              "name": "wip-limit",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Maximum number of cards allowed through kanban drops; zero or absent means no limit.",
+              "default": "undefined",
+              "fieldName": "wipLimit"
+            },
+            {
+              "name": "collapsible",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the collapse toggle in collection mode.",
+              "default": "false",
+              "fieldName": "collapsible"
+            },
+            {
+              "name": "collapsed",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the collection card list is hidden.",
+              "default": "false",
+              "fieldName": "collapsed"
+            },
+            {
+              "name": "drag-handle",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the built-in column drag handle. `lm-kanban[reorderable]` enables it.",
+              "default": "false",
+              "fieldName": "dragHandle"
+            },
+            {
+              "name": "dragging",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the column is being dragged. Managed by `lm-kanban`.",
+              "default": "false",
+              "fieldName": "dragging"
             }
           ],
           "superclass": {
@@ -15358,7 +15865,7 @@
           },
           "tagName": "lm-column",
           "customElement": true,
-          "summary": "Vertical flow layout with token-based spacing and alignment."
+          "summary": "Vertical layout and optional collection column with header, WIP limit, collapse and empty state."
         }
       ],
       "exports": [
@@ -26736,6 +27243,14 @@
           "name": "*",
           "declaration": {
             "name": "*",
+            "module": "packages/components/src/kanban/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "*",
+          "declaration": {
+            "name": "*",
             "module": "packages/components/src/keyboard/index.js"
           }
         },
@@ -26889,6 +27404,14 @@
           "declaration": {
             "name": "*",
             "module": "packages/components/src/row/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "*",
+          "declaration": {
+            "name": "*",
+            "module": "packages/components/src/scheduler/index.js"
           }
         },
         {
@@ -28129,6 +28652,1141 @@
           "declaration": {
             "name": "LmInput",
             "module": "packages/components/src/input/input.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/kanban/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "LmKanban",
+          "declaration": {
+            "name": "LmKanban",
+            "module": "./kanban.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanCardActivateDetail",
+          "declaration": {
+            "name": "KanbanCardActivateDetail",
+            "module": "./kanban.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanCardMoveDetail",
+          "declaration": {
+            "name": "KanbanCardMoveDetail",
+            "module": "./kanban.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanCardPosition",
+          "declaration": {
+            "name": "KanbanCardPosition",
+            "module": "./kanban.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanMoveSource",
+          "declaration": {
+            "name": "KanbanMoveSource",
+            "module": "./kanban.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DndController",
+          "declaration": {
+            "name": "DndController",
+            "package": "@lumbre-ui/core/dnd"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DndCancelReason",
+          "declaration": {
+            "name": "DndCancelReason",
+            "package": "@lumbre-ui/core/dnd"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DndControllerOptions",
+          "declaration": {
+            "name": "DndControllerOptions",
+            "package": "@lumbre-ui/core/dnd"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DndMove",
+          "declaration": {
+            "name": "DndMove",
+            "package": "@lumbre-ui/core/dnd"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DndPoint",
+          "declaration": {
+            "name": "DndPoint",
+            "package": "@lumbre-ui/core/dnd"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DndPosition",
+          "declaration": {
+            "name": "DndPosition",
+            "package": "@lumbre-ui/core/dnd"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "DndTarget",
+          "declaration": {
+            "name": "DndTarget",
+            "package": "@lumbre-ui/core/dnd"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/kanban/kanban.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A horizontal Kanban board composed of `lm-column` and `lm-card` children.\n\nThe board coordinates pointer drag-and-drop, keyboard moves, roving focus,\naccessible announcements and column collapse. With `reorderable`, columns\ngain live pointer reordering from their header handle (the same pattern as\n`lm-tabs`), `Alt+Shift+ArrowLeft`/`Alt+Shift+ArrowRight` from focused content\nand horizontal auto-scroll. `readonly` disables all card and column moves.\nSlots are declarative: the host renders the columns and cards, and the board\nemits cancelable and pure events so the host can update and persist its\nmodel.",
+          "name": "LmKanban",
+          "cssProperties": [
+            {
+              "description": "Space between columns.",
+              "name": "--lm-kanban-gap"
+            },
+            {
+              "description": "Shared column width fallback.",
+              "name": "--lm-kanban-column-size"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The board wrapper.",
+              "name": "base"
+            },
+            {
+              "description": "The horizontal scroll container.",
+              "name": "scroll"
+            },
+            {
+              "description": "The flex row of columns.",
+              "name": "board"
+            },
+            {
+              "description": "The card pointer drop insertion marker.",
+              "name": "drop-indicator"
+            },
+            {
+              "description": "The polite live region.",
+              "name": "status"
+            }
+          ],
+          "slots": [
+            {
+              "description": "`lm-column` children containing `lm-card` items.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible name of the board.",
+              "default": "''",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "reorderable",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables pointer and keyboard relocation/reordering of columns.",
+              "default": "false",
+              "attribute": "reorderable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "readonly",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Disables card and column drag-and-drop moves and hides their drag handles.",
+              "default": "false",
+              "attribute": "readonly",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "announcement",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "attribute": "announcement"
+            },
+            {
+              "kind": "field",
+              "name": "activeCards",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new WeakMap<LmColumn, LmCard>()"
+            },
+            {
+              "kind": "field",
+              "name": "dnd",
+              "type": {
+                "text": "DndController<LmCard, LmColumn> | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "columnReorder",
+              "type": {
+                "text": "ReorderGesture<LmColumn> | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "observer",
+              "type": {
+                "text": "MutationObserver | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "dragCard",
+              "type": {
+                "text": "LmCard | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "dragCardStart",
+              "type": {
+                "text": "DndPoint"
+              },
+              "privacy": "private",
+              "default": "{ x: 0, y: 0 }"
+            },
+            {
+              "kind": "field",
+              "name": "dragCardPointer",
+              "type": {
+                "text": "DndPoint"
+              },
+              "privacy": "private",
+              "default": "{ x: 0, y: 0 }"
+            },
+            {
+              "kind": "field",
+              "name": "dragCardScroll",
+              "type": {
+                "text": "DndPoint"
+              },
+              "privacy": "private",
+              "default": "{ x: 0, y: 0 }"
+            },
+            {
+              "kind": "field",
+              "name": "dragColumn",
+              "type": {
+                "text": "LmColumn | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "suppressClick",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "suppressTimer",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "columns",
+              "type": {
+                "text": "LmColumn[]"
+              },
+              "description": "Direct `lm-column` children in DOM order.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "cards",
+              "type": {
+                "text": "LmCard[]"
+              },
+              "description": "Cards of every column in DOM order.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "moveCard",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "index",
+                  "optional": true,
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Moves a card to a column by value. When `index` is omitted the card moves\nto the end of the target column. Emits the same events as user moves and\nreturns whether the move was applied."
+            },
+            {
+              "kind": "method",
+              "name": "focusCard",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Focuses and reveals a card by value. Returns false when it is unavailable."
+            },
+            {
+              "kind": "method",
+              "name": "moveColumn",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Moves a column to a zero-based index when `reorderable` is enabled. Emits\nthe same events as user moves and returns whether the move was applied."
+            },
+            {
+              "kind": "method",
+              "name": "scrollViewport",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLElement | null"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "sync",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "columnOf",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "LmColumn | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmCard"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "cardFromPath",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "LmCard | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "path",
+                  "type": {
+                    "text": "readonly EventTarget[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "isInteractivePath",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "path",
+                  "type": {
+                    "text": "readonly EventTarget[]"
+                  }
+                },
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmCard"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "focusCardElement",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmCard"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "emitActivate",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmCard"
+                  }
+                },
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmColumn"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "announce",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "handleSlotChange",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleFocusIn",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleClick",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleKeydown",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "columnFromPath",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "LmColumn | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "path",
+                  "type": {
+                    "text": "readonly EventTarget[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "columnAtPoint",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "LmColumn | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "y",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "elementInside",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "host",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "element",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "canUseColumnShortcut",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "path",
+                  "type": {
+                    "text": "readonly EventTarget[]"
+                  }
+                },
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmColumn"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "deepActiveElement",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Element | null"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "focusVertical",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmCard"
+                  }
+                },
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmColumn"
+                  }
+                },
+                {
+                  "name": "step",
+                  "type": {
+                    "text": "1 | -1"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "focusHorizontal",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmCard"
+                  }
+                },
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmColumn"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "focusEdge",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmColumn"
+                  }
+                },
+                {
+                  "name": "first",
+                  "type": {
+                    "text": "boolean"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleMoveKey",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                },
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmCard"
+                  }
+                },
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmColumn"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "moveCardTo",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmCard"
+                  }
+                },
+                {
+                  "name": "targetColumn",
+                  "type": {
+                    "text": "LmColumn"
+                  }
+                },
+                {
+                  "name": "targetIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "KanbanMoveSource"
+                  }
+                },
+                {
+                  "name": "focus",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "moveColumnTo",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmColumn"
+                  }
+                },
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "KanbanMoveSource"
+                  }
+                },
+                {
+                  "name": "focusTarget",
+                  "type": {
+                    "text": "HTMLElement | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "announceColumnMove",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmColumn"
+                  }
+                },
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleDragStart",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmCard"
+                  }
+                },
+                {
+                  "name": "start",
+                  "type": {
+                    "text": "DndPoint"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleDragMove",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmCard"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                },
+                {
+                  "name": "start",
+                  "type": {
+                    "text": "DndPoint"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleDragScroll",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "card",
+                  "type": {
+                    "text": "LmCard"
+                  }
+                },
+                {
+                  "name": "scroll",
+                  "type": {
+                    "text": "DndPoint"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "applyCardPreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "handleTargetChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "DndTarget<LmCard, LmColumn> | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "hideIndicator",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "positionIndicator",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "DndTarget<LmCard, LmColumn>"
+                  }
+                },
+                {
+                  "name": "column",
+                  "type": {
+                    "text": "LmColumn"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleDrop",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "DndTarget<LmCard, LmColumn> | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "handleCancel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "handleDragEnd",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "handleColumnCollapse",
+              "privacy": "private",
+              "readonly": true
+            }
+          ],
+          "events": [
+            {
+              "description": "Cancelable before a card moves. `detail` has `value`, `from`, `to` and `source`.",
+              "name": "lm-before-card-move"
+            },
+            {
+              "description": "Emitted after a card moves. `detail` has `value`, `from`, `to` and `source`.",
+              "name": "lm-card-move"
+            },
+            {
+              "description": "Emitted when a card is activated. `detail` has `value` and `column`.",
+              "name": "lm-card-activate"
+            },
+            {
+              "description": "Cancelable before a column moves. `detail` has `value`, `from`, `to` and `source`.",
+              "name": "lm-before-column-move"
+            },
+            {
+              "description": "Emitted after a column moves. `detail` has `value`, `from`, `to` and `source`.",
+              "name": "lm-column-move"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible name of the board.",
+              "default": "''",
+              "fieldName": "label"
+            },
+            {
+              "name": "reorderable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables pointer and keyboard relocation/reordering of columns.",
+              "default": "false",
+              "fieldName": "reorderable"
+            },
+            {
+              "name": "readonly",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Disables card and column drag-and-drop moves and hides their drag handles.",
+              "default": "false",
+              "fieldName": "readonly"
+            },
+            {
+              "name": "announcement",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "fieldName": "announcement"
+            }
+          ],
+          "superclass": {
+            "name": "LumbreElement",
+            "package": "@lumbre-ui/core"
+          },
+          "tagName": "lm-kanban",
+          "customElement": true,
+          "summary": "Accessible Kanban board with draggable cards, optional column reordering and readonly mode."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "LmKanban",
+          "declaration": {
+            "name": "LmKanban",
+            "module": "packages/components/src/kanban/kanban.ts"
           }
         }
       ]
@@ -39729,6 +41387,2990 @@
           }
         }
       ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/scheduler/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SchedulerChangeDetail",
+          "declaration": {
+            "name": "SchedulerChangeDetail",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerChangeKind",
+          "declaration": {
+            "name": "SchedulerChangeKind",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerChangeProposal",
+          "declaration": {
+            "name": "SchedulerChangeProposal",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerDateChangeDetail",
+          "declaration": {
+            "name": "SchedulerDateChangeDetail",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerDateRange",
+          "declaration": {
+            "name": "SchedulerDateRange",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerEvent",
+          "declaration": {
+            "name": "SchedulerEvent",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerEventMap",
+          "declaration": {
+            "name": "SchedulerEventMap",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerEventStatus",
+          "declaration": {
+            "name": "SchedulerEventStatus",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerEventTarget",
+          "declaration": {
+            "name": "SchedulerEventTarget",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerInteractionSource",
+          "declaration": {
+            "name": "SchedulerInteractionSource",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerMetadata",
+          "declaration": {
+            "name": "SchedulerMetadata",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerNavigationSource",
+          "declaration": {
+            "name": "SchedulerNavigationSource",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerOpenDetail",
+          "declaration": {
+            "name": "SchedulerOpenDetail",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerOverlapStrategy",
+          "declaration": {
+            "name": "SchedulerOverlapStrategy",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerRangeTarget",
+          "declaration": {
+            "name": "SchedulerRangeTarget",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerResource",
+          "declaration": {
+            "name": "SchedulerResource",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSelectDetail",
+          "declaration": {
+            "name": "SchedulerSelectDetail",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSelection",
+          "declaration": {
+            "name": "SchedulerSelection",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSlot",
+          "declaration": {
+            "name": "SchedulerSlot",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSlotStatus",
+          "declaration": {
+            "name": "SchedulerSlotStatus",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSlotTarget",
+          "declaration": {
+            "name": "SchedulerSlotTarget",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerTarget",
+          "declaration": {
+            "name": "SchedulerTarget",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerTone",
+          "declaration": {
+            "name": "SchedulerTone",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerView",
+          "declaration": {
+            "name": "SchedulerView",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerViewChangeDetail",
+          "declaration": {
+            "name": "SchedulerViewChangeDetail",
+            "module": "./scheduler-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "addSchedulerDays",
+          "declaration": {
+            "name": "addSchedulerDays",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "addSchedulerMonths",
+          "declaration": {
+            "name": "addSchedulerMonths",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "clampSchedulerDate",
+          "declaration": {
+            "name": "clampSchedulerDate",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "compareSchedulerDates",
+          "declaration": {
+            "name": "compareSchedulerDates",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "endOfSchedulerMonth",
+          "declaration": {
+            "name": "endOfSchedulerMonth",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "endOfSchedulerWeek",
+          "declaration": {
+            "name": "endOfSchedulerWeek",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "enumerateSchedulerDates",
+          "declaration": {
+            "name": "enumerateSchedulerDates",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "instantToZonedDate",
+          "declaration": {
+            "name": "instantToZonedDate",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "instantToZonedMinutes",
+          "declaration": {
+            "name": "instantToZonedMinutes",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "instantToZonedParts",
+          "declaration": {
+            "name": "instantToZonedParts",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isSchedulerDate",
+          "declaration": {
+            "name": "isSchedulerDate",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isSchedulerInstant",
+          "declaration": {
+            "name": "isSchedulerInstant",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isValidSchedulerTimeZone",
+          "declaration": {
+            "name": "isValidSchedulerTimeZone",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "localDateMinutesToInstant",
+          "declaration": {
+            "name": "localDateMinutesToInstant",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "localDateTimeToInstant",
+          "declaration": {
+            "name": "localDateTimeToInstant",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "normalizeSchedulerDateRange",
+          "declaration": {
+            "name": "normalizeSchedulerDateRange",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "parseSchedulerDate",
+          "declaration": {
+            "name": "parseSchedulerDate",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "parseSchedulerInstant",
+          "declaration": {
+            "name": "parseSchedulerInstant",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resolveSchedulerTimeZone",
+          "declaration": {
+            "name": "resolveSchedulerTimeZone",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resolveZonedLocalDateTime",
+          "declaration": {
+            "name": "resolveZonedLocalDateTime",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerDateRangeContains",
+          "declaration": {
+            "name": "schedulerDateRangeContains",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerDateRangeDayCount",
+          "declaration": {
+            "name": "schedulerDateRangeDayCount",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerDateRangesOverlap",
+          "declaration": {
+            "name": "schedulerDateRangesOverlap",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerDateWeekday",
+          "declaration": {
+            "name": "schedulerDateWeekday",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerDaysInMonth",
+          "declaration": {
+            "name": "schedulerDaysInMonth",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerEventDateSpan",
+          "declaration": {
+            "name": "schedulerEventDateSpan",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerMonthGrid",
+          "declaration": {
+            "name": "schedulerMonthGrid",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerViewRange",
+          "declaration": {
+            "name": "schedulerViewRange",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "shiftSchedulerDateRange",
+          "declaration": {
+            "name": "shiftSchedulerDateRange",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "startOfSchedulerMonth",
+          "declaration": {
+            "name": "startOfSchedulerMonth",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "startOfSchedulerWeek",
+          "declaration": {
+            "name": "startOfSchedulerWeek",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "stepSchedulerDate",
+          "declaration": {
+            "name": "stepSchedulerDate",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "todayInTimeZone",
+          "declaration": {
+            "name": "todayInTimeZone",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "zonedOffsetMinutes",
+          "declaration": {
+            "name": "zonedOffsetMinutes",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerDateParts",
+          "declaration": {
+            "name": "SchedulerDateParts",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerLocalDateTime",
+          "declaration": {
+            "name": "SchedulerLocalDateTime",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerLocalResolution",
+          "declaration": {
+            "name": "SchedulerLocalResolution",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerZonedParts",
+          "declaration": {
+            "name": "SchedulerZonedParts",
+            "module": "./scheduler-date.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SCHEDULER_DAY_MINUTES",
+          "declaration": {
+            "name": "SCHEDULER_DAY_MINUTES",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "assignSchedulerLanes",
+          "declaration": {
+            "name": "assignSchedulerLanes",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "availableSlotWindows",
+          "declaration": {
+            "name": "availableSlotWindows",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "buildSchedulerLanes",
+          "declaration": {
+            "name": "buildSchedulerLanes",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "clampSchedulerMinutes",
+          "declaration": {
+            "name": "clampSchedulerMinutes",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "clipSchedulerMinuteRange",
+          "declaration": {
+            "name": "clipSchedulerMinuteRange",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "eventDaySegments",
+          "declaration": {
+            "name": "eventDaySegments",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "findSchedulerTimeSlot",
+          "declaration": {
+            "name": "findSchedulerTimeSlot",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatSchedulerClock",
+          "declaration": {
+            "name": "formatSchedulerClock",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "generateSchedulerTimeSlots",
+          "declaration": {
+            "name": "generateSchedulerTimeSlots",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "intersectSchedulerMinuteRanges",
+          "declaration": {
+            "name": "intersectSchedulerMinuteRanges",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isSchedulerRangeWithinWindows",
+          "declaration": {
+            "name": "isSchedulerRangeWithinWindows",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "layoutOverlapColumns",
+          "declaration": {
+            "name": "layoutOverlapColumns",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "layoutOverlapStack",
+          "declaration": {
+            "name": "layoutOverlapStack",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "layoutSchedulerAllDayRows",
+          "declaration": {
+            "name": "layoutSchedulerAllDayRows",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "layoutSchedulerOverlaps",
+          "declaration": {
+            "name": "layoutSchedulerOverlaps",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "mergeSchedulerMinuteRanges",
+          "declaration": {
+            "name": "mergeSchedulerMinuteRanges",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "minutesToPixels",
+          "declaration": {
+            "name": "minutesToPixels",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "moveSchedulerTimeRange",
+          "declaration": {
+            "name": "moveSchedulerTimeRange",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "parseSchedulerClock",
+          "declaration": {
+            "name": "parseSchedulerClock",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "pixelsPerMinuteForHeight",
+          "declaration": {
+            "name": "pixelsPerMinuteForHeight",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "pixelsToMinutes",
+          "declaration": {
+            "name": "pixelsToMinutes",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "positionSchedulerMinuteRange",
+          "declaration": {
+            "name": "positionSchedulerMinuteRange",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resizeSchedulerTimeRange",
+          "declaration": {
+            "name": "resizeSchedulerTimeRange",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resourceLaneFor",
+          "declaration": {
+            "name": "resourceLaneFor",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerAvailabilityBounds",
+          "declaration": {
+            "name": "schedulerAvailabilityBounds",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerMinuteRangesOverlap",
+          "declaration": {
+            "name": "schedulerMinuteRangesOverlap",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "snapSchedulerMinutes",
+          "declaration": {
+            "name": "snapSchedulerMinutes",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "snapSchedulerTimeRange",
+          "declaration": {
+            "name": "snapSchedulerTimeRange",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "snapSchedulerWallMinutes",
+          "declaration": {
+            "name": "snapSchedulerWallMinutes",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "workingHourWindows",
+          "declaration": {
+            "name": "workingHourWindows",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerAllDayBox",
+          "declaration": {
+            "name": "SchedulerAllDayBox",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerAllDayInput",
+          "declaration": {
+            "name": "SchedulerAllDayInput",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerAvailabilityOptions",
+          "declaration": {
+            "name": "SchedulerAvailabilityOptions",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerDaySegment",
+          "declaration": {
+            "name": "SchedulerDaySegment",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerLane",
+          "declaration": {
+            "name": "SchedulerLane",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerLaneGroup",
+          "declaration": {
+            "name": "SchedulerLaneGroup",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerLaneItem",
+          "declaration": {
+            "name": "SchedulerLaneItem",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerLayoutItem",
+          "declaration": {
+            "name": "SchedulerLayoutItem",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerMinuteRange",
+          "declaration": {
+            "name": "SchedulerMinuteRange",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerOverlapBox",
+          "declaration": {
+            "name": "SchedulerOverlapBox",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerPixelBox",
+          "declaration": {
+            "name": "SchedulerPixelBox",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSnapMode",
+          "declaration": {
+            "name": "SchedulerSnapMode",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerSnapOptions",
+          "declaration": {
+            "name": "SchedulerSnapOptions",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerTimeSlot",
+          "declaration": {
+            "name": "SchedulerTimeSlot",
+            "module": "./scheduler-geometry.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SchedulerWorkingHours",
+          "declaration": {
+            "name": "SchedulerWorkingHours",
+            "module": "./scheduler-geometry.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/scheduler/scheduler-date.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "addSchedulerDays",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "days",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Adds calendar days to a strict ISO date; invalid inputs return unchanged."
+        },
+        {
+          "kind": "function",
+          "name": "addSchedulerMonths",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "months",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Adds calendar months, clamping the day to the target month."
+        },
+        {
+          "kind": "function",
+          "name": "clampSchedulerDate",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "range",
+              "type": {
+                "text": "SchedulerDateRange"
+              }
+            }
+          ],
+          "description": "Clamps an ISO date to inclusive range bounds."
+        },
+        {
+          "kind": "function",
+          "name": "compareSchedulerDates",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "a",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "b",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Compares two strict ISO dates lexicographically. Invalid values compare equal."
+        },
+        {
+          "kind": "function",
+          "name": "endOfSchedulerMonth",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Returns the last day of the month containing the ISO date."
+        },
+        {
+          "kind": "function",
+          "name": "endOfSchedulerWeek",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "firstDayOfWeek",
+              "default": "0"
+            }
+          ],
+          "description": "Returns the last day of the week containing the ISO date."
+        },
+        {
+          "kind": "function",
+          "name": "enumerateSchedulerDates",
+          "return": {
+            "type": {
+              "text": "string[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "range",
+              "type": {
+                "text": "SchedulerDateRange"
+              }
+            }
+          ],
+          "description": "Enumerates every inclusive ISO date in a range, or returns an empty list."
+        },
+        {
+          "kind": "function",
+          "name": "instantToZonedDate",
+          "return": {
+            "type": {
+              "text": "string | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "instant",
+              "type": {
+                "text": "string | number | Date"
+              }
+            },
+            {
+              "name": "timeZone",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Returns the local `YYYY-MM-DD` date of an instant in an IANA zone."
+        },
+        {
+          "kind": "function",
+          "name": "instantToZonedMinutes",
+          "return": {
+            "type": {
+              "text": "number | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "instant",
+              "type": {
+                "text": "string | number | Date"
+              }
+            },
+            {
+              "name": "timeZone",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Returns wall-clock minutes since local midnight (with fractional seconds)."
+        },
+        {
+          "kind": "function",
+          "name": "instantToZonedParts",
+          "return": {
+            "type": {
+              "text": "SchedulerZonedParts | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "instant",
+              "type": {
+                "text": "string | number | Date"
+              }
+            },
+            {
+              "name": "timeZone",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Projects an instant into calendar and wall-clock fields in an IANA zone."
+        },
+        {
+          "kind": "function",
+          "name": "isSchedulerDate",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Returns whether a value is a valid strict `YYYY-MM-DD` calendar date."
+        },
+        {
+          "kind": "function",
+          "name": "isSchedulerInstant",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Returns whether a string is a valid absolute ISO instant with offset or `Z`."
+        },
+        {
+          "kind": "function",
+          "name": "isValidSchedulerTimeZone",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "timeZone",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Returns whether an IANA time zone identifier is accepted by `Intl`."
+        },
+        {
+          "kind": "function",
+          "name": "localDateMinutesToInstant",
+          "return": {
+            "type": {
+              "text": "string | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "minutes",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "timeZone",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Converts local date + wall-clock minutes since midnight (0–1440 supported)\nto the earliest matching absolute ISO instant, or `null` when skipped."
+        },
+        {
+          "kind": "function",
+          "name": "localDateTimeToInstant",
+          "return": {
+            "type": {
+              "text": "string | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "local",
+              "type": {
+                "text": "SchedulerLocalDateTime"
+              }
+            },
+            {
+              "name": "timeZone",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Converts a local date and wall-clock time to the earliest matching absolute\nISO instant. Returns `null` for invalid or skipped local times."
+        },
+        {
+          "kind": "function",
+          "name": "localDateTimeToInstant",
+          "return": {
+            "type": {
+              "text": "string | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "date",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "time",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "timeZone",
+              "type": {
+                "text": "string"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "localDateTimeToInstant",
+          "return": {
+            "type": {
+              "text": "string | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "localOrDate",
+              "type": {
+                "text": "SchedulerLocalDateTime | string"
+              }
+            },
+            {
+              "name": "timeOrZone",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "maybeZone",
+              "optional": true,
+              "type": {
+                "text": "string"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "function",
+          "name": "normalizeSchedulerDateRange",
+          "return": {
+            "type": {
+              "text": "SchedulerDateRange | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "range",
+              "type": {
+                "text": "SchedulerDateRange"
+              }
+            }
+          ],
+          "description": "Normalizes an inclusive date range, swapping endpoints when needed."
+        },
+        {
+          "kind": "function",
+          "name": "parseSchedulerDate",
+          "return": {
+            "type": {
+              "text": "SchedulerDateParts | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Parses a strict `YYYY-MM-DD` calendar date into fields, or returns `null`."
+        },
+        {
+          "kind": "function",
+          "name": "parseSchedulerInstant",
+          "return": {
+            "type": {
+              "text": "number | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Parses an absolute ISO instant with an explicit offset or `Z` into epoch\nmilliseconds. Floating local date-times and invalid components return `null`."
+        },
+        {
+          "kind": "function",
+          "name": "resolveSchedulerTimeZone",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "timeZone",
+              "optional": true,
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Resolves an explicit or system IANA time zone, falling back to `UTC`."
+        },
+        {
+          "kind": "function",
+          "name": "resolveZonedLocalDateTime",
+          "return": {
+            "type": {
+              "text": "SchedulerLocalResolution"
+            }
+          },
+          "parameters": [
+            {
+              "name": "local",
+              "type": {
+                "text": "SchedulerLocalDateTime"
+              }
+            },
+            {
+              "name": "timeZone",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Resolves a local wall-clock date/time in an IANA zone following the scheduler\nDST policy: repeated fall-back times return both instants (earliest first),\nand skipped spring-forward times return no instants."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerDateRangeContains",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "range",
+              "type": {
+                "text": "SchedulerDateRange"
+              }
+            },
+            {
+              "name": "date",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Whether an inclusive date range contains the given ISO date."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerDateRangeDayCount",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "range",
+              "type": {
+                "text": "SchedulerDateRange"
+              }
+            }
+          ],
+          "description": "Inclusive number of days in a date range, or `0` when invalid."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerDateRangesOverlap",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "a",
+              "type": {
+                "text": "SchedulerDateRange"
+              }
+            },
+            {
+              "name": "b",
+              "type": {
+                "text": "SchedulerDateRange"
+              }
+            }
+          ],
+          "description": "Whether two inclusive date ranges share at least one date."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerDateWeekday",
+          "return": {
+            "type": {
+              "text": "number | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Returns the ISO weekday (0 Sunday … 6 Saturday), or `null` for invalid dates."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerDaysInMonth",
+          "return": {
+            "type": {
+              "text": "number | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Number of days in the month that contains the ISO date, or `null` when invalid."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerEventDateSpan",
+          "return": {
+            "type": {
+              "text": "SchedulerDateRange | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "event",
+              "type": {
+                "text": "SchedulerEvent"
+              }
+            },
+            {
+              "name": "timeZone",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Returns the inclusive local-date span covered by a controlled event.\n\nAll-day events keep their date-only bounds with the exclusive end converted\nto the last covered calendar day. Timed events use `timeZone` and an event\nending exactly at local midnight does not spill into the next day."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerMonthGrid",
+          "return": {
+            "type": {
+              "text": "string[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "anchor",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "firstDayOfWeek",
+              "default": "0"
+            },
+            {
+              "name": "weeks",
+              "default": "6"
+            }
+          ],
+          "description": "Builds a six-week month grid (42 days) starting on the configured weekday."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerViewRange",
+          "return": {
+            "type": {
+              "text": "SchedulerDateRange | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "view",
+              "type": {
+                "text": "SchedulerView"
+              }
+            },
+            {
+              "name": "anchor",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "options",
+              "default": "{}",
+              "type": {
+                "text": "{ firstDayOfWeek?: number; range?: SchedulerDateRange | null }"
+              }
+            }
+          ],
+          "description": "Resolves the inclusive visible date range for a scheduler view.\n\nA valid explicit `range` overrides the view span. Without it, `day` spans one\nday, `week` and `agenda` span the seven-day week, and `month` spans the full\ncalendar month. Invalid anchors return `null`."
+        },
+        {
+          "kind": "function",
+          "name": "shiftSchedulerDateRange",
+          "return": {
+            "type": {
+              "text": "SchedulerDateRange | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "range",
+              "type": {
+                "text": "SchedulerDateRange"
+              }
+            },
+            {
+              "name": "direction",
+              "type": {
+                "text": "-1 | 1"
+              }
+            }
+          ],
+          "description": "Shifts an inclusive date range by its own day span in either direction."
+        },
+        {
+          "kind": "function",
+          "name": "startOfSchedulerMonth",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Returns the first day of the month containing the ISO date."
+        },
+        {
+          "kind": "function",
+          "name": "startOfSchedulerWeek",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "firstDayOfWeek",
+              "default": "0"
+            }
+          ],
+          "description": "Returns the first day of the week containing the ISO date."
+        },
+        {
+          "kind": "function",
+          "name": "stepSchedulerDate",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "anchor",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "view",
+              "type": {
+                "text": "SchedulerView"
+              }
+            },
+            {
+              "name": "direction",
+              "type": {
+                "text": "-1 | 1"
+              }
+            }
+          ],
+          "description": "Moves an anchor date by one view span: day, week, month or agenda week."
+        },
+        {
+          "kind": "function",
+          "name": "todayInTimeZone",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "timeZone",
+              "optional": true,
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "now",
+              "default": "new Date()",
+              "type": {
+                "text": "Date"
+              }
+            }
+          ],
+          "description": "Returns today's local ISO date in the resolved time zone."
+        },
+        {
+          "kind": "function",
+          "name": "zonedOffsetMinutes",
+          "return": {
+            "type": {
+              "text": "number | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "instant",
+              "type": {
+                "text": "string | number | Date"
+              }
+            },
+            {
+              "name": "timeZone",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Returns the UTC offset in minutes for an instant in an IANA zone."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "parseSchedulerDate",
+          "declaration": {
+            "name": "parseSchedulerDate",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isSchedulerDate",
+          "declaration": {
+            "name": "isSchedulerDate",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "addSchedulerDays",
+          "declaration": {
+            "name": "addSchedulerDays",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "addSchedulerMonths",
+          "declaration": {
+            "name": "addSchedulerMonths",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "compareSchedulerDates",
+          "declaration": {
+            "name": "compareSchedulerDates",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerDateWeekday",
+          "declaration": {
+            "name": "schedulerDateWeekday",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerDaysInMonth",
+          "declaration": {
+            "name": "schedulerDaysInMonth",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "startOfSchedulerWeek",
+          "declaration": {
+            "name": "startOfSchedulerWeek",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "endOfSchedulerWeek",
+          "declaration": {
+            "name": "endOfSchedulerWeek",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "startOfSchedulerMonth",
+          "declaration": {
+            "name": "startOfSchedulerMonth",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "endOfSchedulerMonth",
+          "declaration": {
+            "name": "endOfSchedulerMonth",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerMonthGrid",
+          "declaration": {
+            "name": "schedulerMonthGrid",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "normalizeSchedulerDateRange",
+          "declaration": {
+            "name": "normalizeSchedulerDateRange",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "enumerateSchedulerDates",
+          "declaration": {
+            "name": "enumerateSchedulerDates",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerDateRangeDayCount",
+          "declaration": {
+            "name": "schedulerDateRangeDayCount",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerDateRangeContains",
+          "declaration": {
+            "name": "schedulerDateRangeContains",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerDateRangesOverlap",
+          "declaration": {
+            "name": "schedulerDateRangesOverlap",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "clampSchedulerDate",
+          "declaration": {
+            "name": "clampSchedulerDate",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerViewRange",
+          "declaration": {
+            "name": "schedulerViewRange",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "shiftSchedulerDateRange",
+          "declaration": {
+            "name": "shiftSchedulerDateRange",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "stepSchedulerDate",
+          "declaration": {
+            "name": "stepSchedulerDate",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isValidSchedulerTimeZone",
+          "declaration": {
+            "name": "isValidSchedulerTimeZone",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resolveSchedulerTimeZone",
+          "declaration": {
+            "name": "resolveSchedulerTimeZone",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "parseSchedulerInstant",
+          "declaration": {
+            "name": "parseSchedulerInstant",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isSchedulerInstant",
+          "declaration": {
+            "name": "isSchedulerInstant",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "instantToZonedParts",
+          "declaration": {
+            "name": "instantToZonedParts",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "instantToZonedDate",
+          "declaration": {
+            "name": "instantToZonedDate",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "instantToZonedMinutes",
+          "declaration": {
+            "name": "instantToZonedMinutes",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resolveZonedLocalDateTime",
+          "declaration": {
+            "name": "resolveZonedLocalDateTime",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "localDateTimeToInstant",
+          "declaration": {
+            "name": "localDateTimeToInstant",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "localDateTimeToInstant",
+          "declaration": {
+            "name": "localDateTimeToInstant",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "localDateTimeToInstant",
+          "declaration": {
+            "name": "localDateTimeToInstant",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "localDateMinutesToInstant",
+          "declaration": {
+            "name": "localDateMinutesToInstant",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "todayInTimeZone",
+          "declaration": {
+            "name": "todayInTimeZone",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerEventDateSpan",
+          "declaration": {
+            "name": "schedulerEventDateSpan",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "zonedOffsetMinutes",
+          "declaration": {
+            "name": "zonedOffsetMinutes",
+            "module": "packages/components/src/scheduler/scheduler-date.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/scheduler/scheduler-geometry.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "assignSchedulerLanes",
+          "return": {
+            "type": {
+              "text": "SchedulerLaneGroup<T>[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "items",
+              "type": {
+                "text": "readonly T[]"
+              }
+            },
+            {
+              "name": "resources",
+              "type": {
+                "text": "readonly SchedulerResource[]"
+              }
+            }
+          ],
+          "description": "Assigns events, slots or other resource-tagged items to lanes in declaration\norder. Missing or unknown resource ids go to a trailing unassigned lane and\nare never dropped."
+        },
+        {
+          "kind": "function",
+          "name": "availableSlotWindows",
+          "return": {
+            "type": {
+              "text": "SchedulerMinuteRange[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "slots",
+              "type": {
+                "text": "readonly SchedulerSlot[]"
+              }
+            },
+            {
+              "name": "date",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "timeZone",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "resourceId",
+              "optional": true,
+              "type": {
+                "text": "string | null"
+              }
+            }
+          ],
+          "description": "Projects available controlled slots onto one local day as merged minute\nwindows. Unavailable and pending slots are excluded."
+        },
+        {
+          "kind": "function",
+          "name": "buildSchedulerLanes",
+          "return": {
+            "type": {
+              "text": "SchedulerLane[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "resources",
+              "type": {
+                "text": "readonly SchedulerResource[]"
+              }
+            },
+            {
+              "name": "options",
+              "default": "{}",
+              "type": {
+                "text": "{ includeUnassigned?: boolean }"
+              }
+            }
+          ],
+          "description": "Builds declared resource lanes in order. With no valid resources, returns one\nimplicit shared lane. `includeUnassigned` appends the unassigned lane."
+        },
+        {
+          "kind": "function",
+          "name": "clampSchedulerMinutes",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "min",
+              "default": "0"
+            },
+            {
+              "name": "max",
+              "default": "SCHEDULER_DAY_MINUTES"
+            }
+          ],
+          "description": "Clamps a minute value to inclusive bounds; non-finite values use `min`."
+        },
+        {
+          "kind": "function",
+          "name": "clipSchedulerMinuteRange",
+          "return": {
+            "type": {
+              "text": "SchedulerMinuteRange | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "range",
+              "type": {
+                "text": "SchedulerMinuteRange"
+              }
+            },
+            {
+              "name": "bounds",
+              "default": "{\n    startMinutes: 0,\n    endMinutes: SCHEDULER_DAY_MINUTES,\n  }",
+              "type": {
+                "text": "SchedulerMinuteRange"
+              }
+            }
+          ],
+          "description": "Clips a minute range to optional inclusive bounds; returns `null` when empty."
+        },
+        {
+          "kind": "function",
+          "name": "eventDaySegments",
+          "return": {
+            "type": {
+              "text": "SchedulerDaySegment[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "event",
+              "type": {
+                "text": "SchedulerEvent"
+              }
+            },
+            {
+              "name": "options",
+              "default": "{}",
+              "type": {
+                "text": "{ timeZone?: string; range?: SchedulerDateRange }"
+              }
+            }
+          ],
+          "description": "Splits an event into local-day segments for rendering.\n\nTimed events are converted to wall-clock minutes in `timeZone`; all-day\nevents emit whole-day segments (`0`–`1440`) across their exclusive date span.\nA valid `range` clips the output to the visible calendar days."
+        },
+        {
+          "kind": "function",
+          "name": "findSchedulerTimeSlot",
+          "return": {
+            "type": {
+              "text": "SchedulerTimeSlot | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "slots",
+              "type": {
+                "text": "readonly SchedulerTimeSlot[]"
+              }
+            },
+            {
+              "name": "minute",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Finds the half-open time slot that contains a wall-clock minute."
+        },
+        {
+          "kind": "function",
+          "name": "formatSchedulerClock",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "minutes",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Formats minutes as `HH:mm`; `1440` formats as `24:00`."
+        },
+        {
+          "kind": "function",
+          "name": "generateSchedulerTimeSlots",
+          "return": {
+            "type": {
+              "text": "SchedulerTimeSlot[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "options",
+              "default": "{}",
+              "type": {
+                "text": "{ slotMinutes?: number; startMinute?: number; endMinute?: number }"
+              }
+            }
+          ],
+          "description": "Generates time-grid slots for a day span, filling any partial final row."
+        },
+        {
+          "kind": "function",
+          "name": "intersectSchedulerMinuteRanges",
+          "return": {
+            "type": {
+              "text": "SchedulerMinuteRange[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "a",
+              "type": {
+                "text": "readonly SchedulerMinuteRange[]"
+              }
+            },
+            {
+              "name": "b",
+              "type": {
+                "text": "readonly SchedulerMinuteRange[]"
+              }
+            }
+          ],
+          "description": "Returns the sorted intersection of two minute-range lists."
+        },
+        {
+          "kind": "function",
+          "name": "isSchedulerRangeWithinWindows",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "range",
+              "type": {
+                "text": "SchedulerMinuteRange"
+              }
+            },
+            {
+              "name": "windows",
+              "type": {
+                "text": "readonly SchedulerMinuteRange[]"
+              }
+            }
+          ],
+          "description": "Whether a range is fully contained inside one of the merged windows."
+        },
+        {
+          "kind": "function",
+          "name": "layoutOverlapColumns",
+          "return": {
+            "type": {
+              "text": "SchedulerOverlapBox<T>[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "items",
+              "type": {
+                "text": "readonly T[]"
+              }
+            }
+          ],
+          "description": "Timed overlap layout using side-by-side columns."
+        },
+        {
+          "kind": "function",
+          "name": "layoutOverlapStack",
+          "return": {
+            "type": {
+              "text": "SchedulerOverlapBox<T>[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "items",
+              "type": {
+                "text": "readonly T[]"
+              }
+            }
+          ],
+          "description": "Timed overlap layout using deterministic stacking order."
+        },
+        {
+          "kind": "function",
+          "name": "layoutSchedulerAllDayRows",
+          "return": {
+            "type": {
+              "text": "SchedulerAllDayBox<T>[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "items",
+              "type": {
+                "text": "readonly SchedulerAllDayInput<T>[]"
+              }
+            }
+          ],
+          "description": "Packs inclusive all-day date ranges into rows.\n\nItems are sorted by start date, longer range first and original input order\nfor ties. Overlapping connected clusters share the same row count."
+        },
+        {
+          "kind": "function",
+          "name": "layoutSchedulerOverlaps",
+          "return": {
+            "type": {
+              "text": "SchedulerOverlapBox<T>[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "items",
+              "type": {
+                "text": "readonly T[]"
+              }
+            },
+            {
+              "name": "options",
+              "default": "{}",
+              "type": {
+                "text": "{ strategy?: SchedulerOverlapStrategy }"
+              }
+            }
+          ],
+          "description": "Lays out overlapping timed events for one day and lane.\n\n`columns` assigns side-by-side columns inside each transitively overlapping\ncluster; non-overlapping items keep full width. `stack` keeps full width and\nreturns deterministic paint order plus a stagger index per cluster."
+        },
+        {
+          "kind": "function",
+          "name": "mergeSchedulerMinuteRanges",
+          "return": {
+            "type": {
+              "text": "SchedulerMinuteRange[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "ranges",
+              "type": {
+                "text": "readonly SchedulerMinuteRange[]"
+              }
+            }
+          ],
+          "description": "Merges overlapping or adjacent minute ranges into sorted disjoint ranges."
+        },
+        {
+          "kind": "function",
+          "name": "minutesToPixels",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "minutes",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "pixelsPerMinute",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Converts wall-clock minutes to pixels for a given scale."
+        },
+        {
+          "kind": "function",
+          "name": "moveSchedulerTimeRange",
+          "return": {
+            "type": {
+              "text": "SchedulerMinuteRange"
+            }
+          },
+          "parameters": [
+            {
+              "name": "range",
+              "type": {
+                "text": "SchedulerMinuteRange"
+              }
+            },
+            {
+              "name": "deltaMinutes",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "options",
+              "default": "{}",
+              "type": {
+                "text": "SchedulerSnapOptions"
+              }
+            }
+          ],
+          "description": "Translates a minute range by a delta, preserving duration and snapping start."
+        },
+        {
+          "kind": "function",
+          "name": "parseSchedulerClock",
+          "return": {
+            "type": {
+              "text": "number | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Parses a strict `HH:mm` clock time into minutes; `24:00` maps to 1440."
+        },
+        {
+          "kind": "function",
+          "name": "pixelsPerMinuteForHeight",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "dayHeight",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Computes the pixel scale for a day axis of the given height."
+        },
+        {
+          "kind": "function",
+          "name": "pixelsToMinutes",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "pixels",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "pixelsPerMinute",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Converts pixels to wall-clock minutes for a given scale."
+        },
+        {
+          "kind": "function",
+          "name": "positionSchedulerMinuteRange",
+          "return": {
+            "type": {
+              "text": "SchedulerPixelBox | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "range",
+              "type": {
+                "text": "SchedulerMinuteRange"
+              }
+            },
+            {
+              "name": "pixelsPerMinute",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Positions a minute range on a pixel axis, clipping to the 24-hour day."
+        },
+        {
+          "kind": "function",
+          "name": "resizeSchedulerTimeRange",
+          "return": {
+            "type": {
+              "text": "SchedulerMinuteRange"
+            }
+          },
+          "parameters": [
+            {
+              "name": "range",
+              "type": {
+                "text": "SchedulerMinuteRange"
+              }
+            },
+            {
+              "name": "edge",
+              "type": {
+                "text": "'start' | 'end'"
+              }
+            },
+            {
+              "name": "deltaMinutes",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "options",
+              "default": "{}",
+              "type": {
+                "text": "SchedulerSnapOptions"
+              }
+            }
+          ],
+          "description": "Resizes one edge of a minute range with snapping, bounds and minimum duration."
+        },
+        {
+          "kind": "function",
+          "name": "resourceLaneFor",
+          "return": {
+            "type": {
+              "text": "SchedulerLane | null"
+            }
+          },
+          "parameters": [
+            {
+              "name": "resourceId",
+              "type": {
+                "text": "string | undefined"
+              }
+            },
+            {
+              "name": "lanes",
+              "type": {
+                "text": "readonly SchedulerLane[]"
+              }
+            }
+          ],
+          "description": "Finds the lane for a resource id, falling back to the unassigned lane only."
+        },
+        {
+          "kind": "variable",
+          "name": "SCHEDULER_DAY_MINUTES",
+          "type": {
+            "text": "number"
+          },
+          "default": "1440",
+          "description": "Minutes in the fixed 24-hour scheduler wall-clock axis."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerAvailabilityBounds",
+          "return": {
+            "type": {
+              "text": "SchedulerMinuteRange[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "options",
+              "type": {
+                "text": "SchedulerAvailabilityOptions"
+              }
+            }
+          ],
+          "description": "Resolves allowed scheduling windows for one local day from working hours and,\nwhen provided, available controlled slots. When `slots` is non-empty the\nresult is their intersection with working hours."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerMinuteRangesOverlap",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "a",
+              "type": {
+                "text": "SchedulerMinuteRange"
+              }
+            },
+            {
+              "name": "b",
+              "type": {
+                "text": "SchedulerMinuteRange"
+              }
+            }
+          ],
+          "description": "Returns whether two minute ranges overlap with a positive duration."
+        },
+        {
+          "kind": "function",
+          "name": "snapSchedulerMinutes",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "step",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "mode",
+              "default": "'round'",
+              "type": {
+                "text": "SchedulerSnapMode"
+              }
+            }
+          ],
+          "description": "Snaps a minute value to a step using round, floor or ceil mode."
+        },
+        {
+          "kind": "function",
+          "name": "snapSchedulerTimeRange",
+          "return": {
+            "type": {
+              "text": "SchedulerMinuteRange"
+            }
+          },
+          "parameters": [
+            {
+              "name": "start",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "end",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "options",
+              "default": "{}",
+              "type": {
+                "text": "SchedulerSnapOptions"
+              }
+            }
+          ],
+          "description": "Snaps both edges of a minute range and enforces minimum duration and bounds."
+        },
+        {
+          "kind": "function",
+          "name": "snapSchedulerWallMinutes",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "options",
+              "default": "{}",
+              "type": {
+                "text": "SchedulerSnapOptions"
+              }
+            }
+          ],
+          "description": "Clamps and snaps a wall-clock minute value to the configured grid and bounds."
+        },
+        {
+          "kind": "function",
+          "name": "workingHourWindows",
+          "return": {
+            "type": {
+              "text": "SchedulerMinuteRange[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "workingHours",
+              "type": {
+                "text": "readonly SchedulerWorkingHours[] | undefined"
+              }
+            },
+            {
+              "name": "date",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Returns merged working-hour windows for a local date. Omitted or empty rules\nallow the whole day; rules that do not match the weekday yield no windows."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SCHEDULER_DAY_MINUTES",
+          "declaration": {
+            "name": "SCHEDULER_DAY_MINUTES",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "clampSchedulerMinutes",
+          "declaration": {
+            "name": "clampSchedulerMinutes",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "generateSchedulerTimeSlots",
+          "declaration": {
+            "name": "generateSchedulerTimeSlots",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "findSchedulerTimeSlot",
+          "declaration": {
+            "name": "findSchedulerTimeSlot",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "minutesToPixels",
+          "declaration": {
+            "name": "minutesToPixels",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "pixelsToMinutes",
+          "declaration": {
+            "name": "pixelsToMinutes",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "pixelsPerMinuteForHeight",
+          "declaration": {
+            "name": "pixelsPerMinuteForHeight",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "clipSchedulerMinuteRange",
+          "declaration": {
+            "name": "clipSchedulerMinuteRange",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "positionSchedulerMinuteRange",
+          "declaration": {
+            "name": "positionSchedulerMinuteRange",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "snapSchedulerMinutes",
+          "declaration": {
+            "name": "snapSchedulerMinutes",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "snapSchedulerWallMinutes",
+          "declaration": {
+            "name": "snapSchedulerWallMinutes",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "snapSchedulerTimeRange",
+          "declaration": {
+            "name": "snapSchedulerTimeRange",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "moveSchedulerTimeRange",
+          "declaration": {
+            "name": "moveSchedulerTimeRange",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resizeSchedulerTimeRange",
+          "declaration": {
+            "name": "resizeSchedulerTimeRange",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "layoutSchedulerOverlaps",
+          "declaration": {
+            "name": "layoutSchedulerOverlaps",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "layoutOverlapColumns",
+          "declaration": {
+            "name": "layoutOverlapColumns",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "layoutOverlapStack",
+          "declaration": {
+            "name": "layoutOverlapStack",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "layoutSchedulerAllDayRows",
+          "declaration": {
+            "name": "layoutSchedulerAllDayRows",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "eventDaySegments",
+          "declaration": {
+            "name": "eventDaySegments",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "buildSchedulerLanes",
+          "declaration": {
+            "name": "buildSchedulerLanes",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resourceLaneFor",
+          "declaration": {
+            "name": "resourceLaneFor",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "assignSchedulerLanes",
+          "declaration": {
+            "name": "assignSchedulerLanes",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "parseSchedulerClock",
+          "declaration": {
+            "name": "parseSchedulerClock",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "formatSchedulerClock",
+          "declaration": {
+            "name": "formatSchedulerClock",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "mergeSchedulerMinuteRanges",
+          "declaration": {
+            "name": "mergeSchedulerMinuteRanges",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "intersectSchedulerMinuteRanges",
+          "declaration": {
+            "name": "intersectSchedulerMinuteRanges",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerMinuteRangesOverlap",
+          "declaration": {
+            "name": "schedulerMinuteRangesOverlap",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isSchedulerRangeWithinWindows",
+          "declaration": {
+            "name": "isSchedulerRangeWithinWindows",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "workingHourWindows",
+          "declaration": {
+            "name": "workingHourWindows",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "availableSlotWindows",
+          "declaration": {
+            "name": "availableSlotWindows",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerAvailabilityBounds",
+          "declaration": {
+            "name": "schedulerAvailabilityBounds",
+            "module": "packages/components/src/scheduler/scheduler-geometry.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/scheduler/scheduler-types.ts",
+      "declarations": [],
+      "exports": []
     },
     {
       "kind": "javascript-module",

@@ -23,6 +23,13 @@ export interface ReorderGestureOptions<T extends HTMLElement = HTMLElement> {
   companions?: (item: T) => readonly Element[];
   /** Called after a pointer drag changed the order. */
   onReorder?: (detail: ReorderDetail<T>) => void;
+  /**
+   * Called before a move is applied, whether from a pointer drag or `move()`.
+   * Return `false` to cancel the DOM reorder (for cancelable business rules).
+   */
+  onBeforeMove?: (detail: ReorderDetail<T>) => boolean;
+  /** Called after a move changed the DOM order. */
+  onAfterMove?: (detail: ReorderDetail<T>) => void;
   /** Called when a drag starts moving after the threshold. */
   onDragStart?: (item: T) => void;
   /** Called when a drag ends, whether or not the order changed. */
@@ -107,6 +114,8 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
   private drag: DragState<T> | null = null;
   private suppressClick = false;
   private scrollFrame = 0;
+  private scrollElements: HTMLElement[] = [];
+  private scrollListenersBound = false;
 
   constructor(host: HTMLElement, options: ReorderGestureOptions<T>) {
     this.host = host;
@@ -126,6 +135,9 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
 
   /** Moves an item relative to a target, with optional companion elements. */
   move(item: T, target: T, after: boolean, skipAnimationFor?: T): void {
+    const detail = this.detailFor(item, target, after);
+    if (!detail) return;
+    if (this.options.onBeforeMove?.(detail) === false) return;
     animateFlip(
       this.options.items(),
       () => {
@@ -140,6 +152,18 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
         skip: skipAnimationFor,
       },
     );
+    this.options.onAfterMove?.(detail);
+  }
+
+  private detailFor(item: T, target: T, after: boolean): ReorderDetail<T> | null {
+    const items = this.options.items();
+    const from = items.indexOf(item);
+    const targetIndex = items.indexOf(target);
+    if (from < 0 || targetIndex < 0 || item === target) return null;
+    const remaining = items.filter((candidate) => candidate !== item);
+    const to = remaining.indexOf(target) + (after ? 1 : 0);
+    if (to < 0 || to === from) return null;
+    return { item, from, to };
   }
 
   destroy(): void {
@@ -231,6 +255,7 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
       drag.moved = true;
       this.host.setAttribute('data-reordering', '');
       this.options.onDragStart?.(drag.item);
+      this.bindScrollListeners();
       this.startAutoScroll();
     }
 
@@ -247,8 +272,13 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
     if (!target || target === drag.item || this.options.canDrag?.(target) === false) return;
 
     const rect = this.options.rectOf?.(target) ?? layoutRect(target);
+    const rtl = this.axis === 'x' && getComputedStyle(this.host).direction === 'rtl';
     const after =
-      this.axis === 'y' ? y > rect.top + rect.height / 2 : x > rect.left + rect.width / 2;
+      this.axis === 'y'
+        ? y > rect.top + rect.height / 2
+        : rtl
+          ? x < rect.left + rect.width / 2
+          : x > rect.left + rect.width / 2;
     this.move(drag.item, target, after, this.options.animateDragged ? undefined : drag.item);
   }
 
@@ -262,6 +292,62 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
     cancelAnimationFrame(this.scrollFrame);
     this.scrollFrame = 0;
   }
+
+  private bindScrollListeners(): void {
+    if (this.scrollListenersBound) return;
+    const drag = this.drag;
+    if (!drag) return;
+    const elements: HTMLElement[] = [];
+    const add = (element: HTMLElement | null): void => {
+      if (element && !elements.includes(element)) elements.push(element);
+    };
+    add(this.options.scrollContainer?.() ?? null);
+    add(this.nearestScrollable(drag.item));
+    let node: Node | null = this.host.parentNode;
+    while (node) {
+      if (node instanceof HTMLElement) {
+        const style = getComputedStyle(node);
+        if (/(auto|scroll)/.test(`${style.overflowX} ${style.overflowY}`)) add(node);
+      }
+      const rootNode = node.getRootNode();
+      node = node.parentNode ?? (rootNode instanceof ShadowRoot ? rootNode.host : null);
+    }
+    this.scrollElements = elements;
+    this.scrollListenersBound = true;
+    for (const element of elements) {
+      element.addEventListener('scroll', this.handleScroll, { passive: true });
+    }
+    if (typeof document !== 'undefined') {
+      document.addEventListener('scroll', this.handleScroll, true);
+    }
+    if (typeof window !== 'undefined') {
+      window.addEventListener('scroll', this.handleScroll, { passive: true });
+    }
+  }
+
+  private clearScrollListeners(): void {
+    if (!this.scrollListenersBound) {
+      this.scrollElements = [];
+      return;
+    }
+    this.scrollListenersBound = false;
+    for (const element of this.scrollElements) {
+      element.removeEventListener('scroll', this.handleScroll);
+    }
+    this.scrollElements = [];
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('scroll', this.handleScroll, true);
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('scroll', this.handleScroll);
+    }
+  }
+
+  private readonly handleScroll = (): void => {
+    const drag = this.drag;
+    if (!drag?.moved) return;
+    this.updateTarget(drag.lastX, drag.lastY);
+  };
 
   private nearestScrollable(item: T): HTMLElement | null {
     let node: Node | null = item.parentNode;
@@ -370,6 +456,7 @@ export class ReorderGesture<T extends HTMLElement = HTMLElement> implements Gest
     const wasDragging = this.drag?.moved === true;
     this.drag = null;
     this.stopAutoScroll();
+    this.clearScrollListeners();
     this.host.removeAttribute('data-reordering');
     document.removeEventListener('pointermove', this.handlePointerMove);
     document.removeEventListener('pointerup', this.handlePointerUp);

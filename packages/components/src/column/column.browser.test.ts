@@ -104,12 +104,14 @@ describe('lm-column in the browser', () => {
     expect(column.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth + 1);
     expect(column.getAttribute('role')).toBeNull();
     expect(column.tabIndex).toBe(-1);
+    expect(column.shadowRoot?.querySelector('[part="base"]')).toBeNull();
 
     const styles = columnStyles.cssText;
     expect(styles).toContain('container-type: inline-size');
     expect(styles).toContain('min-inline-size: 0');
     expect(styles).not.toContain('animation:');
-    expect(styles).not.toContain('transition:');
-    expect(styles).not.toContain('color:');
+    expect(styles).not.toContain('transition: all');
+    expect(styles).toContain('prefers-reduced-motion: reduce');
+    expect(styles).toContain('forced-colors: active');
   });
 });

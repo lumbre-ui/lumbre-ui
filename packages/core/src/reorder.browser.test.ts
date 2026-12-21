@@ -119,4 +119,70 @@ describe('ReorderGesture in the browser', () => {
     expect(host.scrollLeft).toBeLessThan(before - 20);
     controller.destroy();
   });
+  it('keeps the gesture alive and resolves the target after manual scrolling', async () => {
+    const main = document.createElement('main');
+    const host = document.createElement('div');
+    host.style.cssText = 'display:flex;inline-size:12rem;overflow-x:auto;overflow-y:hidden';
+    const items = ['a', 'b', 'c', 'd'].map((name) => {
+      const item = document.createElement('div');
+      item.dataset.name = name;
+      item.style.cssText = 'flex:none;inline-size:6rem;block-size:2rem';
+      item.textContent = name;
+      host.append(item);
+      return item;
+    });
+    main.append(host);
+    document.body.append(main);
+
+    const onDragStart = vi.fn();
+    const onDragEnd = vi.fn();
+    const onReorder = vi.fn();
+    const controller = new ReorderGesture(host, {
+      items: () => [...host.querySelectorAll<HTMLElement>('[data-name]')],
+      axis: 'x',
+      scrollContainer: () => host,
+      onDragStart,
+      onDragEnd,
+      onReorder,
+    });
+    const first = items[0]!.getBoundingClientRect();
+    const second = items[1]!.getBoundingClientRect();
+    items[0]!.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        composed: true,
+        button: 0,
+        clientX: first.left + 10,
+        clientY: first.top + 10,
+      }),
+    );
+    const targetX = second.right - 5;
+    const targetY = second.top + 10;
+    document.dispatchEvent(
+      new PointerEvent('pointermove', {
+        bubbles: true,
+        clientX: targetX,
+        clientY: targetY,
+      }),
+    );
+    expect([...host.children].map((item) => item.textContent)).toEqual(['b', 'a', 'c', 'd']);
+    expect(onDragStart).toHaveBeenCalledTimes(1);
+    expect(
+      items.filter((item) => item !== items[0]).some((item) => item.getAnimations().length > 0),
+    ).toBe(true);
+
+    host.scrollLeft = 80;
+    host.dispatchEvent(new Event('scroll'));
+    expect(controller.dragging).toBe(true);
+    expect(onDragEnd).not.toHaveBeenCalled();
+    expect([...host.children].map((item) => item.textContent)).toEqual(['b', 'c', 'a', 'd']);
+    expect(
+      items.filter((item) => item !== items[0]).some((item) => item.getAnimations().length > 0),
+    ).toBe(true);
+
+    document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+    expect(onDragEnd).toHaveBeenCalledTimes(1);
+    expect(onReorder).toHaveBeenLastCalledWith(expect.objectContaining({ from: 0, to: 2 }));
+    controller.destroy();
+  });
 });

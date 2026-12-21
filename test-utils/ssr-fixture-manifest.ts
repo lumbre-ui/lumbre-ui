@@ -113,6 +113,11 @@ export const SSR_FIXTURE_MANIFEST: Record<string, SsrFixtureManifest> = {
       value: { src: 'photo.png', alt: 'Team photo', rotation: 0 },
     },
   },
+  kanban: {
+    tag: 'lm-kanban',
+    entry: 'kanban',
+    entries: ['column', 'card'],
+  },
   keyboard: {
     tag: 'lm-keyboard',
     entry: 'keyboard',

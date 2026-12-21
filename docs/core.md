@@ -485,10 +485,18 @@ const reorder = new ReorderGesture(list, {
   while the rest of the list animates.
 - `scrollContainer` enables edge auto-scrolling, defaulting to the nearest
   scrollable ancestor; `scrollEdge` and `scrollSpeed` tune the trigger distance
-  and maximum speed. When the container scrolls, the drop target is resolved
-  again so the item keeps moving.
-- Items animate with FLIP, respecting `prefers-reduced-motion`.
+  and maximum speed. Active drags also listen to manual scrolling and resolve
+  the drop target again under the pointer without ending the gesture.
+- Items animate with FLIP, respecting `prefers-reduced-motion`. When a new move
+  interrupts an in-flight FLIP, the previous visual position is kept as the
+  start of the retargeted animation so scrolling or fast pointer changes do not
+  visibly cancel the gesture.
 - `move(item, target, after)` is public for keyboard reordering.
+- `onBeforeMove(detail)` runs before a pointer or `move()` reorder; return
+  `false` to cancel the DOM move for business-rule constraints.
+  `onAfterMove(detail)` runs after an applied move, and `onReorder(detail)`
+  still fires once when a pointer drag ends with a different order.
+- Horizontal pointer reordering accounts for RTL direction.
 - `destroy()` removes the pointer listener. Item selection and keyboard policy
   stay in the consumer.
 
@@ -634,6 +642,59 @@ const relocation = new RelocationGesture({
 - `destroy()` removes document listeners; the host must call it on disconnect.
 - Target discovery, visual feedback, keyboard moves and state live in the host.
 - `lm-panel-group` uses it for panel relocation between zones.
+
+## DndController
+
+`@lumbre-ui/core/dnd` is an opt-in entry point for generic pointer
+drag-and-drop of items grouped in containers. It is not part of the aggregate
+export, so it never ships unless imported. `lm-kanban` uses it with
+`lm-column` containers and `lm-card` items; custom boards and flat sortable
+lists can reuse the same controller.
+
+```ts
+import { DndController } from '@lumbre-ui/core/dnd';
+
+const dnd = new DndController({
+  root: board,
+  containers: () => [...board.querySelectorAll('[data-container]')],
+  items: (container) => [...container.querySelectorAll('[data-item]')],
+  containerValue: (container) => container.dataset.container ?? '',
+  itemValue: (item) => item.dataset.item ?? '',
+  orientation: 'vertical',
+  onTargetChange: (target) => showDropIndicator(target),
+  onDrop: (target) => moveItem(target),
+  onDragEnd: () => clearDragVisuals(),
+});
+```
+
+It composes `RelocationGesture` with container/item geometry and auto-scroll.
+Pointer drags start from a handle (`[part~="drag-handle"]` in the item shadow
+root or `[data-drag-handle]` in its light DOM), use a 4 px threshold and cancel
+with Escape or `pointercancel`. While a drag is active, scroll events and
+auto-scroll call `onDragScroll` with the cumulative scroll offset and re-resolve
+the drop target; horizontal insertion honors RTL direction.
+
+| Member / callback              | Description                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------ |
+| `containers`                   | Containers in DOM order                                                              |
+| `items(container)`             | Items in DOM order for a container                                                   |
+| `containerValue`/`itemValue`   | Stable identifiers for targets and events                                            |
+| `handle(item)`                 | Drag handle; defaults to shadow part or `data-drag-handle`                           |
+| `canDrag`/`canTargetContainer` | Restrict items or containers that can participate                                    |
+| `orientation`                  | `vertical` (default), `horizontal` or a getter for the insertion axis                |
+| `onDragStart/onDragMove`       | Start visual state and move the dragged preview                                      |
+| `onDragScroll`                 | Cumulative scroll offset since drag start and scrolling event, for preview anchoring |
+| `onTargetChange`               | Resolved `{ value, item, from, to, containerElement, before }` or `null`             |
+| `onDrop`                       | Final target on pointerup, or `null` outside valid targets                           |
+| `onCancel`                     | Escape or `pointercancel`; details include the reason and dragged item               |
+| `onDragEnd`                    | Always runs after drop or cancel to clear visual state                               |
+| `scrollContainer`              | Optional auto-scroll container; defaults to the nearest scrollable ancestor          |
+| `active` / `item` / `target`   | Current pointer state                                                                |
+
+The controller never mutates the DOM or enforces business limits; the consumer
+owns moves, focus, keyboard support, announcements and data persistence.
+`KanbanDndController` from `@lumbre-ui/core/kanban` remains as a deprecated
+board/column/card compatibility wrapper.
 
 ## CommandHistory
 
