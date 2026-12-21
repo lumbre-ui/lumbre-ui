@@ -360,7 +360,7 @@ export class LmScheduler extends LumbreElement {
   declare private announcement: string;
 
   private readonly statusId = createId('lm-scheduler-status');
-  private now = new Date();
+  private now = new Date(0);
   private timer: number | undefined;
   private scrollFrame: number | undefined;
   private lastScrollKey = '';
@@ -676,6 +676,7 @@ export class LmScheduler extends LumbreElement {
 
   private startTimer(): void {
     if (typeof window === 'undefined' || this.timer !== undefined) return;
+    this.now = new Date();
     this.timer = window.setInterval(() => {
       this.now = new Date();
       this.requestUpdate();
@@ -2617,7 +2618,9 @@ export class LmScheduler extends LumbreElement {
             );
           })}
           ${boxes.map((box) => this.renderTimedEvent(box, day, laneIndex))}
-          ${day === today && this.showCurrentTime ? this.renderNowMarker() : nothing}
+          ${day === today && this.showCurrentTime && this.isConnected
+            ? this.renderNowMarker()
+            : nothing}
         </div>
       `;
     };

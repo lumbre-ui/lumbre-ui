@@ -2,7 +2,13 @@ import { html, type TemplateResult } from 'lit';
 import { render } from '@lit-labs/ssr';
 import { collectResultSync } from '@lit-labs/ssr/lib/render-result.js';
 import { resetIdCounter } from '@lumbre-ui/core';
-import { SSR_FIXTURE_MANIFEST, type SsrFixtureManifest } from './ssr-fixture-manifest.js';
+import {
+  SCHEDULER_SSR_EVENTS,
+  SCHEDULER_SSR_RESOURCES,
+  SCHEDULER_SSR_SLOTS,
+  SSR_FIXTURE_MANIFEST,
+  type SsrFixtureManifest,
+} from './ssr-fixture-manifest.js';
 import { registerChartRenderer } from '../packages/components/src/chart/chart-renderer.js';
 import { candlestickChartRenderer } from '../packages/components/src/chart/renderers/finance/index.js';
 
@@ -171,6 +177,11 @@ const templates: Record<string, TemplateResult> = {
     date="2020-01-15"
     time-zone="UTC"
     locale="en-US"
+    interactive
+    cues
+    .resources=${SCHEDULER_SSR_RESOURCES}
+    .events=${SCHEDULER_SSR_EVENTS}
+    .slots=${SCHEDULER_SSR_SLOTS}
   ></lm-scheduler>`,
   'scheduler-event': html`<lm-scheduler-event
     locale="en-US"
@@ -178,8 +189,8 @@ const templates: Record<string, TemplateResult> = {
     .event=${{
       id: 'consultation',
       title: 'Consultation',
-      start: '2026-12-20T09:00:00Z',
-      end: '2026-12-20T10:00:00Z',
+      start: '2020-01-15T09:00:00Z',
+      end: '2020-01-15T10:00:00Z',
       resourceId: 'room-a',
       status: 'confirmed',
       tone: 'primary',
@@ -199,8 +210,8 @@ const templates: Record<string, TemplateResult> = {
     time-zone="UTC"
     .slot=${{
       id: 'booking-1',
-      start: '2026-12-20T09:00:00Z',
-      end: '2026-12-20T09:30:00Z',
+      start: '2020-01-15T09:00:00Z',
+      end: '2020-01-15T09:30:00Z',
       resourceId: 'room-a',
       status: 'available',
       title: 'Open booking',

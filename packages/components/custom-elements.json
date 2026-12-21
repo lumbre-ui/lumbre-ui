@@ -46171,7 +46171,7 @@
               "kind": "field",
               "name": "now",
               "privacy": "private",
-              "default": "new Date()"
+              "default": "new Date(0)"
             },
             {
               "kind": "field",
