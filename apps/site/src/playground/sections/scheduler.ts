@@ -70,7 +70,7 @@ const markup = `
         <lm-switch id="scheduler-cues" label="Non-color pattern cues" checked></lm-switch>
       </div>
       <p id="scheduler-status" class="muted" style="margin-block-start: var(--lm-space-3)"></p>
-      ${schedulerEditorMarkup('scheduler')}
+      ${schedulerEditorMarkup('scheduler-editor')}
     </section>
 
 `;
@@ -96,6 +96,7 @@ export function setup(): void {
   setupSchedulerDemo({
     root: target.closest('[data-playground-body]') ?? document,
     prefix: 'scheduler',
+    editorPrefix: 'scheduler-editor',
     utils: {
       addSchedulerDays,
       instantToZonedParts: (value, zone) => instantToZonedParts(value, zone),

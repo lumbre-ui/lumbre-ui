@@ -30,6 +30,7 @@ export interface SchedulerDemoUtils {
 export interface SetupSchedulerDemoOptions {
   root: ParentNode;
   prefix: string;
+  editorPrefix?: string;
   utils: SchedulerDemoUtils;
 }
 
@@ -167,29 +168,35 @@ function normalizedStatus(value: string | undefined): SchedulerEventStatus {
   return value === 'tentative' || value === 'cancelled' ? value : 'confirmed';
 }
 
-export function setupSchedulerDemo({ root, prefix, utils }: SetupSchedulerDemoOptions): void {
-  const query = <T extends Element>(name: string): T | null =>
-    root.querySelector<T>(`#${prefix}-${name}`);
-  const foundScheduler = query<LmScheduler>('demo');
+export function setupSchedulerDemo({
+  root,
+  prefix,
+  editorPrefix = prefix,
+  utils,
+}: SetupSchedulerDemoOptions): void {
+  const query = <T extends Element>(id: string): T | null => root.querySelector<T>(`#${id}`);
+  const foundScheduler = query<LmScheduler>(`${prefix}-demo`);
   if (!foundScheduler) return;
   const scheduler: LmScheduler = foundScheduler;
+  const editorQuery = <T extends Element>(name: string): T | null =>
+    query<T>(`${editorPrefix}-${name}`);
 
-  const dialog = query<LmDialog>('dialog');
-  const discardDialog = query<LmDialog>('discard');
-  const titleInput = query<LmInput>('title');
-  const startDatePicker = query<LmDatePicker>('start-date');
-  const startTimePicker = query<LmTimePicker>('start-time');
-  const endDatePicker = query<LmDatePicker>('end-date');
-  const endTimePicker = query<LmTimePicker>('end-time');
-  const zonePicker = query<LmTimeZonePicker>('time-zone');
-  const resourceSelect = query<LmSelect>('resource');
-  const statusSelect = query<LmSelect>('status');
-  const errorText = query<HTMLElement>('error');
-  const cancelButton = query<HTMLElement>('cancel');
-  const saveButton = query<HTMLElement>('save');
-  const keepButton = query<HTMLElement>('keep');
-  const discardButton = query<HTMLElement>('discard-confirm');
-  const notice = query<HTMLElement>('notice');
+  const dialog = editorQuery<LmDialog>('dialog');
+  const discardDialog = editorQuery<LmDialog>('discard');
+  const titleInput = editorQuery<LmInput>('title');
+  const startDatePicker = editorQuery<LmDatePicker>('start-date');
+  const startTimePicker = editorQuery<LmTimePicker>('start-time');
+  const endDatePicker = editorQuery<LmDatePicker>('end-date');
+  const endTimePicker = editorQuery<LmTimePicker>('end-time');
+  const zonePicker = editorQuery<LmTimeZonePicker>('time-zone');
+  const resourceSelect = editorQuery<LmSelect>('resource');
+  const statusSelect = editorQuery<LmSelect>('status');
+  const errorText = editorQuery<HTMLElement>('error');
+  const cancelButton = editorQuery<HTMLElement>('cancel');
+  const saveButton = editorQuery<HTMLElement>('save');
+  const keepButton = editorQuery<HTMLElement>('keep');
+  const discardButton = editorQuery<HTMLElement>('discard-confirm');
+  const notice = query<HTMLElement>(`${prefix}-notice`);
 
   type EditorMode =
     | { kind: 'event'; id: string; allDay: boolean }
@@ -471,7 +478,7 @@ export function setupSchedulerDemo({ root, prefix, utils }: SetupSchedulerDemoOp
     setError('');
     dialog?.hide();
     setNotice(`Saved "${nextEvent.title}".`);
-    scheduler.focusEvent(nextEvent.id);
+    void scheduler.updateComplete.then(() => scheduler.focusEvent(nextEvent.id));
   }
 
   scheduler.addEventListener('lm-schedule-open', (event) => {
