@@ -576,9 +576,9 @@ export const schedulerStyles = css`
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .nav-button,
-    .today-button,
-    .view-button {
+    .nav-button:hover,
+    .today-button:hover,
+    .view-button:hover {
       transition:
         background-color var(--lm-duration-fast, 120ms) var(--lm-easing, cubic-bezier(0.2, 0, 0, 1)),
         border-color var(--lm-duration-fast, 120ms) var(--lm-easing, cubic-bezier(0.2, 0, 0, 1));
