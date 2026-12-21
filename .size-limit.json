@@ -522,6 +522,24 @@
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
+    "name": "lm-scheduler-event",
+    "path": "packages/components/dist/scheduler-event/index.js",
+    "limit": "4 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
+    "name": "lm-scheduler-resource",
+    "path": "packages/components/dist/scheduler-resource/index.js",
+    "limit": "3 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
+    "name": "lm-scheduler-slot",
+    "path": "packages/components/dist/scheduler-slot/index.js",
+    "limit": "4 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
     "name": "lm-scrollbar",
     "path": "packages/components/dist/scrollbar/index.js",
     "limit": "2 kB",

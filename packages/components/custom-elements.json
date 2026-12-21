@@ -27689,6 +27689,30 @@
           "name": "*",
           "declaration": {
             "name": "*",
+            "module": "packages/components/src/scheduler-event/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "*",
+          "declaration": {
+            "name": "*",
+            "module": "packages/components/src/scheduler-resource/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "*",
+          "declaration": {
+            "name": "*",
+            "module": "packages/components/src/scheduler-slot/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "*",
+          "declaration": {
+            "name": "*",
             "module": "packages/components/src/scrollbar/index.js"
           }
         },
@@ -41660,6 +41684,599 @@
     },
     {
       "kind": "javascript-module",
+      "path": "packages/components/src/scheduler-event/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "LmSchedulerEvent",
+          "declaration": {
+            "name": "LmSchedulerEvent",
+            "module": "./scheduler-event.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/scheduler-event/scheduler-event.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Presentational event piece of the scheduler family.\n\nIt renders one controlled `SchedulerEvent` with its visible title, localized\ntime summary, non-color status cue and tone/color treatment. `lm-scheduler`\ncomposes it for timed, all-day and month events; use it directly in custom\ncompositions with the same contract.",
+          "name": "LmSchedulerEvent",
+          "cssProperties": [
+            {
+              "description": "Event background.",
+              "name": "--lm-scheduler-event-bg"
+            },
+            {
+              "description": "Event text color.",
+              "name": "--lm-scheduler-event-fg"
+            },
+            {
+              "description": "Event border color.",
+              "name": "--lm-scheduler-event-border"
+            },
+            {
+              "description": "Event corner radius.",
+              "name": "--lm-scheduler-event-radius"
+            },
+            {
+              "description": "Offset used by the stack overlap strategy.",
+              "name": "--lm-scheduler-event-stack-offset"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The event surface.",
+              "name": "base"
+            },
+            {
+              "description": "The visible event title.",
+              "name": "title"
+            },
+            {
+              "description": "The localized time or all-day summary.",
+              "name": "time"
+            },
+            {
+              "description": "The status cue and localized status text.",
+              "name": "status"
+            },
+            {
+              "description": "The row containing time and status.",
+              "name": "meta"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Custom event content; wins over `event.title` for visible copy.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "event",
+              "privacy": "public",
+              "type": {
+                "text": "SchedulerEvent | null"
+              },
+              "description": "Controlled event object to render; treated as read-only.",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "selected",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Reflects selection styling and state.",
+              "default": "false",
+              "attribute": "selected",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "BCP 47 locale override for the time and status summary.",
+              "default": "''",
+              "attribute": "locale"
+            },
+            {
+              "kind": "field",
+              "name": "timeZone",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "IANA display time zone used for the time summary.",
+              "default": "''",
+              "attribute": "time-zone"
+            },
+            {
+              "kind": "field",
+              "name": "cues",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Adds non-color pattern cues paired with the event tone.",
+              "default": "false",
+              "attribute": "cues",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "continuesBefore",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Indicates the event continues from an earlier day.",
+              "default": "false",
+              "attribute": "continues-before",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "continuesAfter",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Indicates the event continues into a later day.",
+              "default": "false",
+              "attribute": "continues-after",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "resolvedLocale",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "accessibleLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Reflects selection styling and state.",
+              "default": "false",
+              "fieldName": "selected"
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "description": "BCP 47 locale override for the time and status summary.",
+              "default": "''",
+              "fieldName": "locale"
+            },
+            {
+              "name": "time-zone",
+              "type": {
+                "text": "string"
+              },
+              "description": "IANA display time zone used for the time summary.",
+              "default": "''",
+              "fieldName": "timeZone"
+            },
+            {
+              "name": "cues",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Adds non-color pattern cues paired with the event tone.",
+              "default": "false",
+              "fieldName": "cues"
+            },
+            {
+              "name": "continues-before",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Indicates the event continues from an earlier day.",
+              "default": "false",
+              "fieldName": "continuesBefore"
+            },
+            {
+              "name": "continues-after",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Indicates the event continues into a later day.",
+              "default": "false",
+              "fieldName": "continuesAfter"
+            }
+          ],
+          "superclass": {
+            "name": "LumbreElement",
+            "package": "@lumbre-ui/core"
+          },
+          "tagName": "lm-scheduler-event",
+          "customElement": true,
+          "summary": "Presentational timed or all-day event with status and tone cues."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "LmSchedulerEvent",
+          "declaration": {
+            "name": "LmSchedulerEvent",
+            "module": "packages/components/src/scheduler-event/scheduler-event.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/scheduler-resource/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "LmSchedulerResource",
+          "declaration": {
+            "name": "LmSchedulerResource",
+            "module": "./scheduler-resource.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/scheduler-resource/scheduler-resource.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Presentational resource lane piece of the scheduler family.\n\nIt renders one controlled `SchedulerResource` heading and exposes the lane\nbody through the default slot. `lm-scheduler` composes it for declared and\nunassigned resource lanes; use it directly in custom compositions that share\nthe same contract.",
+          "name": "LmSchedulerResource",
+          "cssProperties": [
+            {
+              "description": "Lane background.",
+              "name": "--lm-scheduler-bg"
+            },
+            {
+              "description": "Primary text color.",
+              "name": "--lm-scheduler-fg"
+            },
+            {
+              "description": "Subtitle and secondary text.",
+              "name": "--lm-scheduler-muted"
+            },
+            {
+              "description": "Lane border color.",
+              "name": "--lm-scheduler-border"
+            },
+            {
+              "description": "Lane width in horizontal scheduler views.",
+              "name": "--lm-scheduler-resource-width"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The lane surface.",
+              "name": "base"
+            },
+            {
+              "description": "The lane heading wrapper.",
+              "name": "header"
+            },
+            {
+              "description": "The resource heading.",
+              "name": "title"
+            },
+            {
+              "description": "The optional resource subtitle.",
+              "name": "subtitle"
+            },
+            {
+              "description": "The lane body wrapper around the default slot.",
+              "name": "body"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Lane body content.",
+              "name": ""
+            },
+            {
+              "description": "Custom lane heading; wins over `resource.title` and subtitle.",
+              "name": "header"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "resource",
+              "privacy": "public",
+              "type": {
+                "text": "SchedulerResource | null"
+              },
+              "description": "Controlled resource object to render; treated as read-only.",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "cues",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Adds a non-color pattern cue paired with the resource tone.",
+              "default": "false",
+              "attribute": "cues",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "headerLabel",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleHeaderSlotChange",
+              "privacy": "private",
+              "readonly": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "cues",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Adds a non-color pattern cue paired with the resource tone.",
+              "default": "false",
+              "fieldName": "cues"
+            }
+          ],
+          "superclass": {
+            "name": "LumbreElement",
+            "package": "@lumbre-ui/core"
+          },
+          "tagName": "lm-scheduler-resource",
+          "customElement": true,
+          "summary": "Presentational resource lane with heading and body slot."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "LmSchedulerResource",
+          "declaration": {
+            "name": "LmSchedulerResource",
+            "module": "packages/components/src/scheduler-resource/scheduler-resource.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/scheduler-slot/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "LmSchedulerSlot",
+          "declaration": {
+            "name": "LmSchedulerSlot",
+            "module": "./scheduler-slot.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/scheduler-slot/scheduler-slot.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Presentational availability or booking slot piece of the scheduler family.\n\nIt renders one controlled `SchedulerSlot` range with its label, localized\ntime summary and non-color availability state. `lm-scheduler` composes it for\nbookable slots; use it directly in custom compositions with the same\ncontract.",
+          "name": "LmSchedulerSlot",
+          "cssProperties": [
+            {
+              "description": "Slot text color.",
+              "name": "--lm-scheduler-fg"
+            },
+            {
+              "description": "Slot surface background.",
+              "name": "--lm-scheduler-slot-bg"
+            },
+            {
+              "description": "Available slot accent.",
+              "name": "--lm-scheduler-slot-available"
+            },
+            {
+              "description": "Unavailable slot accent.",
+              "name": "--lm-scheduler-slot-unavailable"
+            },
+            {
+              "description": "Pending slot accent.",
+              "name": "--lm-scheduler-slot-pending"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The slot surface.",
+              "name": "base"
+            },
+            {
+              "description": "The visible slot title when provided.",
+              "name": "label"
+            },
+            {
+              "description": "The availability cue and localized status text.",
+              "name": "status"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Custom slot label; wins over `slot.title` for visible copy.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "slot",
+              "privacy": "public",
+              "type": {
+                "text": "SchedulerSlot | null"
+              },
+              "description": "Controlled slot object to render; treated as read-only.",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "locale",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "BCP 47 locale override for the time and status summary.",
+              "default": "''",
+              "attribute": "locale"
+            },
+            {
+              "kind": "field",
+              "name": "timeZone",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "IANA display time zone used for the time summary.",
+              "default": "''",
+              "attribute": "time-zone"
+            },
+            {
+              "kind": "field",
+              "name": "cues",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Adds non-color pattern cues paired with the slot tone.",
+              "default": "false",
+              "attribute": "cues",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "resolvedLocale",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "accessibleLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "slot",
+                  "type": {
+                    "text": "SchedulerSlot | null"
+                  }
+                }
+              ]
+            }
+          ],
+          "attributes": [
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "description": "BCP 47 locale override for the time and status summary.",
+              "default": "''",
+              "fieldName": "locale"
+            },
+            {
+              "name": "time-zone",
+              "type": {
+                "text": "string"
+              },
+              "description": "IANA display time zone used for the time summary.",
+              "default": "''",
+              "fieldName": "timeZone"
+            },
+            {
+              "name": "cues",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Adds non-color pattern cues paired with the slot tone.",
+              "default": "false",
+              "fieldName": "cues"
+            }
+          ],
+          "superclass": {
+            "name": "LumbreElement",
+            "package": "@lumbre-ui/core"
+          },
+          "tagName": "lm-scheduler-slot",
+          "customElement": true,
+          "summary": "Presentational availability or booking slot with a status cue."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "LmSchedulerSlot",
+          "declaration": {
+            "name": "LmSchedulerSlot",
+            "module": "packages/components/src/scheduler-slot/scheduler-slot.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "packages/components/src/scheduler/index.ts",
       "declarations": [],
       "exports": [
@@ -43660,6 +44277,399 @@
     },
     {
       "kind": "javascript-module",
+      "path": "packages/components/src/scheduler/scheduler-format.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "safeSchedulerCssColor",
+          "return": {
+            "type": {
+              "text": "string | undefined"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "unknown"
+              }
+            }
+          ],
+          "description": "Returns a safe CSS color token or value from host data, rejecting declaration injection."
+        },
+        {
+          "kind": "variable",
+          "name": "SCHEDULER_EVENT_STATUSES",
+          "type": {
+            "text": "readonly SchedulerEventStatus[]"
+          },
+          "default": "[ 'confirmed', 'tentative', 'cancelled', ]",
+          "description": "Supported event lifecycle states."
+        },
+        {
+          "kind": "variable",
+          "name": "SCHEDULER_SLOT_STATUSES",
+          "type": {
+            "text": "readonly SchedulerSlotStatus[]"
+          },
+          "default": "[ 'available', 'unavailable', 'pending', ]",
+          "description": "Supported slot availability states."
+        },
+        {
+          "kind": "variable",
+          "name": "SCHEDULER_TONES",
+          "type": {
+            "text": "readonly SchedulerTone[]"
+          },
+          "default": "[ 'neutral', 'primary', 'success', 'warning', 'danger', ]",
+          "description": "Supported semantic tones shared by events, resources and slots."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerEventStatus",
+          "return": {
+            "type": {
+              "text": "SchedulerEventStatus"
+            }
+          },
+          "parameters": [
+            {
+              "name": "event",
+              "type": {
+                "text": "SchedulerEvent | null | undefined"
+              }
+            }
+          ],
+          "description": "Normalizes a controlled event's lifecycle state."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerEventStatusGlyph",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "status",
+              "type": {
+                "text": "SchedulerEventStatus"
+              }
+            }
+          ],
+          "description": "Non-color glyph paired with the event status text."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerEventStatusLabel",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "status",
+              "type": {
+                "text": "SchedulerEventStatus | undefined"
+              }
+            }
+          ],
+          "description": "Returns the localized status label for an event's lifecycle state."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerEventTimeLabel",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "event",
+              "type": {
+                "text": "SchedulerEvent | null | undefined"
+              }
+            },
+            {
+              "name": "locale",
+              "default": "getLocale()",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "timeZone",
+              "default": "''"
+            }
+          ],
+          "description": "Formats an event's localized time summary in the active locale and zone."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerEventTone",
+          "return": {
+            "type": {
+              "text": "SchedulerTone"
+            }
+          },
+          "parameters": [
+            {
+              "name": "event",
+              "type": {
+                "text": "SchedulerEvent | null | undefined"
+              }
+            }
+          ],
+          "description": "Normalizes a controlled event's semantic tone."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerResourceTone",
+          "return": {
+            "type": {
+              "text": "SchedulerTone"
+            }
+          },
+          "parameters": [
+            {
+              "name": "resource",
+              "type": {
+                "text": "SchedulerResource | null | undefined"
+              }
+            }
+          ],
+          "description": "Normalizes a controlled resource's semantic tone."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerSlotStatus",
+          "return": {
+            "type": {
+              "text": "SchedulerSlotStatus"
+            }
+          },
+          "parameters": [
+            {
+              "name": "slot",
+              "type": {
+                "text": "SchedulerSlot | null | undefined"
+              }
+            }
+          ],
+          "description": "Normalizes a controlled slot's availability state."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerSlotStatusGlyph",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "status",
+              "type": {
+                "text": "SchedulerSlotStatus"
+              }
+            }
+          ],
+          "description": "Non-color glyph paired with the slot status text."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerSlotStatusLabel",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "status",
+              "type": {
+                "text": "SchedulerSlotStatus | undefined"
+              }
+            }
+          ],
+          "description": "Returns the localized availability label for a slot."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerSlotTimeLabel",
+          "return": {
+            "type": {
+              "text": "string"
+            }
+          },
+          "parameters": [
+            {
+              "name": "slot",
+              "type": {
+                "text": "SchedulerSlot | null | undefined"
+              }
+            },
+            {
+              "name": "locale",
+              "default": "getLocale()",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "timeZone",
+              "default": "''"
+            }
+          ],
+          "description": "Formats a slot's localized time summary in the active locale and zone."
+        },
+        {
+          "kind": "function",
+          "name": "schedulerSlotTone",
+          "return": {
+            "type": {
+              "text": "SchedulerTone"
+            }
+          },
+          "parameters": [
+            {
+              "name": "slot",
+              "type": {
+                "text": "SchedulerSlot | null | undefined"
+              }
+            }
+          ],
+          "description": "Normalizes a controlled slot's semantic tone, derived from status by default."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "SCHEDULER_TONES",
+          "declaration": {
+            "name": "SCHEDULER_TONES",
+            "module": "packages/components/src/scheduler/scheduler-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SCHEDULER_EVENT_STATUSES",
+          "declaration": {
+            "name": "SCHEDULER_EVENT_STATUSES",
+            "module": "packages/components/src/scheduler/scheduler-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "SCHEDULER_SLOT_STATUSES",
+          "declaration": {
+            "name": "SCHEDULER_SLOT_STATUSES",
+            "module": "packages/components/src/scheduler/scheduler-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerEventTone",
+          "declaration": {
+            "name": "schedulerEventTone",
+            "module": "packages/components/src/scheduler/scheduler-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerEventStatus",
+          "declaration": {
+            "name": "schedulerEventStatus",
+            "module": "packages/components/src/scheduler/scheduler-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerResourceTone",
+          "declaration": {
+            "name": "schedulerResourceTone",
+            "module": "packages/components/src/scheduler/scheduler-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerSlotStatus",
+          "declaration": {
+            "name": "schedulerSlotStatus",
+            "module": "packages/components/src/scheduler/scheduler-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerSlotTone",
+          "declaration": {
+            "name": "schedulerSlotTone",
+            "module": "packages/components/src/scheduler/scheduler-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "safeSchedulerCssColor",
+          "declaration": {
+            "name": "safeSchedulerCssColor",
+            "module": "packages/components/src/scheduler/scheduler-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerEventStatusLabel",
+          "declaration": {
+            "name": "schedulerEventStatusLabel",
+            "module": "packages/components/src/scheduler/scheduler-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerSlotStatusLabel",
+          "declaration": {
+            "name": "schedulerSlotStatusLabel",
+            "module": "packages/components/src/scheduler/scheduler-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerEventStatusGlyph",
+          "declaration": {
+            "name": "schedulerEventStatusGlyph",
+            "module": "packages/components/src/scheduler/scheduler-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerSlotStatusGlyph",
+          "declaration": {
+            "name": "schedulerSlotStatusGlyph",
+            "module": "packages/components/src/scheduler/scheduler-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerEventTimeLabel",
+          "declaration": {
+            "name": "schedulerEventTimeLabel",
+            "module": "packages/components/src/scheduler/scheduler-format.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "schedulerSlotTimeLabel",
+          "declaration": {
+            "name": "schedulerSlotTimeLabel",
+            "module": "packages/components/src/scheduler/scheduler-format.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "packages/components/src/scheduler/scheduler-geometry.ts",
       "declarations": [
         {
@@ -44730,6 +45740,14 @@
             {
               "description": "Current-time marker color.",
               "name": "--lm-scheduler-now-color"
+            },
+            {
+              "description": "Resource lane header row height.",
+              "name": "--lm-scheduler-lane-header-height"
+            },
+            {
+              "description": "One all-day row height.",
+              "name": "--lm-scheduler-all-day-row-height"
             }
           ],
           "cssParts": [
@@ -44802,8 +45820,20 @@
               "name": "day-body"
             },
             {
-              "description": "Rendered event.",
+              "description": "A rendered resource lane.",
+              "name": "resource"
+            },
+            {
+              "description": "A lane timed body inside a resource.",
+              "name": "lane-body"
+            },
+            {
+              "description": "Rendered event piece.",
               "name": "event"
+            },
+            {
+              "description": "Rendered availability slot piece.",
+              "name": "slot"
             },
             {
               "description": "Current-time marker.",
@@ -44816,6 +45846,10 @@
             {
               "description": "One month day cell.",
               "name": "month-day"
+            },
+            {
+              "description": "Row-packed all-day events in a month week.",
+              "name": "month-all-day-rows"
             },
             {
               "description": "Semantic agenda table.",
@@ -45014,6 +46048,18 @@
             },
             {
               "kind": "field",
+              "name": "cues",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Adds non-color pattern cues to event, resource and slot tones.",
+              "default": "false",
+              "attribute": "cues",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "interactive",
               "privacy": "public",
               "type": {
@@ -45060,6 +46106,14 @@
             {
               "kind": "field",
               "name": "timer",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "scrollFrame",
               "type": {
                 "text": "number | undefined"
               },
@@ -45178,6 +46232,15 @@
               "name": "resourceList",
               "type": {
                 "text": "readonly SchedulerResource[]"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "slotList",
+              "type": {
+                "text": "readonly SchedulerSlot[]"
               },
               "privacy": "private",
               "readonly": true
@@ -45370,6 +46433,26 @@
               }
             },
             {
+              "kind": "method",
+              "name": "scrollToInitialHour",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "scheduleInitialScroll",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
               "kind": "field",
               "name": "rangeTitle",
               "type": {
@@ -45416,6 +46499,24 @@
             },
             {
               "kind": "method",
+              "name": "slotStatusLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "status",
+                  "type": {
+                    "text": "SchedulerSlotStatus | undefined"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "resourceLabel",
               "privacy": "private",
               "return": {
@@ -45441,6 +46542,56 @@
                   "text": "string"
                 }
               },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "slotLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "slot",
+                  "type": {
+                    "text": "SchedulerSlot"
+                  }
+                },
+                {
+                  "name": "date",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "eventTone",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "eventStatus",
+              "privacy": "private",
               "parameters": [
                 {
                   "name": "event",
@@ -45539,7 +46690,7 @@
             },
             {
               "kind": "method",
-              "name": "renderTimedEvent",
+              "name": "renderEventPiece",
               "privacy": "private",
               "parameters": [
                 {
@@ -45549,13 +46700,32 @@
                   }
                 },
                 {
-                  "name": "box",
+                  "name": "options",
                   "type": {
-                    "text": "SchedulerOverlapBox<LayoutEvent>"
+                    "text": "{\n      day: string;\n      className: string;\n      style?: string;\n      continuesBefore?: boolean;\n      continuesAfter?: boolean;\n    }"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "renderSlotPiece",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "slot",
+                  "type": {
+                    "text": "SchedulerSlot"
                   }
                 },
                 {
-                  "name": "date",
+                  "name": "day",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "style",
                   "type": {
                     "text": "string"
                   }
@@ -45564,23 +46734,17 @@
             },
             {
               "kind": "method",
-              "name": "renderEventChip",
+              "name": "renderTimedEvent",
               "privacy": "private",
               "parameters": [
                 {
-                  "name": "event",
+                  "name": "box",
                   "type": {
-                    "text": "SchedulerEvent"
+                    "text": "SchedulerOverlapBox<LayoutEvent>"
                   }
                 },
                 {
                   "name": "date",
-                  "type": {
-                    "text": "string"
-                  }
-                },
-                {
-                  "name": "extraClass",
                   "type": {
                     "text": "string"
                   }
@@ -45732,6 +46896,15 @@
               "description": "Renders the current-time marker when today is visible.",
               "default": "true",
               "fieldName": "showCurrentTime"
+            },
+            {
+              "name": "cues",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Adds non-color pattern cues to event, resource and slot tones.",
+              "default": "false",
+              "fieldName": "cues"
             },
             {
               "name": "interactive",

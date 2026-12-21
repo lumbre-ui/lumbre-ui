@@ -9,6 +9,9 @@ import type { LmFilePreview } from '@lumbre-ui/components/file-preview';
 import type { LmImageEditor } from '@lumbre-ui/components/image-editor';
 import type { LmMarkdown } from '@lumbre-ui/components/markdown';
 import type { LmScheduler } from '@lumbre-ui/components/scheduler';
+import type { LmSchedulerEvent } from '@lumbre-ui/components/scheduler-event';
+import type { LmSchedulerResource } from '@lumbre-ui/components/scheduler-resource';
+import type { LmSchedulerSlot } from '@lumbre-ui/components/scheduler-slot';
 import type { LmSparkline } from '@lumbre-ui/components/sparkline';
 import type { LmSvgEditor } from '@lumbre-ui/components/svg-editor';
 import type { LmTable } from '@lumbre-ui/components/table';
@@ -88,6 +91,9 @@ const entries = {
   'relative-time': () => import('@lumbre-ui/components/relative-time'),
   row: () => import('@lumbre-ui/components/row'),
   scheduler: () => import('@lumbre-ui/components/scheduler'),
+  'scheduler-event': () => import('@lumbre-ui/components/scheduler-event'),
+  'scheduler-resource': () => import('@lumbre-ui/components/scheduler-resource'),
+  'scheduler-slot': () => import('@lumbre-ui/components/scheduler-slot'),
   scrollbar: () => import('@lumbre-ui/components/scrollbar'),
   select: () => import('@lumbre-ui/components/select'),
   skeleton: () => import('@lumbre-ui/components/skeleton'),
@@ -639,7 +645,78 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
           resourceId: 'room-b',
           status: 'tentative',
         },
+        {
+          id: 'conference',
+          title: 'Conference',
+          start: '2026-12-21',
+          end: '2026-12-23',
+          allDay: true,
+          resourceId: 'room-a',
+        },
       ];
+      scheduler.slots = [
+        {
+          id: 'booking-1',
+          start: '2026-12-20T10:00:00Z',
+          end: '2026-12-20T10:30:00Z',
+          resourceId: 'room-a',
+          status: 'available',
+        },
+        {
+          id: 'booking-2',
+          start: '2026-12-20T16:00:00Z',
+          end: '2026-12-20T16:30:00Z',
+          resourceId: 'room-b',
+          status: 'pending',
+        },
+      ];
+    },
+  },
+  'scheduler-event': {
+    markup: `<lm-scheduler-event locale="en-US" time-zone="UTC" style="max-inline-size: 18rem"></lm-scheduler-event>`,
+    load: entries['scheduler-event'],
+    setup: (root) => {
+      const piece = root.querySelector<LmSchedulerEvent>('lm-scheduler-event');
+      if (!piece) return;
+      piece.event = {
+        id: 'consultation',
+        title: 'Morning consultation',
+        start: '2026-12-20T09:00:00Z',
+        end: '2026-12-20T10:00:00Z',
+        resourceId: 'room-a',
+        status: 'confirmed',
+        tone: 'success',
+      };
+    },
+  },
+  'scheduler-resource': {
+    markup: `<lm-scheduler-resource style="max-inline-size: 18rem"><p>Lane content supplied by a custom scheduler.</p></lm-scheduler-resource>`,
+    load: entries['scheduler-resource'],
+    setup: (root) => {
+      const piece = root.querySelector<LmSchedulerResource>('lm-scheduler-resource');
+      if (!piece) return;
+      piece.resource = {
+        id: 'room-a',
+        title: 'Room A',
+        subtitle: 'Second floor',
+        tone: 'primary',
+      };
+    },
+  },
+  'scheduler-slot': {
+    markup: `<lm-scheduler-slot locale="en-US" time-zone="UTC" style="max-inline-size: 18rem"></lm-scheduler-slot>`,
+    load: entries['scheduler-slot'],
+    setup: (root) => {
+      const piece = root.querySelector<LmSchedulerSlot>('lm-scheduler-slot');
+      if (!piece) return;
+      piece.slot = {
+        id: 'booking-1',
+        start: '2026-12-20T10:00:00Z',
+        end: '2026-12-20T10:30:00Z',
+        resourceId: 'room-a',
+        status: 'available',
+        title: 'Open booking',
+      };
     },
   },
   scrollbar: {

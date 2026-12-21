@@ -5,6 +5,7 @@ import type { LmScheduler, LmSelect } from '@lumbre-ui/components';
 import type {
   SchedulerEvent,
   SchedulerResource,
+  SchedulerSlot,
   SchedulerView,
 } from '@lumbre-ui/components/scheduler';
 
@@ -56,6 +57,23 @@ const resources: SchedulerResource[] = [
   { id: 'room-b', title: 'Room B' },
 ];
 
+const slots: SchedulerSlot[] = [
+  {
+    id: 'booking-1',
+    start: '2026-12-20T10:00:00Z',
+    end: '2026-12-20T10:30:00Z',
+    resourceId: 'room-a',
+    status: 'available',
+  },
+  {
+    id: 'booking-2',
+    start: '2026-12-20T16:00:00Z',
+    end: '2026-12-20T16:30:00Z',
+    resourceId: 'room-b',
+    status: 'pending',
+  },
+];
+
 const events: SchedulerEvent[] = [
   {
     id: 'consultation',
@@ -100,6 +118,7 @@ export function setup(): void {
 
   target.resources = resources;
   target.events = events;
+  target.slots = slots;
 
   function updateStatus(): void {
     if (!status) return;

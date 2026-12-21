@@ -163,6 +163,51 @@ export const SSR_FIXTURE_MANIFEST: Record<string, SsrFixtureManifest> = {
   'radio-group': { tag: 'lm-radio-group', entry: 'radio-group' },
   'relative-time': { tag: 'lm-relative-time', entry: 'relative-time' },
   scheduler: { tag: 'lm-scheduler', entry: 'scheduler' },
+  'scheduler-event': {
+    tag: 'lm-scheduler-event',
+    entry: 'scheduler-event',
+    properties: {
+      event: {
+        id: 'consultation',
+        title: 'Consultation',
+        start: '2026-12-20T09:00:00Z',
+        end: '2026-12-20T10:00:00Z',
+        resourceId: 'room-a',
+        status: 'confirmed',
+        tone: 'primary',
+      },
+      locale: 'en-US',
+      timeZone: 'UTC',
+    },
+  },
+  'scheduler-resource': {
+    tag: 'lm-scheduler-resource',
+    entry: 'scheduler-resource',
+    properties: {
+      resource: {
+        id: 'room-a',
+        title: 'Room A',
+        subtitle: 'Second floor',
+        tone: 'neutral',
+      },
+    },
+  },
+  'scheduler-slot': {
+    tag: 'lm-scheduler-slot',
+    entry: 'scheduler-slot',
+    properties: {
+      slot: {
+        id: 'booking-1',
+        start: '2026-12-20T09:00:00Z',
+        end: '2026-12-20T09:30:00Z',
+        resourceId: 'room-a',
+        status: 'available',
+        title: 'Open booking',
+      },
+      locale: 'en-US',
+      timeZone: 'UTC',
+    },
+  },
   scrollbar: { tag: 'lm-scrollbar', entry: 'scrollbar' },
   select: { tag: 'lm-select', entry: 'select', entries: ['option'] },
   skeleton: { tag: 'lm-skeleton', entry: 'skeleton' },
