@@ -1059,13 +1059,13 @@ export class LmScheduler extends LumbreElement {
     this.focusKey = active?.dataset.focusKey ?? null;
   }
 
-  private focusElement(node: HTMLElement): void {
+  private focusElement(node: HTMLElement, reveal = true): void {
     if (!node) return;
     const key = node.dataset.focusKey;
     if (key) this.focusKey = key;
     this.syncRovingTabStops();
     node.focus({ preventScroll: true });
-    node.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    if (reveal) node.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }
 
   private flushPendingFocus(): void {
@@ -1781,7 +1781,7 @@ export class LmScheduler extends LumbreElement {
     this.suppressNextClick = false;
     this.setAttribute('data-interacting', '');
     this.capturePointer(event.pointerId);
-    this.focusElement(interaction.focusTarget);
+    this.focusElement(interaction.focusTarget, false);
   };
 
   private readonly handlePointerMove = (event: PointerEvent): void => {

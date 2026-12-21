@@ -633,6 +633,11 @@ describe('lm-scheduler in the browser', () => {
     const xA = rectA.left + rectA.width / 2;
     pointer(eventHost(), 'pointerdown', xA, startY);
     pointer(scheduler, 'pointermove', xA, minutesY(rectA, 9 * 60 + 45));
+    await settleScheduler(scheduler);
+    expect(
+      scheduler.shadowRoot?.querySelector('[part="selection"][data-preview="active"]'),
+    ).not.toBeNull();
+    expect(eventHost().hasAttribute('data-previewing')).toBe(true);
     pointer(scheduler, 'pointerup', xA, minutesY(rectA, 9 * 60 + 45));
     await settleScheduler(scheduler);
     expect(changes.at(-1)).toMatchObject({
@@ -699,7 +704,7 @@ describe('lm-scheduler in the browser', () => {
       scheduler.shadowRoot
         ?.querySelector('lm-scheduler-event[data-event-id="morning"]')
         ?.hasAttribute('data-previewing'),
-    ).toBe(true);
+    ).toBe(false);
     pointer(scheduler, 'pointerup', createX, minutesY(laneARect, 12 * 60));
     await settleScheduler(scheduler);
     expect(changes.at(-1)).toMatchObject({
