@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { expectAxeClean } from '@test-utils/axe';
 import '@lumbre-ui/tokens/tokens.css';
@@ -46,7 +46,42 @@ function createMenu(presentation: 'popover' | 'sheet' = 'popover'): {
   return { menu, trigger, items: [profile, more], submenu, submenuItems: [settings, help] };
 }
 
+// Browser test files share one page and real pointer movement from another
+// file can hover items in this iframe. Keep menu interactions to this file's
+// synthetic pointer events and programmatic clicks.
+const IGNORED_POINTER_EVENTS = [
+  'pointerenter',
+  'pointerleave',
+  'pointermove',
+  'pointerdown',
+  'pointerup',
+  'pointerover',
+  'pointerout',
+  'mouseenter',
+  'mouseleave',
+  'mousemove',
+  'mousedown',
+  'mouseup',
+  'mouseover',
+  'mouseout',
+  'click',
+  'dblclick',
+] as const;
+
+function ignoreTrustedPointer(event: Event): void {
+  if (event.isTrusted) event.stopImmediatePropagation();
+}
+
+beforeEach(() => {
+  for (const type of IGNORED_POINTER_EVENTS) {
+    window.addEventListener(type, ignoreTrustedPointer, true);
+  }
+});
+
 afterEach(async () => {
+  for (const type of IGNORED_POINTER_EVENTS) {
+    window.removeEventListener(type, ignoreTrustedPointer, true);
+  }
   document.body.replaceChildren();
   document.documentElement.removeAttribute('data-lm-theme');
   document.documentElement.removeAttribute('dir');
