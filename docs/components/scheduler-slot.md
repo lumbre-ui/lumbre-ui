@@ -2,11 +2,11 @@
 
 Status: **experimental**.
 
-> **Implementation status:** the `<lm-scheduler-slot>` element and its
-> `@lumbre-ui/components/scheduler-slot` entry are deferred to later phases.
-> The shared contract types are available now from
-> `@lumbre-ui/components/scheduler`; the markup and API below describe the
-> target element.
+> **Implementation status:** this phase publishes the
+> `<lm-scheduler-slot>` element and its
+> `@lumbre-ui/components/scheduler-slot` entry. The scheduler composes it for
+> controlled availability and booking slots; the element is also available for
+> custom compositions.
 
 `<lm-scheduler-slot>` is the presentational availability or booking piece of
 the [`lm-scheduler`](./scheduler.md) family. It renders one controlled
@@ -17,11 +17,13 @@ and accessible contract is needed.
 ## Installation
 
 ```ts
+import '@lumbre-ui/components/scheduler-slot';
 import type { SchedulerSlot } from '@lumbre-ui/components/scheduler';
 ```
 
-The individual `@lumbre-ui/components/scheduler-slot` element entry is not
-published yet and is deferred to later phases.
+Importing the element entry registers `<lm-scheduler-slot>`; importing
+`@lumbre-ui/components/scheduler` also registers it together with the scheduler
+and the other pieces.
 
 ## Examples
 
@@ -45,7 +47,7 @@ Custom label content:
 
 ```html
 <lm-scheduler-slot id="blocked">
-  <span slot="default">Maintenance window</span>
+  <span>Maintenance window</span>
 </lm-scheduler-slot>
 ```
 
@@ -53,13 +55,21 @@ Custom label content:
 
 ### Attributes and properties
 
-| Property | Type                    | Default | Description                      |
-| -------- | ----------------------- | ------- | -------------------------------- |
-| `slot`   | `SchedulerSlot \| null` | `null`  | Controlled slot object to render |
+| Property   | Attribute   | Type                    | Default | Description                                            |
+| ---------- | ----------- | ----------------------- | ------- | ------------------------------------------------------ |
+| `slot`     | —           | `SchedulerSlot \| null` | `null`  | Controlled slot object to render                       |
+| `locale`   | `locale`    | `string`                | active  | BCP 47 locale override for the time and status summary |
+| `timeZone` | `time-zone` | `string`                | system  | IANA display time zone for the time summary            |
+| `cues`     | `cues`      | `boolean`               | `false` | Adds a non-color pattern cue paired with the slot tone |
 
 `slot` is a JavaScript property, not a reflected attribute, because it is a
 structured `SchedulerSlot` object. The object is read-only to the element. The
 fields are documented in the [scheduler model contract](./scheduler.md#model-contract).
+Availability defaults to `available`; `unavailable` and `pending` get distinct
+border styles, glyphs and localized status text so state never relies on color
+alone. `tone` defaults to a tone derived from the availability state and `color`
+overrides the accent. The time summary uses `locale`/`timeZone` when provided
+and falls back to the active locale and system zone.
 
 ### Slots
 
@@ -75,13 +85,11 @@ fields are documented in the [scheduler model contract](./scheduler.md#model-con
 
 | Property                          | Description             |
 | --------------------------------- | ----------------------- |
-| `--lm-scheduler-bg`               | Slot background         |
 | `--lm-scheduler-fg`               | Slot text color         |
 | `--lm-scheduler-slot-bg`          | Slot surface background |
 | `--lm-scheduler-slot-available`   | Available accent        |
 | `--lm-scheduler-slot-unavailable` | Unavailable accent      |
 | `--lm-scheduler-slot-pending`     | Pending accent          |
-| `--lm-scheduler-border`           | Slot border color       |
 
 ### Events
 

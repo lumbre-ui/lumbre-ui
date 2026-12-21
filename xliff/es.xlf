@@ -1226,6 +1226,18 @@
   <source>Scheduler</source>
   <target state="translated">Planificador</target>
 </trans-unit>
+<trans-unit id="scheduler.unavailable">
+  <source>Unavailable</source>
+  <target state="translated">No disponible</target>
+</trans-unit>
+<trans-unit id="scheduler.pending">
+  <source>Pending</source>
+  <target state="translated">Pendiente</target>
+</trans-unit>
+<trans-unit id="scheduler.available">
+  <source>Available</source>
+  <target state="translated">Disponible</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

@@ -2,10 +2,12 @@
 
 Status: **guide**.
 
-> **Implementation status:** the scheduler elements are deferred to later
-> phases (see [Scheduler](../components/scheduler.md)). The contract types
-> imported below are available now from `@lumbre-ui/components/scheduler`; the
-> markup and integration examples describe the target composition.
+> **Implementation status:** the `<lm-scheduler>` container, resource lanes,
+> event/slot pieces and contract types are published (see
+> [Scheduler](../components/scheduler.md)). Optional cancelable interaction
+> events (`lm-schedule-select`, `lm-schedule-open` and `lm-schedule-change`) and
+> the editor flow below are deferred to the interaction phase; the markup and
+> integration examples describe the target composition.
 
 [`lm-scheduler`](../components/scheduler.md) renders the controlled schedule and
 emits cancelable interaction requests. It does not own an editor, a form model

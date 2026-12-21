@@ -3,13 +3,14 @@
 Status: **experimental**.
 
 > **Implementation status:** this phase publishes the controlled v1 contract,
-> its TypeScript types, the framework-free scheduling utilities and the
-> `<lm-scheduler>` container with day, week, month and agenda views, navigation,
-> current-time marker and initial scroll. The `<lm-scheduler-resource>`,
-> `<lm-scheduler-event>` and `<lm-scheduler-slot>` piece elements, resource
-> lanes, booking slots, full visual states and opt-in editing gestures are
-> deferred to later phases. The markup, interaction and CSS sections below
-> describe the target contract those elements will implement.
+> its TypeScript types, the framework-free scheduling utilities, the
+> `<lm-scheduler>` container with day, week, month and agenda views, resource
+> lanes, overlap columns/stacking, all-day row packing, availability/booking
+> slots and the `<lm-scheduler-resource>`, `<lm-scheduler-event>` and
+> `<lm-scheduler-slot>` pieces. Optional cancelable editing gestures, selection
+> and open requests remain deferred to the interaction phase; the markup and
+> interaction sections below distinguish the current rendering contract from
+> that target.
 
 `<lm-scheduler>` is a presentational scheduling surface for appointments,
 rooms, shifts and availability. It renders configurable **day**, **week**,
@@ -59,20 +60,19 @@ import {
 } from '@lumbre-ui/components/scheduler';
 ```
 
-Importing `@lumbre-ui/components/scheduler` registers `<lm-scheduler>` and
-exports the types and pure utilities above. The piece entries
-(`@lumbre-ui/components/scheduler-resource`,
+Importing `@lumbre-ui/components/scheduler` registers `<lm-scheduler>` together
+with the `<lm-scheduler-resource>`, `<lm-scheduler-event>` and
+`<lm-scheduler-slot>` pieces, and exports the types and pure utilities above.
+Each piece also has its own entry (`@lumbre-ui/components/scheduler-resource`,
 `@lumbre-ui/components/scheduler-event`,
-`@lumbre-ui/components/scheduler-slot`) are deferred to later phases. When the
-pieces ship, importing `@lumbre-ui/components/scheduler` will register
-`lm-scheduler` together with the resource, event and slot pieces.
+`@lumbre-ui/components/scheduler-slot`) for custom compositions.
 
 ## Examples
 
-The `<lm-scheduler>` view and navigation examples work with the container
-published in this phase. The cancelable selection, open and change proposal
-examples and the resource, event and slot piece examples describe the target API
-for the deferred interaction and piece phases.
+The `<lm-scheduler>` view, navigation, resource lane, slot, overlap and piece
+examples work with the published elements. The cancelable selection, open and
+change proposal examples describe the target API for the deferred interaction
+phase.
 
 Basic week view with controlled model properties:
 
@@ -232,6 +232,7 @@ Attributes and properties:
 | `snap-minutes`      | `snapMinutes`     | `number`                       | `15`          | Interaction snapping increment in minutes                                  |
 | `scroll-hour`       | `scrollHour`      | `number`                       | `8`           | Initial scroll hour (`0`–`23`) for day and week grids                      |
 | `show-current-time` | `showCurrentTime` | `boolean`                      | `true`        | Renders the current-time marker when today is visible                      |
+| `cues`              | `cues`            | `boolean`                      | `false`       | Adds non-color pattern cues paired with event, resource and slot tones     |
 | `interactive`       | `interactive`     | `boolean`                      | `false`       | Enables optional pointer, touch and keyboard editing gestures              |
 | `label`             | `label`           | `string`                       | `Scheduler`   | Accessible name for the scheduler region                                   |
 
@@ -281,18 +282,20 @@ Slots:
 
 Parts: `base`, `header`, `toolbar`, `navigation`, `previous`, `today`, `next`,
 `title`, `view-switcher`, `view-button`, `viewport`, `day-header`, `all-day`,
-`time-axis`, `time-grid`, `day`, `day-body`, `resource`, `event`, `slot`,
-`selection`, `now`, `month`, `month-day`, `agenda`, `agenda-row`,
-`agenda-empty`, `status`.
+`time-axis`, `time-grid`, `day`, `day-body`, `resource`, `lane-body`, `event`,
+`slot`, `selection`, `now`, `month`, `month-day`, `month-all-day-rows`,
+`agenda`, `agenda-row`, `agenda-empty`, `status`.
 
 ### `lm-scheduler-resource`
 
 Presentational lane element. It renders the resource heading and wraps lane
-content through the default slot.
+content through the default slot. `lm-scheduler` composes it for each declared
+resource and an unassigned lane when needed.
 
-| Property   | Type                        | Default | Description                          |
-| ---------- | --------------------------- | ------- | ------------------------------------ |
-| `resource` | `SchedulerResource \| null` | `null`  | Controlled resource object to render |
+| Property   | Attribute | Type                        | Default | Description                                                |
+| ---------- | --------- | --------------------------- | ------- | ---------------------------------------------------------- |
+| `resource` | —         | `SchedulerResource \| null` | `null`  | Controlled resource object to render                       |
+| `cues`     | `cues`    | `boolean`                   | `false` | Adds a non-color pattern cue paired with the resource tone |
 
 Slots: default (lane body), `header` (wins over the resource heading).
 
@@ -302,13 +305,18 @@ Events: none.
 
 ### `lm-scheduler-event`
 
-Presentational event element. It renders the title, time summary, status cue and
-tone/color treatment for one controlled event.
+Presentational event element. It renders the title, localized time summary,
+status cue and tone/color treatment for one controlled event.
 
-| Property   | Type                     | Default | Description                       |
-| ---------- | ------------------------ | ------- | --------------------------------- |
-| `event`    | `SchedulerEvent \| null` | `null`  | Controlled event object to render |
-| `selected` | `boolean`                | `false` | Reflects selection styling/ARIA   |
+| Property          | Attribute          | Type                     | Default | Description                                             |
+| ----------------- | ------------------ | ------------------------ | ------- | ------------------------------------------------------- |
+| `event`           | —                  | `SchedulerEvent \| null` | `null`  | Controlled event object to render                       |
+| `selected`        | `selected`         | `boolean`                | `false` | Reflects selection styling/ARIA state                   |
+| `locale`          | `locale`           | `string`                 | active  | BCP 47 locale override for the time and status summary  |
+| `timeZone`        | `time-zone`        | `string`                 | system  | IANA display time zone for the time summary             |
+| `cues`            | `cues`             | `boolean`                | `false` | Adds a non-color pattern cue paired with the event tone |
+| `continuesBefore` | `continues-before` | `boolean`                | `false` | Marks a segment continued from an earlier day           |
+| `continuesAfter`  | `continues-after`  | `boolean`                | `false` | Marks a segment that continues into a later day         |
 
 Slots: default (wins over `event.title` for custom content).
 
@@ -321,9 +329,12 @@ Events: none. Interaction and validation belong to `lm-scheduler`.
 Presentational availability element. It renders the slot label and availability
 state for one controlled slot.
 
-| Property | Type                    | Default | Description                      |
-| -------- | ----------------------- | ------- | -------------------------------- |
-| `slot`   | `SchedulerSlot \| null` | `null`  | Controlled slot object to render |
+| Property   | Attribute   | Type                    | Default | Description                                            |
+| ---------- | ----------- | ----------------------- | ------- | ------------------------------------------------------ |
+| `slot`     | —           | `SchedulerSlot \| null` | `null`  | Controlled slot object to render                       |
+| `locale`   | `locale`    | `string`                | active  | BCP 47 locale override for the time and status summary |
+| `timeZone` | `time-zone` | `string`                | system  | IANA display time zone for the time summary            |
+| `cues`     | `cues`      | `boolean`               | `false` | Adds a non-color pattern cue paired with the slot tone |
 
 Slots: default (wins over `slot.title` for custom content).
 
@@ -353,6 +364,8 @@ Events: none. Interaction and validation belong to `lm-scheduler`.
 | `--lm-scheduler-slot-pending`       | Pending slot accent                              |
 | `--lm-scheduler-selection-bg`       | Range selection preview background               |
 | `--lm-scheduler-now-color`          | Current-time marker color                        |
+| `--lm-scheduler-lane-header-height` | Resource lane heading row height                 |
+| `--lm-scheduler-all-day-row-height` | Height of one all-day packing row                |
 
 ## Pure utilities
 
@@ -536,12 +549,14 @@ property and programmatic assignments do not emit user events.
   (then longer duration, then id) with a documented visual offset; later events
   paint above earlier ones. The stagger is a visual treatment, not hidden
   content: every event remains focusable and present in the agenda alternative.
-- All-day and multi-day events use row packing in the all-day band regardless of
-  `overlapStrategy`. Timed events clip to each local day; events spanning
-  midnight continue in the next day.
+- All-day and multi-day events use row packing in the all-day band and month
+  week rows regardless of `overlapStrategy`; continuation segments keep
+  `continuesBefore` / `continuesAfter` cues and accessible labels. Timed events
+  clip to each local day; events spanning midnight continue in the next day.
 - Status and tone never rely on color alone: status text/icon and accessible
-  names always carry the meaning, and an opt-in non-color cue is paired with
-  the tone.
+  names always carry the meaning. Setting `cues` (on `lm-scheduler` or a piece)
+  opts into distinct non-color patterns paired with each tone across events,
+  resources and slots.
 
 ## Time zone and DST policy
 

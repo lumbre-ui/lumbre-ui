@@ -174,6 +174,15 @@ export default defineConfig({
         ),
         'row/index': fileURLToPath(new URL('./src/row/index.ts', import.meta.url)),
         'scheduler/index': fileURLToPath(new URL('./src/scheduler/index.ts', import.meta.url)),
+        'scheduler-event/index': fileURLToPath(
+          new URL('./src/scheduler-event/index.ts', import.meta.url),
+        ),
+        'scheduler-resource/index': fileURLToPath(
+          new URL('./src/scheduler-resource/index.ts', import.meta.url),
+        ),
+        'scheduler-slot/index': fileURLToPath(
+          new URL('./src/scheduler-slot/index.ts', import.meta.url),
+        ),
         'scrollbar/index': fileURLToPath(new URL('./src/scrollbar/index.ts', import.meta.url)),
         'select/index': fileURLToPath(new URL('./src/select/index.ts', import.meta.url)),
         'skeleton/index': fileURLToPath(new URL('./src/skeleton/index.ts', import.meta.url)),

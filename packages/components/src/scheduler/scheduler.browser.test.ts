@@ -53,6 +53,7 @@ function createScheduler(overrides: Partial<LmScheduler> = {}): LmScheduler {
   scheduler.events = events;
   scheduler.resources = resources;
   Object.assign(scheduler, overrides);
+  scheduler.style.setProperty('--lm-duration-fast', '0ms');
   main.append(scheduler);
   document.body.append(main);
   return scheduler;
@@ -244,5 +245,120 @@ describe('lm-scheduler in the browser', () => {
     expect(styles).toContain('Highlight');
     expect(styles).not.toContain('window.innerWidth');
     expect(styles).not.toContain('@media (max-width');
+  });
+  it('renders resource lanes, slots and all-day rows with pieces and stays axe clean', async () => {
+    const scheduler = createScheduler({
+      view: 'week',
+      date: '2026-12-20',
+      cues: true,
+      slots: [
+        {
+          id: 'slot-a',
+          start: '2026-12-20T09:00:00Z',
+          end: '2026-12-20T09:30:00Z',
+          resourceId: 'room-a',
+          status: 'available',
+        },
+        {
+          id: 'slot-b',
+          start: '2026-12-20T10:00:00Z',
+          end: '2026-12-20T10:30:00Z',
+          resourceId: 'room-b',
+          status: 'unavailable',
+          title: 'Maintenance',
+        },
+      ],
+    });
+    await scheduler.updateComplete;
+    const main = scheduler.parentElement;
+    const lanes = [
+      ...(scheduler.shadowRoot?.querySelectorAll<HTMLElement>('lm-scheduler-resource') ?? []),
+    ];
+    expect(lanes.length).toBe(14);
+    expect(scheduler.shadowRoot?.querySelectorAll('lm-scheduler-slot[data-slot-id]')).toHaveLength(
+      2,
+    );
+    expect(
+      scheduler.shadowRoot?.querySelectorAll('lm-scheduler-event[part="event"]').length,
+    ).toBeGreaterThanOrEqual(3);
+    expect(scheduler.shadowRoot?.querySelector('.all-day-rows')).not.toBeNull();
+    expect(scheduler.shadowRoot?.querySelector('.month-all-day-rows')).toBeNull();
+
+    const slotPiece = scheduler.shadowRoot?.querySelector<
+      HTMLElement & { updateComplete: Promise<unknown> }
+    >('lm-scheduler-slot[data-slot-id="slot-b"]');
+    await slotPiece?.updateComplete;
+    expect(slotPiece?.shadowRoot?.querySelector('[part="status"]')?.textContent).toContain(
+      'Unavailable',
+    );
+    expect(slotPiece?.shadowRoot?.querySelector('[part="base"]')?.hasAttribute('data-cues')).toBe(
+      true,
+    );
+    expect(scheduler.focusSlot('slot-a')).toBe(true);
+    expect(scheduler.focusEvent('morning')).toBe(true);
+
+    const eventPiece = scheduler.shadowRoot?.querySelector<
+      HTMLElement & { updateComplete: Promise<unknown> }
+    >('lm-scheduler-event[data-event-id="morning"]');
+    await eventPiece?.updateComplete;
+    const eventBase = eventPiece?.shadowRoot?.querySelector<HTMLElement>('[part="base"]');
+    if (!eventBase) throw new Error('Missing event piece base');
+    document.documentElement.dataset.lmTheme = 'light';
+    await scheduler.updateComplete;
+    const light = getComputedStyle(eventBase).backgroundColor;
+    document.documentElement.dataset.lmTheme = 'dark';
+    await scheduler.updateComplete;
+    const dark = getComputedStyle(eventBase).backgroundColor;
+    expect(dark).not.toBe(light);
+
+    for (const theme of ['light', 'dark'] as const) {
+      document.documentElement.dataset.lmTheme = theme;
+      await expectAxeClean();
+    }
+
+    scheduler.view = 'month';
+    await scheduler.updateComplete;
+    expect(scheduler.shadowRoot?.querySelectorAll('[part="month-day"]')).toHaveLength(42);
+    expect(
+      scheduler.shadowRoot?.querySelector('[part="month-day"] [part="month-all-day-rows"]'),
+    ).not.toBeNull();
+    await expectAxeClean();
+    expect(main).not.toBeNull();
+  });
+
+  it('mirrors resource lanes in RTL and keeps mobile week lanes within the viewport', async () => {
+    document.documentElement.dir = 'rtl';
+    setViewport('mobile');
+    const scheduler = createScheduler({
+      view: 'week',
+      date: '2026-12-20',
+      timeZone: 'UTC',
+      locale: 'en-US',
+      resources,
+      events,
+      slots: [
+        {
+          id: 'slot-a',
+          start: '2026-12-20T09:00:00Z',
+          end: '2026-12-20T09:30:00Z',
+          resourceId: 'room-a',
+          status: 'pending',
+        },
+      ],
+    });
+    scheduler.style.inlineSize = '320px';
+    await scheduler.updateComplete;
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    await scheduler.updateComplete;
+
+    const lanes = scheduler.shadowRoot?.querySelector<HTMLElement>('.day-lanes');
+    expect(lanes).not.toBeNull();
+    expect(getComputedStyle(lanes as HTMLElement).direction).toBe('rtl');
+    const scroll = scheduler.shadowRoot?.querySelector<HTMLElement>('.scroll');
+    expect(scroll?.scrollWidth ?? 0).toBeGreaterThan(scroll?.clientWidth ?? 0);
+    expect(scheduler.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth + 1);
+    expect(scheduler.shadowRoot?.querySelector('[part="resource"]')).not.toBeNull();
+    expect(scheduler.shadowRoot?.querySelector('[part="slot"]')).not.toBeNull();
+    await expectAxeClean();
   });
 });

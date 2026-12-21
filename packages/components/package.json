@@ -89,6 +89,9 @@
     "./dist/relative-time/index.js",
     "./dist/row/index.js",
     "./dist/scheduler/index.js",
+    "./dist/scheduler-event/index.js",
+    "./dist/scheduler-resource/index.js",
+    "./dist/scheduler-slot/index.js",
     "./dist/scrollbar/index.js",
     "./dist/select/index.js",
     "./dist/skeleton/index.js",
@@ -443,6 +446,18 @@
     "./scheduler": {
       "types": "./dist/scheduler/index.d.ts",
       "import": "./dist/scheduler/index.js"
+    },
+    "./scheduler-event": {
+      "types": "./dist/scheduler-event/index.d.ts",
+      "import": "./dist/scheduler-event/index.js"
+    },
+    "./scheduler-resource": {
+      "types": "./dist/scheduler-resource/index.d.ts",
+      "import": "./dist/scheduler-resource/index.js"
+    },
+    "./scheduler-slot": {
+      "types": "./dist/scheduler-slot/index.d.ts",
+      "import": "./dist/scheduler-slot/index.js"
     },
     "./scrollbar": {
       "types": "./dist/scrollbar/index.d.ts",
