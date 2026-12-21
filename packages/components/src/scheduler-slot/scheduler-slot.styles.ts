@@ -135,6 +135,11 @@ export const schedulerSlotStyles = css`
       );
   }
 
+  .base[data-selected] {
+    outline: 2px solid var(--lm-color-focus, #4666e0);
+    outline-offset: -2px;
+  }
+
   .label {
     display: block;
     flex: 1 1 auto;
@@ -191,6 +196,11 @@ export const schedulerSlotStyles = css`
 
     .base[data-status='pending'] {
       border-style: dotted;
+    }
+
+    .base[data-selected] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
   }
 `;

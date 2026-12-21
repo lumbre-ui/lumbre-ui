@@ -1238,6 +1238,46 @@
   <source>Available</source>
   <target state="translated">Disponible</target>
 </trans-unit>
+<trans-unit id="scheduler.selectionRejected">
+  <source>Selection rejected</source>
+  <target state="translated">Selección rechazada</target>
+</trans-unit>
+<trans-unit id="scheduler.selected">
+  <source>Selected</source>
+  <target state="translated">Seleccionado</target>
+</trans-unit>
+<trans-unit id="scheduler.openRejected">
+  <source>Open request rejected</source>
+  <target state="translated">Apertura rechazada</target>
+</trans-unit>
+<trans-unit id="scheduler.openRequested">
+  <source>Editor requested</source>
+  <target state="translated">Editor solicitado</target>
+</trans-unit>
+<trans-unit id="scheduler.created">
+  <source>Created</source>
+  <target state="translated">Creado</target>
+</trans-unit>
+<trans-unit id="scheduler.resized">
+  <source>Resized</source>
+  <target state="translated">Redimensionado</target>
+</trans-unit>
+<trans-unit id="scheduler.resourceChanged">
+  <source>Resource changed</source>
+  <target state="translated">Recurso cambiado</target>
+</trans-unit>
+<trans-unit id="scheduler.moved">
+  <source>Moved</source>
+  <target state="translated">Movido</target>
+</trans-unit>
+<trans-unit id="scheduler.changeRejected">
+  <source>Change rejected</source>
+  <target state="translated">Cambio rechazado</target>
+</trans-unit>
+<trans-unit id="scheduler.interactionCanceled">
+  <source>Interaction canceled</source>
+  <target state="translated">Interacción cancelada</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

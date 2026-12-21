@@ -45,6 +45,7 @@ export class LmSchedulerSlot extends LumbreElement {
     locale: { type: String },
     timeZone: { attribute: 'time-zone', type: String },
     cues: { type: Boolean, reflect: true },
+    selected: { type: Boolean, reflect: true },
   };
 
   /**
@@ -60,6 +61,8 @@ export class LmSchedulerSlot extends LumbreElement {
   declare timeZone: string;
   /** Adds non-color pattern cues paired with the slot tone. */
   declare cues: boolean;
+  /** Reflects selection styling and state. */
+  declare selected: boolean;
 
   constructor() {
     super();
@@ -67,6 +70,7 @@ export class LmSchedulerSlot extends LumbreElement {
     this.locale = '';
     this.timeZone = '';
     this.cues = false;
+    this.selected = false;
     enableLocaleUpdates(this);
   }
 
@@ -107,10 +111,12 @@ export class LmSchedulerSlot extends LumbreElement {
         class="base"
         role="group"
         aria-label=${this.accessibleLabel(slot)}
+        aria-current=${this.selected ? 'true' : nothing}
         data-status=${status}
         data-tone=${tone}
         ?data-tone-explicit=${explicitTone}
         ?data-cues=${this.cues}
+        ?data-selected=${this.selected}
         style=${style}
       >
         <span part="label" class="label"><slot>${title}</slot></span>

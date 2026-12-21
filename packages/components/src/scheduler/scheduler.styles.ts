@@ -366,6 +366,63 @@ export const schedulerStyles = css`
     );
   }
 
+  .selection-preview {
+    position: absolute;
+    z-index: 0;
+    inset-inline: 0;
+    border: 1px solid var(--lm-color-accent, #4666e0);
+    border-radius: var(--lm-radius-sm, 0.375rem);
+    background: var(--lm-scheduler-selection-bg, var(--lm-color-accent-soft, #e7ecff));
+    opacity: 0.7;
+    pointer-events: none;
+  }
+
+  .selection-preview.selection-active {
+    z-index: 3;
+    border-style: dashed;
+    box-shadow: inset 0 0 0 1px var(--lm-color-accent, #4666e0);
+    opacity: 0.9;
+  }
+
+  lm-scheduler-event[data-previewing],
+  lm-scheduler-slot[data-previewing] {
+    opacity: 0.55;
+  }
+
+  :host([interactive]) lm-scheduler-event.event-block {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  :host([interactive]) lm-scheduler-slot.slot-block {
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  :host([interactive]) .day-body {
+    cursor: cell;
+    touch-action: none;
+  }
+
+  :host([data-interacting]) {
+    user-select: none;
+  }
+
+  :host([data-interacting]) lm-scheduler-event.event-block {
+    cursor: grabbing;
+  }
+
+  lm-scheduler-event:focus-visible,
+  lm-scheduler-slot:focus-visible,
+  .day-body:focus-visible {
+    outline: 2px solid var(--lm-color-focus, #4666e0);
+    outline-offset: -2px;
+  }
+
+  :host([interactive]) .agenda-row[data-selected] {
+    background: var(--lm-scheduler-selection-bg, var(--lm-color-accent-soft, #e7ecff));
+  }
+
   lm-scheduler-event.event {
     min-inline-size: 0;
     overflow: hidden;
@@ -616,8 +673,22 @@ export const schedulerStyles = css`
       color: Highlight;
     }
 
+    .selection-preview {
+      border-color: Highlight;
+      background: transparent;
+      forced-color-adjust: none;
+    }
+
     .view-button[aria-pressed='true'],
     .month-day[aria-current='date'] {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
+    lm-scheduler-event:focus-visible,
+    lm-scheduler-slot:focus-visible,
+    .day-body:focus-visible,
+    .selection-preview {
       outline: 2px solid Highlight;
       outline-offset: -2px;
     }

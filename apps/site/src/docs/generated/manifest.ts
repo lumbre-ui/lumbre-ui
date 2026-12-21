@@ -12606,7 +12606,7 @@ export const components: ComponentDoc[] = [
         "name": "interactive",
         "type": "boolean",
         "default": "false",
-        "description": "Enables optional interaction gestures in later phases."
+        "description": "Enables optional pointer, touch and keyboard interactions."
       },
       {
         "name": "label",
@@ -12692,7 +12692,7 @@ export const components: ComponentDoc[] = [
         "name": "interactive",
         "type": "boolean",
         "default": "false",
-        "description": "Enables optional interaction gestures in later phases."
+        "description": "Enables optional pointer, touch and keyboard interactions."
       },
       {
         "name": "label",
@@ -12798,6 +12798,24 @@ export const components: ComponentDoc[] = [
       }
     ],
     "events": [
+      {
+        "name": "lm-schedule-change",
+        "type": "",
+        "default": "",
+        "description": "Cancelable create, move, resize or resource proposal."
+      },
+      {
+        "name": "lm-schedule-open",
+        "type": "",
+        "default": "",
+        "description": "Cancelable request to open an event, slot or range in an editor."
+      },
+      {
+        "name": "lm-schedule-select",
+        "type": "",
+        "default": "",
+        "description": "Cancelable selection of an event, slot or range."
+      },
       {
         "name": "lm-scheduler-date-change",
         "type": "",
@@ -12945,6 +12963,12 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "A rendered resource lane."
+      },
+      {
+        "name": "selection",
+        "type": "",
+        "default": "",
+        "description": "Selection, create, move and resize preview overlay."
       },
       {
         "name": "slot",
@@ -13155,6 +13179,12 @@ export const components: ComponentDoc[] = [
         "description": "Adds non-color pattern cues paired with the event tone."
       },
       {
+        "name": "interactive",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows optional resize handles used by interactive schedulers."
+      },
+      {
         "name": "locale",
         "type": "string",
         "default": "''",
@@ -13199,6 +13229,12 @@ export const components: ComponentDoc[] = [
         "description": "Controlled event object to render; treated as read-only."
       },
       {
+        "name": "interactive",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows optional resize handles used by interactive schedulers."
+      },
+      {
         "name": "locale",
         "type": "string",
         "default": "''",
@@ -13232,6 +13268,18 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "The event surface."
+      },
+      {
+        "name": "handle-end",
+        "type": "",
+        "default": "",
+        "description": "Optional bottom resize handle when `interactive` is set."
+      },
+      {
+        "name": "handle-start",
+        "type": "",
+        "default": "",
+        "description": "Optional top resize handle when `interactive` is set."
       },
       {
         "name": "meta",
@@ -13417,6 +13465,12 @@ export const components: ComponentDoc[] = [
         "description": "BCP 47 locale override for the time and status summary."
       },
       {
+        "name": "selected",
+        "type": "boolean",
+        "default": "false",
+        "description": "Reflects selection styling and state."
+      },
+      {
         "name": "time-zone",
         "type": "string",
         "default": "''",
@@ -13435,6 +13489,12 @@ export const components: ComponentDoc[] = [
         "type": "string",
         "default": "''",
         "description": "BCP 47 locale override for the time and status summary."
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "default": "false",
+        "description": "Reflects selection styling and state."
       },
       {
         "name": "slot",
