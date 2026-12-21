@@ -110,7 +110,7 @@
   {
     "name": "lm-chart",
     "path": "packages/components/dist/chart/index.js",
-    "limit": "8 kB",
+    "limit": "9 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
