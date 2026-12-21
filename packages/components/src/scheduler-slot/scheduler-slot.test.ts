@@ -85,9 +85,9 @@ describe('lm-scheduler-slot', () => {
       'neutral',
     );
     expect(
-      pending.shadowRoot?.querySelector<HTMLElement>('[part="base"]')?.hasAttribute(
-        'data-tone-explicit',
-      ),
+      pending.shadowRoot
+        ?.querySelector<HTMLElement>('[part="base"]')
+        ?.hasAttribute('data-tone-explicit'),
     ).toBe(true);
     expect(pending.shadowRoot?.querySelector('[part="status"]')?.textContent).toContain('Pending');
     expect(pending.shadowRoot?.querySelector('[part="status"]')?.textContent).toContain('…');
@@ -130,6 +130,21 @@ describe('lm-scheduler-slot', () => {
     await element.updateComplete;
     const labelSlot = element.shadowRoot?.querySelector<HTMLSlotElement>('[part="label"] slot');
     expect(labelSlot?.assignedElements()[0]).toBe(custom);
+  });
+
+  it('reflects selected state through markup and current semantics', async () => {
+    const element = createSlot({ slot });
+    await element.updateComplete;
+    const base = element.shadowRoot?.querySelector<HTMLElement>('[part="base"]');
+    expect(element.hasAttribute('selected')).toBe(false);
+    expect(base?.hasAttribute('data-selected')).toBe(false);
+    expect(base?.getAttribute('aria-current')).toBeNull();
+
+    element.selected = true;
+    await element.updateComplete;
+    expect(element.hasAttribute('selected')).toBe(true);
+    expect(base?.hasAttribute('data-selected')).toBe(true);
+    expect(base?.getAttribute('aria-current')).toBe('true');
   });
 
   it('applies color cues, validates colors and handles missing data', async () => {

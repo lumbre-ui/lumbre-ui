@@ -31,6 +31,8 @@ import { schedulerEventStyles } from './scheduler-event.styles.js';
  * @part time - The localized time or all-day summary.
  * @part status - The status cue and localized status text.
  * @part meta - The row containing time and status.
+ * @part handle-start - Optional top resize handle when `interactive` is set.
+ * @part handle-end - Optional bottom resize handle when `interactive` is set.
  *
  * @cssprop --lm-scheduler-event-bg - Event background.
  * @cssprop --lm-scheduler-event-fg - Event text color.
@@ -44,6 +46,7 @@ export class LmSchedulerEvent extends LumbreElement {
   static properties = {
     event: { attribute: false },
     selected: { type: Boolean, reflect: true },
+    interactive: { type: Boolean, reflect: true },
     locale: { type: String },
     timeZone: { attribute: 'time-zone', type: String },
     cues: { type: Boolean, reflect: true },
@@ -55,6 +58,8 @@ export class LmSchedulerEvent extends LumbreElement {
   declare event: SchedulerEvent | null;
   /** Reflects selection styling and state. */
   declare selected: boolean;
+  /** Shows optional resize handles used by interactive schedulers. */
+  declare interactive: boolean;
   /** BCP 47 locale override for the time and status summary. */
   declare locale: string;
   /** IANA display time zone used for the time summary. */
@@ -70,6 +75,7 @@ export class LmSchedulerEvent extends LumbreElement {
     super();
     this.event = null;
     this.selected = false;
+    this.interactive = false;
     this.locale = '';
     this.timeZone = '';
     this.cues = false;
@@ -129,6 +135,24 @@ export class LmSchedulerEvent extends LumbreElement {
             <span class="status-text">${statusLabel}</span>
           </span>
         </span>
+        ${
+          this.interactive
+            ? html`
+                <span
+                  part="handle-start"
+                  class="handle handle-start"
+                  data-scheduler-handle="start"
+                  aria-hidden="true"
+                ></span>
+                <span
+                  part="handle-end"
+                  class="handle handle-end"
+                  data-scheduler-handle="end"
+                  aria-hidden="true"
+                ></span>
+              `
+            : nothing
+        }
       </div>
     `;
   }

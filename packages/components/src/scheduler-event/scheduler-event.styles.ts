@@ -21,6 +21,7 @@ export const schedulerEventStyles = css`
   }
 
   .base {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.0625rem;
@@ -194,7 +195,48 @@ export const schedulerEventStyles = css`
     line-height: 1;
   }
 
+  .handle {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 1;
+    block-size: 0.5rem;
+    cursor: ns-resize;
+    touch-action: none;
+  }
+
+  .handle-start {
+    inset-block-start: 0;
+  }
+
+  .handle-end {
+    inset-block-end: 0;
+  }
+
+  .handle::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: 1.5rem;
+    block-size: 2px;
+    border-radius: var(--lm-radius-full, 999px);
+    background: currentColor;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+
+  .base:hover .handle::after,
+  .base[data-selected] .handle::after,
+  .base:focus-within .handle::after {
+    opacity: 0.55;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
+    .handle::after {
+      transition: opacity var(--lm-duration-fast, 120ms)
+        var(--lm-easing, cubic-bezier(0.2, 0, 0, 1));
+    }
+
     .base {
       transition:
         background-color var(--lm-duration-fast, 120ms) var(--lm-easing, cubic-bezier(0.2, 0, 0, 1)),
@@ -223,6 +265,10 @@ export const schedulerEventStyles = css`
     .base[data-selected] {
       outline: 2px solid Highlight;
       outline-offset: -2px;
+    }
+
+    .handle::after {
+      background: Highlight;
     }
 
     .time {

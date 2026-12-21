@@ -11,5 +11,8 @@ export const Scheduler = createComponent({
   events: {
     onLmSchedulerViewChange: 'lm-scheduler-view-change',
     onLmSchedulerDateChange: 'lm-scheduler-date-change',
+    onLmScheduleSelect: 'lm-schedule-select',
+    onLmScheduleOpen: 'lm-schedule-open',
+    onLmScheduleChange: 'lm-schedule-change',
   },
 });

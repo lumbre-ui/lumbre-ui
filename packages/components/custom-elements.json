@@ -41763,6 +41763,14 @@
             {
               "description": "The row containing time and status.",
               "name": "meta"
+            },
+            {
+              "description": "Optional top resize handle when `interactive` is set.",
+              "name": "handle-start"
+            },
+            {
+              "description": "Optional bottom resize handle when `interactive` is set.",
+              "name": "handle-end"
             }
           ],
           "slots": [
@@ -41792,6 +41800,18 @@
               "description": "Reflects selection styling and state.",
               "default": "false",
               "attribute": "selected",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "interactive",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows optional resize handles used by interactive schedulers.",
+              "default": "false",
+              "attribute": "interactive",
               "reflects": true
             },
             {
@@ -41881,6 +41901,15 @@
               "description": "Reflects selection styling and state.",
               "default": "false",
               "fieldName": "selected"
+            },
+            {
+              "name": "interactive",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows optional resize handles used by interactive schedulers.",
+              "default": "false",
+              "fieldName": "interactive"
             },
             {
               "name": "locale",
@@ -42216,6 +42245,18 @@
             },
             {
               "kind": "field",
+              "name": "selected",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Reflects selection styling and state.",
+              "default": "false",
+              "attribute": "selected",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "resolvedLocale",
               "type": {
                 "text": "string"
@@ -42269,6 +42310,15 @@
               "description": "Adds non-color pattern cues paired with the slot tone.",
               "default": "false",
               "fieldName": "cues"
+            },
+            {
+              "name": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Reflects selection styling and state.",
+              "default": "false",
+              "fieldName": "selected"
             }
           ],
           "superclass": {
@@ -45852,6 +45902,10 @@
               "name": "slot"
             },
             {
+              "description": "Selection, create, move and resize preview overlay.",
+              "name": "selection"
+            },
+            {
               "description": "Current-time marker.",
               "name": "now"
             },
@@ -46081,7 +46135,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Enables optional interaction gestures in later phases.",
+              "description": "Enables optional pointer, touch and keyboard interactions.",
               "default": "false",
               "attribute": "interactive",
               "reflects": true
@@ -46143,6 +46197,77 @@
               },
               "privacy": "private",
               "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "focusKey",
+              "type": {
+                "text": "string | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "selectedTarget",
+              "type": {
+                "text": "SchedulerTarget | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "selectedRangeOverlay",
+              "type": {
+                "text": "RangeOverlay | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "preview",
+              "type": {
+                "text": "InteractionPreview | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "pointerInteraction",
+              "type": {
+                "text": "PointerInteraction | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "pendingFocus",
+              "type": {
+                "text": "{ eventId?: string; slotId?: string; focusKey?: string } | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "suppressNextClick",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "suppressTimer",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "private"
             },
             {
               "kind": "field",
@@ -46219,6 +46344,15 @@
             {
               "kind": "field",
               "name": "resolvedScrollHour",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "resolvedSnapMinutes",
               "type": {
                 "text": "number"
               },
@@ -46691,6 +46825,1098 @@
             },
             {
               "kind": "method",
+              "name": "canonicalInstant",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "eventById",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "SchedulerEvent | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string | undefined"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "slotById",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "SchedulerSlot | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string | undefined"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "bodyFocusKey",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "day",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "laneIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "eventFocusKey",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "day",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "laneIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "slotFocusKey",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "slot",
+                  "type": {
+                    "text": "SchedulerSlot"
+                  }
+                },
+                {
+                  "name": "day",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "laneIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "rowFocusKey",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "isEventSelected",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "isSlotSelected",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "slot",
+                  "type": {
+                    "text": "SchedulerSlot"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "renderSelectionOverlay",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "overlay",
+                  "type": {
+                    "text": "RangeOverlay"
+                  }
+                },
+                {
+                  "name": "active",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "isRtl",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "announce",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "clearInteractionState",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "focusableItems",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLElement[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "syncRovingTabStops",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "focusElement",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "node",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "reveal",
+                  "default": "true"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "flushPendingFocus",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "pathElements",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLElement[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "resolveTargetFromPath",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{\n    kind: 'event' | 'slot' | 'body';\n    eventHost?: HTMLElement;\n    slotHost?: HTMLElement;\n    body?: HTMLElement;\n    handle?: 'start' | 'end';\n  } | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "path",
+                  "type": {
+                    "text": "readonly HTMLElement[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "pointerSource",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "'pointer' | 'touch'"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "capturePointer",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "pointerId",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "releasePointer",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "pointerId",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "suppressClick",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "pointerMinute",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "clientY",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "body",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "mode",
+                  "default": "'round'",
+                  "type": {
+                    "text": "'floor' | 'round'"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "bodyAtPoint",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLElement | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "clientX",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "clientY",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "eventTimeMetrics",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{\n    startMs: number;\n    endMs: number;\n    durationMs: number;\n    durationMinutes: number;\n    startDate: string;\n    startMinutes: number;\n  } | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "makeRangeTarget",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "SchedulerRangeTarget | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "day",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "startMinutes",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "endMinutes",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "resourceId",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "rangeOverlayFromTarget",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "RangeOverlay | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "SchedulerRangeTarget"
+                  }
+                },
+                {
+                  "name": "fallbackDay",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "fallbackLaneIndex",
+                  "optional": true,
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "fallbackMinutes",
+                  "optional": true,
+                  "type": {
+                    "text": "{ start: number; end: number }"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "selectionLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "selection",
+                  "type": {
+                    "text": "SchedulerSelection"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "targetLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "SchedulerTarget"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "emitSelection",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "SchedulerTarget"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "SchedulerInteractionSource"
+                  }
+                },
+                {
+                  "name": "focusTarget",
+                  "optional": true,
+                  "type": {
+                    "text": "HTMLElement | null"
+                  }
+                },
+                {
+                  "name": "overlay",
+                  "optional": true,
+                  "type": {
+                    "text": "RangeOverlay | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "emitOpen",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "SchedulerTarget"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "SchedulerInteractionSource"
+                  }
+                },
+                {
+                  "name": "focusTarget",
+                  "optional": true,
+                  "type": {
+                    "text": "HTMLElement | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "changeAnnouncement",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "preview",
+                  "type": {
+                    "text": "InteractionPreview"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "emitChangePreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "preview",
+                  "type": {
+                    "text": "InteractionPreview"
+                  }
+                },
+                {
+                  "name": "focusTarget",
+                  "optional": true,
+                  "type": {
+                    "text": "HTMLElement | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "createMovePreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "InteractionPreview | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "interaction",
+                  "type": {
+                    "text": "PointerInteraction"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "clientX",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "clientY",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "createResizePreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "InteractionPreview | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "interaction",
+                  "type": {
+                    "text": "PointerInteraction"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "edge",
+                  "type": {
+                    "text": "'start' | 'end'"
+                  }
+                },
+                {
+                  "name": "clientY",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "buildResizePreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "InteractionPreview | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "metrics",
+                  "type": {
+                    "text": "NonNullable<ReturnType<LmScheduler['eventTimeMetrics']>>"
+                  }
+                },
+                {
+                  "name": "edge",
+                  "type": {
+                    "text": "'start' | 'end'"
+                  }
+                },
+                {
+                  "name": "deltaMinutes",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "{\n      source: SchedulerInteractionSource;\n      day: string;\n      laneIndex: number;\n    }"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "createCreatePreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "InteractionPreview | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "day",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "laneIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "resourceId",
+                  "type": {
+                    "text": "string | undefined"
+                  }
+                },
+                {
+                  "name": "start",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "end",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "SchedulerInteractionSource"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "createKeyboardMovePreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "InteractionPreview | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "deltaMinutes",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "{\n      day: string;\n      laneIndex: number;\n      deltaDays?: number;\n      resourceId?: string;\n      changeResource?: boolean;\n    }"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "createKeyboardResizePreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "InteractionPreview | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "edge",
+                  "type": {
+                    "text": "'start' | 'end'"
+                  }
+                },
+                {
+                  "name": "deltaMinutes",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "{ day: string; laneIndex: number }"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "keyboardRangeTarget",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{\n    target: SchedulerRangeTarget;\n    overlay: RangeOverlay;\n  } | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "body",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "pointerRangeTarget",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{\n    target: SchedulerRangeTarget;\n    overlay: RangeOverlay;\n    laneIndex: number;\n  } | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "body",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "clientY",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "handlePointerDown",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handlePointerMove",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handlePointerUp",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handlePointerCancel",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleLostPointerCapture",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "cancelPointerInteraction",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "handleClick",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleDoubleClick",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleFocusIn",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "moveFocus",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "current",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "handleKeyDown",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "handleEventAltArrow",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                },
+                {
+                  "name": "controlled",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "item",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "path",
+                  "type": {
+                    "text": "readonly HTMLElement[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "renderHeader",
               "privacy": "private"
             },
@@ -46718,7 +47944,7 @@
                 {
                   "name": "options",
                   "type": {
-                    "text": "{\n      day: string;\n      className: string;\n      style?: string;\n      continuesBefore?: boolean;\n      continuesAfter?: boolean;\n    }"
+                    "text": "{\n      day: string;\n      className: string;\n      style?: string;\n      laneIndex?: number;\n      timed?: boolean;\n      startMinutes?: number;\n      continuesBefore?: boolean;\n      continuesAfter?: boolean;\n    }"
                   }
                 }
               ]
@@ -46745,6 +47971,14 @@
                   "type": {
                     "text": "string"
                   }
+                },
+                {
+                  "name": "laneIndex",
+                  "default": "0"
+                },
+                {
+                  "name": "startMinutes",
+                  "default": "0"
                 }
               ]
             },
@@ -46764,6 +47998,10 @@
                   "type": {
                     "text": "string"
                   }
+                },
+                {
+                  "name": "laneIndex",
+                  "default": "0"
                 }
               ]
             },
@@ -46820,6 +48058,18 @@
             {
               "description": "Emitted when internal navigation changes the date/range.",
               "name": "lm-scheduler-date-change"
+            },
+            {
+              "description": "Cancelable selection of an event, slot or range.",
+              "name": "lm-schedule-select"
+            },
+            {
+              "description": "Cancelable request to open an event, slot or range in an editor.",
+              "name": "lm-schedule-open"
+            },
+            {
+              "description": "Cancelable create, move, resize or resource proposal.",
+              "name": "lm-schedule-change"
             }
           ],
           "attributes": [
@@ -46927,7 +48177,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Enables optional interaction gestures in later phases.",
+              "description": "Enables optional pointer, touch and keyboard interactions.",
               "default": "false",
               "fieldName": "interactive"
             },

@@ -3,11 +3,11 @@
 Status: **guide**.
 
 > **Implementation status:** the `<lm-scheduler>` container, resource lanes,
-> event/slot pieces and contract types are published (see
-> [Scheduler](../components/scheduler.md)). Optional cancelable interaction
-> events (`lm-schedule-select`, `lm-schedule-open` and `lm-schedule-change`) and
-> the editor flow below are deferred to the interaction phase; the markup and
-> integration examples describe the target composition.
+> event/slot pieces, contract types and optional cancelable interaction events
+> (`lm-schedule-select`, `lm-schedule-open` and `lm-schedule-change`) are
+> published (see [Scheduler](../components/scheduler.md)). The editor flow below
+> is the supported host-side composition for popover, drawer and dialog
+> overlays; `lm-scheduler` never owns or persists the editor or model itself.
 
 [`lm-scheduler`](../components/scheduler.md) renders the controlled schedule and
 emits cancelable interaction requests. It does not own an editor, a form model
@@ -187,9 +187,14 @@ pickers and submit date-only `YYYY-MM-DD` values with an exclusive end date.
 
 ## 4. Opening the editor
 
-Listen to the cancelable scheduler events. `lm-schedule-select` handles a click,
-tap or `Space`; `lm-schedule-open` handles `Enter`, double-click or an explicit
-open action; drag-create and move/resize emit `lm-schedule-change`.
+Listen to the cancelable scheduler events on an `interactive` scheduler.
+`lm-schedule-select` handles clicks, taps, empty-grid point selection and
+`Space`; `lm-schedule-open` handles `Enter`, double-click or an explicit open
+action; pointer/touch drags for move, resize, resource change and drag-create
+and the `Alt+Arrow` / `Alt+Shift+Arrow` keyboard equivalents emit
+`lm-schedule-change`. All three events carry `source` (`pointer`, `touch`,
+`keyboard` or `api`) and are cancelable; `Escape` or `pointercancel` cancels an
+active preview without emitting a change.
 
 ```ts
 const scheduler = document.querySelector('lm-scheduler');
@@ -329,8 +334,13 @@ restoration rule.
 - Use the overlay's own adaptive presentation (`lm-popover` `auto` → sheet on
   mobile, `lm-dialog layout="task"` → fullscreen) instead of a `mobile` prop.
 - Keep all actions available by keyboard: selection uses `Space`, opening uses
-  `Enter`, and move/resize use the documented `Alt+Arrow` / `Alt+Shift+Arrow`
-  equivalents. Dragging is never the only path to move, resize or create.
+  `Enter`, move uses `Alt+ArrowUp/Down` on a focused timed event (with
+  `Alt+ArrowLeft/Right` changing resource lane when multiple lanes exist or the
+  day otherwise), and resize uses `Alt+Shift+ArrowUp/Left` for the start edge
+  and `Alt+Shift+ArrowDown/Right` for the end edge. All-day events move or
+  resize by date. Dragging is never the only path to move, resize or change
+  resource; the scheduler announces accepted/rejected proposals and restores
+  focus by event or slot id.
 - Every picker keeps its own accessible name, keyboard model and
   `lm-change`/`lm-open`/`lm-close` events; wire their values into the host draft
   rather than reading shadow DOM internals.
@@ -339,7 +349,12 @@ restoration rule.
 - Keep layout in logical properties so toolbar, lanes and forms mirror in RTL;
   verify `forced-colors`, `prefers-reduced-motion` and text zoom.
 - The scheduler's agenda view remains the semantic alternative to the grid, so
-  the same events and actions can be verified without pointer interaction.
+  the same events, selection and edit actions can be verified without pointer
+  interaction. Interactive grid items use one roving tab stop, labeled day/lane
+  lists, touch-friendly pointers and `Escape`/`pointercancel` cancellation.
+- Verify `forced-colors`, `prefers-reduced-motion` and RTL with the same
+  keyboard-only flow: horizontal `Alt+Arrow` movement mirrors in RTL and
+  selection previews remain visible through system highlight colors.
 
 ## Related
 

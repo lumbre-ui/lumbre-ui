@@ -104,6 +104,23 @@ describe('lm-scheduler-event', () => {
     );
   });
 
+  it('renders resize handles only when interactive', async () => {
+    const element = createEvent({ event });
+    await element.updateComplete;
+    expect(element.hasAttribute('interactive')).toBe(false);
+    expect(element.shadowRoot?.querySelector('[data-scheduler-handle]')).toBeNull();
+
+    element.interactive = true;
+    await element.updateComplete;
+    expect(element.hasAttribute('interactive')).toBe(true);
+    const start = element.shadowRoot?.querySelector<HTMLElement>('[part="handle-start"]');
+    const end = element.shadowRoot?.querySelector<HTMLElement>('[part="handle-end"]');
+    expect(start?.dataset.schedulerHandle).toBe('start');
+    expect(end?.dataset.schedulerHandle).toBe('end');
+    expect(start?.getAttribute('aria-hidden')).toBe('true');
+    expect(end?.getAttribute('aria-hidden')).toBe('true');
+  });
+
   it('localizes status and all-day labels, and composes custom default content', async () => {
     await configureLumbreLocalization({ locale: 'es' });
     const element = createEvent({
