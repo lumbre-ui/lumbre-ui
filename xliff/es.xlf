@@ -1121,6 +1121,7 @@
 <trans-unit id="chart.finance.baseline">
   <source>Baseline</source>
   <target state="translated">Línea base</target>
+</trans-unit>
 <trans-unit id="kanban.column.label">
   <source>Column</source>
   <target state="translated">Columna</target>
