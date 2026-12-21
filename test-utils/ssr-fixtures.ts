@@ -104,6 +104,13 @@ const templates: Record<string, TemplateResult> = {
     .value=${{ src: 'photo.png', alt: 'Team photo' }}
   ></lm-image-editor>`,
   input: html`<lm-input label="Name" name="name" value="Ada"></lm-input>`,
+  kanban: html`<lm-kanban label="Project board">
+    <lm-column value="todo" label="To do" collapsible>
+      <lm-card value="a" label="Alpha"><p>Alpha task</p></lm-card>
+      <lm-card value="b" label="Beta"><p>Beta task</p></lm-card>
+    </lm-column>
+    <lm-column value="done" label="Done" collapsed></lm-column>
+  </lm-kanban>`,
   keyboard: html`<lm-keyboard label="Keyboard"
     ><lm-keyboard-key value="a" label="A"></lm-keyboard-key
     ><lm-keyboard-key value="b" label="B"></lm-keyboard-key
@@ -146,6 +153,13 @@ const templates: Record<string, TemplateResult> = {
     ><lm-radio value="a">A</lm-radio><lm-radio value="b">B</lm-radio></lm-radio-group
   >`,
   'relative-time': html`<lm-relative-time date="2024-01-01T00:00:00Z"></lm-relative-time>`,
+  scheduler: html`<lm-scheduler
+    label="Schedule"
+    view="week"
+    date="2020-01-15"
+    time-zone="UTC"
+    locale="en-US"
+  ></lm-scheduler>`,
   scrollbar: html`<lm-scrollbar label="Log"><p>Entry</p></lm-scrollbar>`,
   select: html`<lm-select label="Plan" name="plan"
     ><option value="a">A</option>

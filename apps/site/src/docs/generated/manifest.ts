@@ -1349,9 +1349,33 @@ export const components: ComponentDoc[] = [
   {
     "tagName": "lm-card",
     "name": "LmCard",
-    "summary": "Content surface with optional media, header and footer regions.",
-    "description": "A surface that groups related content.\n\nUse the default slot for the body and the optional `media`, `header` and\n`footer` slots for the other regions. Cards do not add heading semantics:\nchoose the right heading level inside the slotted content.",
+    "summary": "Content surface with optional media, header, actions and footer regions and kanban states.",
+    "description": "A surface that groups related content.\n\nUse the default slot for the body and the optional `media`, `header`,\n`actions` and `footer` slots for the other regions. Inside `lm-kanban`, the\ncard also exposes its `value`, `label`, `disabled`, `selected` and `dragging`\nstates and the built-in drag handle. Cards do not add heading semantics:\nchoose the right heading level inside the slotted content.",
     "attributes": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "default": "false",
+        "description": "Disables the card in `lm-kanban`."
+      },
+      {
+        "name": "drag-handle",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the built-in drag handle. `lm-kanban` enables it on its cards."
+      },
+      {
+        "name": "dragging",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the card is being dragged. Managed by `lm-kanban`."
+      },
+      {
+        "name": "hasActions",
+        "type": "boolean",
+        "default": "false",
+        "description": ""
+      },
       {
         "name": "hasFooter",
         "type": "boolean",
@@ -1371,6 +1395,24 @@ export const components: ComponentDoc[] = [
         "description": ""
       },
       {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible card name fallback."
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the card is visually marked as the current card."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "default": "''",
+        "description": "Stable card identifier used by `lm-kanban` events."
+      },
+      {
         "name": "variant",
         "type": "CardVariant",
         "default": "'default'",
@@ -1378,6 +1420,48 @@ export const components: ComponentDoc[] = [
       }
     ],
     "properties": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "default": "false",
+        "description": "Disables the card in `lm-kanban`."
+      },
+      {
+        "name": "dragging",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the card is being dragged. Managed by `lm-kanban`."
+      },
+      {
+        "name": "dragHandle",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the built-in drag handle. `lm-kanban` enables it on its cards."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible card name fallback."
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the card is visually marked as the current card."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "default": "",
+        "description": "Text used as fallback card name."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "default": "''",
+        "description": "Stable card identifier used by `lm-kanban` events."
+      },
       {
         "name": "variant",
         "type": "CardVariant",
@@ -1392,6 +1476,12 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "The card body."
+      },
+      {
+        "name": "actions",
+        "type": "",
+        "default": "",
+        "description": "Optional action controls aligned in the header."
       },
       {
         "name": "footer",
@@ -1414,6 +1504,12 @@ export const components: ComponentDoc[] = [
     ],
     "parts": [
       {
+        "name": "actions",
+        "type": "",
+        "default": "",
+        "description": "The header actions wrapper."
+      },
+      {
         "name": "base",
         "type": "",
         "default": "",
@@ -1426,6 +1522,12 @@ export const components: ComponentDoc[] = [
         "description": "The body region."
       },
       {
+        "name": "drag-handle",
+        "type": "",
+        "default": "",
+        "description": "The built-in drag handle."
+      },
+      {
         "name": "footer",
         "type": "",
         "default": "",
@@ -1436,6 +1538,12 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "The header region."
+      },
+      {
+        "name": "heading",
+        "type": "",
+        "default": "",
+        "description": "The header content wrapper."
       },
       {
         "name": "media",
@@ -1456,6 +1564,12 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "Surface border color."
+      },
+      {
+        "name": "--lm-card-cursor",
+        "type": "",
+        "default": "",
+        "description": "Pointer cursor; `lm-kanban` sets `pointer`."
       },
       {
         "name": "--lm-card-padding",
@@ -3544,8 +3658,8 @@ export const components: ComponentDoc[] = [
   {
     "tagName": "lm-column",
     "name": "LmColumn",
-    "summary": "Vertical flow layout with token-based spacing and alignment.",
-    "description": "Lays out its children in a vertical column with a consistent gap.",
+    "summary": "Vertical layout and optional collection column with header, WIP limit, collapse and empty state.",
+    "description": "Lays out its children in a vertical column with a consistent gap.\n\nPlain columns are presentational. Inside `lm-kanban`, or when a collection\nlabel/value, WIP limit, collapse option or header/actions/empty slot is used,\nthe column renders an accessible header, card count, optional collapse\ncontrol and empty state around its `lm-card` children.",
     "attributes": [
       {
         "name": "align",
@@ -3554,10 +3668,34 @@ export const components: ComponentDoc[] = [
         "description": "Cross-axis alignment of the children."
       },
       {
+        "name": "collapsed",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the collection card list is hidden."
+      },
+      {
+        "name": "collapsible",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the collapse toggle in collection mode."
+      },
+      {
         "name": "container",
         "type": "LayoutContainer",
         "default": "'inline-size'",
         "description": "Size-container behavior for descendants."
+      },
+      {
+        "name": "drag-handle",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the built-in column drag handle. `lm-kanban[reorderable]` enables it."
+      },
+      {
+        "name": "dragging",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the column is being dragged. Managed by `lm-kanban`."
       },
       {
         "name": "gap",
@@ -3570,6 +3708,24 @@ export const components: ComponentDoc[] = [
         "type": "LayoutJustify",
         "default": "'start'",
         "description": "Main-axis distribution of the children."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Visible and accessible column title fallback."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "default": "''",
+        "description": "Stable column identifier used by `lm-kanban` events."
+      },
+      {
+        "name": "wip-limit",
+        "type": "number | undefined",
+        "default": "undefined",
+        "description": "Maximum number of cards allowed through kanban drops; zero or absent means no limit."
       }
     ],
     "properties": [
@@ -3580,10 +3736,40 @@ export const components: ComponentDoc[] = [
         "description": "Cross-axis alignment of the children."
       },
       {
+        "name": "cards",
+        "type": "LmCard[]",
+        "default": "",
+        "description": "Direct `lm-card` children in DOM order."
+      },
+      {
+        "name": "collapsed",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the collection card list is hidden."
+      },
+      {
+        "name": "collapsible",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the collapse toggle in collection mode."
+      },
+      {
         "name": "container",
         "type": "LayoutContainer",
         "default": "'inline-size'",
         "description": "Size-container behavior for descendants."
+      },
+      {
+        "name": "dragging",
+        "type": "boolean",
+        "default": "false",
+        "description": "Whether the column is being dragged. Managed by `lm-kanban`."
+      },
+      {
+        "name": "dragHandle",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the built-in column drag handle. `lm-kanban[reorderable]` enables it."
       },
       {
         "name": "gap",
@@ -3596,24 +3782,164 @@ export const components: ComponentDoc[] = [
         "type": "LayoutJustify",
         "default": "'start'",
         "description": "Main-axis distribution of the children."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Visible and accessible column title fallback."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "default": "",
+        "description": "Accessible column title derived from the header slot, label or localized fallback."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "default": "''",
+        "description": "Stable column identifier used by `lm-kanban` events."
+      },
+      {
+        "name": "wipLimit",
+        "type": "number | undefined",
+        "default": "undefined",
+        "description": "Maximum number of cards allowed through kanban drops; zero or absent means no limit."
       }
     ],
-    "events": [],
+    "events": [
+      {
+        "name": "lm-column-collapse",
+        "type": "",
+        "default": "",
+        "description": "Emitted after the collapsed state changes. `detail` has `value` and `collapsed`."
+      },
+      {
+        "name": "lm-column-collapse-request",
+        "type": "",
+        "default": "",
+        "description": "Cancelable collapse request. `detail` has `value` and `collapsed`."
+      }
+    ],
     "slots": [
       {
         "name": "",
         "type": "",
         "default": "",
-        "description": "The column content."
+        "description": "Column content, normally `lm-card` elements inside `lm-kanban`."
+      },
+      {
+        "name": "actions",
+        "type": "",
+        "default": "",
+        "description": "Header actions."
+      },
+      {
+        "name": "empty",
+        "type": "",
+        "default": "",
+        "description": "Replaces the default empty-column message."
+      },
+      {
+        "name": "header",
+        "type": "",
+        "default": "",
+        "description": "Visible and accessible column title; wins over `label`."
       }
     ],
-    "parts": [],
+    "parts": [
+      {
+        "name": "actions",
+        "type": "",
+        "default": "",
+        "description": "The header actions wrapper."
+      },
+      {
+        "name": "base",
+        "type": "",
+        "default": "",
+        "description": "The column surface in collection mode."
+      },
+      {
+        "name": "collapse",
+        "type": "",
+        "default": "",
+        "description": "The collapse toggle."
+      },
+      {
+        "name": "count",
+        "type": "",
+        "default": "",
+        "description": "The card count indicator."
+      },
+      {
+        "name": "drag-handle",
+        "type": "",
+        "default": "",
+        "description": "The column drag handle when provided by `lm-kanban[reorderable]`."
+      },
+      {
+        "name": "empty",
+        "type": "",
+        "default": "",
+        "description": "The empty-column message."
+      },
+      {
+        "name": "header",
+        "type": "",
+        "default": "",
+        "description": "The collection header row."
+      },
+      {
+        "name": "heading",
+        "type": "",
+        "default": "",
+        "description": "The title wrapper."
+      },
+      {
+        "name": "list",
+        "type": "",
+        "default": "",
+        "description": "The cards list."
+      }
+    ],
     "cssProperties": [
+      {
+        "name": "--lm-column-bg",
+        "type": "",
+        "default": "",
+        "description": "Column surface background in collection mode."
+      },
+      {
+        "name": "--lm-column-border",
+        "type": "",
+        "default": "",
+        "description": "Column border color in collection mode."
+      },
+      {
+        "name": "--lm-column-fg",
+        "type": "",
+        "default": "",
+        "description": "Column text color in collection mode."
+      },
       {
         "name": "--lm-column-gap",
         "type": "",
         "default": "",
         "description": "Space between children. Defaults to the `gap` attribute."
+      },
+      {
+        "name": "--lm-column-padding",
+        "type": "",
+        "default": "",
+        "description": "Column inner padding in collection mode."
+      },
+      {
+        "name": "--lm-column-radius",
+        "type": "",
+        "default": "",
+        "description": "Column corner radius in collection mode."
       }
     ]
   },
@@ -8071,6 +8397,156 @@ export const components: ComponentDoc[] = [
     ]
   },
   {
+    "tagName": "lm-kanban",
+    "name": "LmKanban",
+    "summary": "Accessible Kanban board with draggable cards, optional column reordering and readonly mode.",
+    "description": "A horizontal Kanban board composed of `lm-column` and `lm-card` children.\n\nThe board coordinates pointer drag-and-drop, keyboard moves, roving focus,\naccessible announcements and column collapse. With `reorderable`, columns\ngain live pointer reordering from their header handle (the same pattern as\n`lm-tabs`), `Alt+Shift+ArrowLeft`/`Alt+Shift+ArrowRight` from focused content\nand horizontal auto-scroll. `readonly` disables all card and column moves.\nSlots are declarative: the host renders the columns and cards, and the board\nemits cancelable and pure events so the host can update and persist its\nmodel.",
+    "attributes": [
+      {
+        "name": "announcement",
+        "type": "string",
+        "default": "''",
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible name of the board."
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "default": "false",
+        "description": "Disables card and column drag-and-drop moves and hides their drag handles."
+      },
+      {
+        "name": "reorderable",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables pointer and keyboard relocation/reordering of columns."
+      }
+    ],
+    "properties": [
+      {
+        "name": "cards",
+        "type": "LmCard[]",
+        "default": "",
+        "description": "Cards of every column in DOM order."
+      },
+      {
+        "name": "columns",
+        "type": "LmColumn[]",
+        "default": "",
+        "description": "Direct `lm-column` children in DOM order."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible name of the board."
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "default": "false",
+        "description": "Disables card and column drag-and-drop moves and hides their drag handles."
+      },
+      {
+        "name": "reorderable",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables pointer and keyboard relocation/reordering of columns."
+      }
+    ],
+    "events": [
+      {
+        "name": "lm-before-card-move",
+        "type": "",
+        "default": "",
+        "description": "Cancelable before a card moves. `detail` has `value`, `from`, `to` and `source`."
+      },
+      {
+        "name": "lm-before-column-move",
+        "type": "",
+        "default": "",
+        "description": "Cancelable before a column moves. `detail` has `value`, `from`, `to` and `source`."
+      },
+      {
+        "name": "lm-card-activate",
+        "type": "",
+        "default": "",
+        "description": "Emitted when a card is activated. `detail` has `value` and `column`."
+      },
+      {
+        "name": "lm-card-move",
+        "type": "",
+        "default": "",
+        "description": "Emitted after a card moves. `detail` has `value`, `from`, `to` and `source`."
+      },
+      {
+        "name": "lm-column-move",
+        "type": "",
+        "default": "",
+        "description": "Emitted after a column moves. `detail` has `value`, `from`, `to` and `source`."
+      }
+    ],
+    "slots": [
+      {
+        "name": "",
+        "type": "",
+        "default": "",
+        "description": "`lm-column` children containing `lm-card` items."
+      }
+    ],
+    "parts": [
+      {
+        "name": "base",
+        "type": "",
+        "default": "",
+        "description": "The board wrapper."
+      },
+      {
+        "name": "board",
+        "type": "",
+        "default": "",
+        "description": "The flex row of columns."
+      },
+      {
+        "name": "drop-indicator",
+        "type": "",
+        "default": "",
+        "description": "The card pointer drop insertion marker."
+      },
+      {
+        "name": "scroll",
+        "type": "",
+        "default": "",
+        "description": "The horizontal scroll container."
+      },
+      {
+        "name": "status",
+        "type": "",
+        "default": "",
+        "description": "The polite live region."
+      }
+    ],
+    "cssProperties": [
+      {
+        "name": "--lm-kanban-column-size",
+        "type": "",
+        "default": "",
+        "description": "Shared column width fallback."
+      },
+      {
+        "name": "--lm-kanban-gap",
+        "type": "",
+        "default": "",
+        "description": "Space between columns."
+      }
+    ]
+  },
+  {
     "tagName": "lm-keyboard",
     "name": "LmKeyboard",
     "summary": "Roving-focus container for interactive keys.",
@@ -12093,6 +12569,516 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "Space between children. Defaults to the `gap` attribute."
+      }
+    ]
+  },
+  {
+    "tagName": "lm-scheduler",
+    "name": "LmScheduler",
+    "summary": "Accessible scheduling container with day, week, month and agenda views.",
+    "description": "A controlled scheduling container with day, week, month and agenda views.\n\nThe host owns the controlled `events`, `resources` and `slots` model and the\nbusiness rules. `lm-scheduler` owns view state, internal navigation, localized\nlabels, time-zone projection, the current-time marker and the semantic agenda\nalternative. Programmatic property updates do not emit user events; internal\nnavigation updates the properties and emits `lm-scheduler-date-change` and\n`lm-scheduler-view-change`.",
+    "attributes": [
+      {
+        "name": "announcement",
+        "type": "string",
+        "default": "''",
+        "description": ""
+      },
+      {
+        "name": "date",
+        "type": "string",
+        "default": "''",
+        "description": "Active anchor date (`YYYY-MM-DD`) in the display time zone."
+      },
+      {
+        "name": "first-day-of-week",
+        "type": "number | undefined",
+        "default": "undefined",
+        "description": "First weekday: 0 Sunday … 6 Saturday; derived from the locale when unset."
+      },
+      {
+        "name": "interactive",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables optional interaction gestures in later phases."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible name for the scheduler region."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "default": "''",
+        "description": "BCP 47 locale override for labels and date formatting."
+      },
+      {
+        "name": "overlap-strategy",
+        "type": "SchedulerOverlapStrategy",
+        "default": "'columns'",
+        "description": "Overlap layout strategy for timed events."
+      },
+      {
+        "name": "scroll-hour",
+        "type": "number",
+        "default": "8",
+        "description": "Initial vertical scroll hour for day and week grids."
+      },
+      {
+        "name": "show-current-time",
+        "type": "boolean",
+        "default": "true",
+        "description": "Renders the current-time marker when today is visible."
+      },
+      {
+        "name": "slot-minutes",
+        "type": "number",
+        "default": "30",
+        "description": "Time-grid row increment in minutes."
+      },
+      {
+        "name": "snap-minutes",
+        "type": "number",
+        "default": "15",
+        "description": "Interaction snapping increment in minutes."
+      },
+      {
+        "name": "time-zone",
+        "type": "string",
+        "default": "''",
+        "description": "IANA display time zone; invalid values fall back to the system zone then UTC."
+      },
+      {
+        "name": "view",
+        "type": "SchedulerView",
+        "default": "'week'",
+        "description": "Active view: day, week, month or agenda."
+      }
+    ],
+    "properties": [
+      {
+        "name": "date",
+        "type": "string",
+        "default": "''",
+        "description": "Active anchor date (`YYYY-MM-DD`) in the display time zone."
+      },
+      {
+        "name": "events",
+        "type": "readonly SchedulerEvent[]",
+        "default": "[]",
+        "description": "Controlled events."
+      },
+      {
+        "name": "firstDayOfWeek",
+        "type": "number | undefined",
+        "default": "undefined",
+        "description": "First weekday: 0 Sunday … 6 Saturday; derived from the locale when unset."
+      },
+      {
+        "name": "interactive",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables optional interaction gestures in later phases."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible name for the scheduler region."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "default": "''",
+        "description": "BCP 47 locale override for labels and date formatting."
+      },
+      {
+        "name": "overlapStrategy",
+        "type": "SchedulerOverlapStrategy",
+        "default": "'columns'",
+        "description": "Overlap layout strategy for timed events."
+      },
+      {
+        "name": "range",
+        "type": "SchedulerDateRange | null",
+        "default": "null",
+        "description": "Optional explicit inclusive visible date range."
+      },
+      {
+        "name": "resolvedLocale",
+        "type": "string",
+        "default": "",
+        "description": "Effective BCP 47 locale used for labels and formatting."
+      },
+      {
+        "name": "resolvedTimeZone",
+        "type": "string",
+        "default": "",
+        "description": "Effective IANA time zone used for projection."
+      },
+      {
+        "name": "resolvedView",
+        "type": "SchedulerView",
+        "default": "",
+        "description": "Normalized active view after checking `views`."
+      },
+      {
+        "name": "resources",
+        "type": "readonly SchedulerResource[]",
+        "default": "[]",
+        "description": "Controlled resource lanes."
+      },
+      {
+        "name": "scrollHour",
+        "type": "number",
+        "default": "8",
+        "description": "Initial vertical scroll hour for day and week grids."
+      },
+      {
+        "name": "showCurrentTime",
+        "type": "boolean",
+        "default": "true",
+        "description": "Renders the current-time marker when today is visible."
+      },
+      {
+        "name": "slotMinutes",
+        "type": "number",
+        "default": "30",
+        "description": "Time-grid row increment in minutes."
+      },
+      {
+        "name": "slots",
+        "type": "readonly SchedulerSlot[]",
+        "default": "[]",
+        "description": "Controlled availability slots."
+      },
+      {
+        "name": "snapMinutes",
+        "type": "number",
+        "default": "15",
+        "description": "Interaction snapping increment in minutes."
+      },
+      {
+        "name": "timeZone",
+        "type": "string",
+        "default": "''",
+        "description": "IANA display time zone; invalid values fall back to the system zone then UTC."
+      },
+      {
+        "name": "view",
+        "type": "SchedulerView",
+        "default": "'week'",
+        "description": "Active view: day, week, month or agenda."
+      },
+      {
+        "name": "views",
+        "type": "readonly SchedulerView[]",
+        "default": "[...VIEWS]",
+        "description": "Views offered in the switcher, in order."
+      },
+      {
+        "name": "visibleRange",
+        "type": "SchedulerDateRange",
+        "default": "",
+        "description": "Effective inclusive visible date range in the resolved time zone."
+      }
+    ],
+    "events": [
+      {
+        "name": "lm-scheduler-date-change",
+        "type": "",
+        "default": "",
+        "description": "Emitted when internal navigation changes the date/range."
+      },
+      {
+        "name": "lm-scheduler-view-change",
+        "type": "",
+        "default": "",
+        "description": "Emitted when the active view changes."
+      }
+    ],
+    "slots": [
+      {
+        "name": "empty",
+        "type": "",
+        "default": "",
+        "description": "Content shown when the agenda view has no events."
+      },
+      {
+        "name": "header",
+        "type": "",
+        "default": "",
+        "description": "Replaces the visible range title in the header."
+      },
+      {
+        "name": "toolbar",
+        "type": "",
+        "default": "",
+        "description": "Host actions added to the header."
+      }
+    ],
+    "parts": [
+      {
+        "name": "agenda",
+        "type": "",
+        "default": "",
+        "description": "Semantic agenda table."
+      },
+      {
+        "name": "agenda-empty",
+        "type": "",
+        "default": "",
+        "description": "Empty agenda state."
+      },
+      {
+        "name": "agenda-row",
+        "type": "",
+        "default": "",
+        "description": "One agenda event row."
+      },
+      {
+        "name": "all-day",
+        "type": "",
+        "default": "",
+        "description": "All-day band."
+      },
+      {
+        "name": "base",
+        "type": "",
+        "default": "",
+        "description": "The scheduler surface."
+      },
+      {
+        "name": "day",
+        "type": "",
+        "default": "",
+        "description": "One day column."
+      },
+      {
+        "name": "day-body",
+        "type": "",
+        "default": "",
+        "description": "One day timed body."
+      },
+      {
+        "name": "day-header",
+        "type": "",
+        "default": "",
+        "description": "Day column header."
+      },
+      {
+        "name": "event",
+        "type": "",
+        "default": "",
+        "description": "Rendered event."
+      },
+      {
+        "name": "header",
+        "type": "",
+        "default": "",
+        "description": "The header row."
+      },
+      {
+        "name": "month",
+        "type": "",
+        "default": "",
+        "description": "Month day grid."
+      },
+      {
+        "name": "month-day",
+        "type": "",
+        "default": "",
+        "description": "One month day cell."
+      },
+      {
+        "name": "navigation",
+        "type": "",
+        "default": "",
+        "description": "Previous, today and next controls."
+      },
+      {
+        "name": "next",
+        "type": "",
+        "default": "",
+        "description": "Next span button."
+      },
+      {
+        "name": "now",
+        "type": "",
+        "default": "",
+        "description": "Current-time marker."
+      },
+      {
+        "name": "previous",
+        "type": "",
+        "default": "",
+        "description": "Previous span button."
+      },
+      {
+        "name": "status",
+        "type": "",
+        "default": "",
+        "description": "Polite live status region."
+      },
+      {
+        "name": "time-axis",
+        "type": "",
+        "default": "",
+        "description": "Time axis."
+      },
+      {
+        "name": "time-grid",
+        "type": "",
+        "default": "",
+        "description": "Timed day grid."
+      },
+      {
+        "name": "title",
+        "type": "",
+        "default": "",
+        "description": "Visible range title."
+      },
+      {
+        "name": "today",
+        "type": "",
+        "default": "",
+        "description": "Today button."
+      },
+      {
+        "name": "toolbar",
+        "type": "",
+        "default": "",
+        "description": "Host toolbar wrapper."
+      },
+      {
+        "name": "view-button",
+        "type": "",
+        "default": "",
+        "description": "View selector button."
+      },
+      {
+        "name": "view-switcher",
+        "type": "",
+        "default": "",
+        "description": "View selector group."
+      },
+      {
+        "name": "viewport",
+        "type": "",
+        "default": "",
+        "description": "View viewport wrapper."
+      }
+    ],
+    "cssProperties": [
+      {
+        "name": "--lm-scheduler-axis-width",
+        "type": "",
+        "default": "",
+        "description": "Time-axis gutter width."
+      },
+      {
+        "name": "--lm-scheduler-bg",
+        "type": "",
+        "default": "",
+        "description": "Scheduler background."
+      },
+      {
+        "name": "--lm-scheduler-border",
+        "type": "",
+        "default": "",
+        "description": "Grid and lane borders."
+      },
+      {
+        "name": "--lm-scheduler-event-bg",
+        "type": "",
+        "default": "",
+        "description": "Event background."
+      },
+      {
+        "name": "--lm-scheduler-event-border",
+        "type": "",
+        "default": "",
+        "description": "Event border color."
+      },
+      {
+        "name": "--lm-scheduler-event-fg",
+        "type": "",
+        "default": "",
+        "description": "Event text color."
+      },
+      {
+        "name": "--lm-scheduler-event-radius",
+        "type": "",
+        "default": "",
+        "description": "Event corner radius."
+      },
+      {
+        "name": "--lm-scheduler-event-stack-offset",
+        "type": "",
+        "default": "",
+        "description": "Visual offset for stacked overlaps."
+      },
+      {
+        "name": "--lm-scheduler-fg",
+        "type": "",
+        "default": "",
+        "description": "Primary text color."
+      },
+      {
+        "name": "--lm-scheduler-muted",
+        "type": "",
+        "default": "",
+        "description": "Secondary and axis text."
+      },
+      {
+        "name": "--lm-scheduler-now-color",
+        "type": "",
+        "default": "",
+        "description": "Current-time marker color."
+      },
+      {
+        "name": "--lm-scheduler-resource-width",
+        "type": "",
+        "default": "",
+        "description": "Resource lane width in horizontal layouts."
+      },
+      {
+        "name": "--lm-scheduler-selection-bg",
+        "type": "",
+        "default": "",
+        "description": "Selection preview background."
+      },
+      {
+        "name": "--lm-scheduler-slot-available",
+        "type": "",
+        "default": "",
+        "description": "Available slot accent."
+      },
+      {
+        "name": "--lm-scheduler-slot-bg",
+        "type": "",
+        "default": "",
+        "description": "Slot surface background."
+      },
+      {
+        "name": "--lm-scheduler-slot-height",
+        "type": "",
+        "default": "",
+        "description": "Height of one `slotMinutes` row."
+      },
+      {
+        "name": "--lm-scheduler-slot-pending",
+        "type": "",
+        "default": "",
+        "description": "Pending slot accent."
+      },
+      {
+        "name": "--lm-scheduler-slot-unavailable",
+        "type": "",
+        "default": "",
+        "description": "Unavailable slot accent."
       }
     ]
   },

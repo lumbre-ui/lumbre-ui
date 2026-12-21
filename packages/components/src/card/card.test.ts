@@ -40,4 +40,40 @@ describe('lm-card', () => {
     await card.updateComplete;
     expect(card.getAttribute('variant')).toBe('elevated');
   });
+  it('exposes kanban item state, label and built-in drag handle', async () => {
+    const card = createCard();
+    card.value = 'task-1';
+    card.label = 'Write release notes';
+    card.disabled = true;
+    card.selected = true;
+    card.dragHandle = true;
+    card.innerHTML = `
+      <h3 slot="header">Write release notes</h3>
+      <button slot="actions" type="button">Edit</button>
+      <p>Body</p>
+    `;
+    await card.updateComplete;
+    await card.updateComplete;
+
+    expect(card.value).toBe('task-1');
+    expect(card.getAttribute('value')).toBe('task-1');
+    expect(card.getAttribute('aria-label')).toBe('Write release notes');
+    expect(card.getAttribute('aria-disabled')).toBe('true');
+    expect(card.getAttribute('aria-current')).toBe('true');
+    expect(card.text).toContain('Write release notes');
+    const root = card.shadowRoot;
+    expect(root?.querySelector('slot[name="actions"]')).not.toBeNull();
+    expect(root?.querySelector('[part="drag-handle"]')?.hasAttribute('hidden')).toBe(false);
+    expect(root?.querySelector('[part="header"]')).not.toBeNull();
+
+    card.dragging = true;
+    card.disabled = false;
+    card.selected = false;
+    card.label = '';
+    await card.updateComplete;
+    expect(card.hasAttribute('dragging')).toBe(true);
+    expect(card.getAttribute('aria-disabled')).toBeNull();
+    expect(card.getAttribute('aria-current')).toBeNull();
+    expect(card.hasAttribute('aria-label')).toBe(false);
+  });
 });

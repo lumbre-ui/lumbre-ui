@@ -7,6 +7,7 @@ import type { LmConsole } from '@lumbre-ui/components/console';
 import type { LmFilePreview } from '@lumbre-ui/components/file-preview';
 import type { LmImageEditor } from '@lumbre-ui/components/image-editor';
 import type { LmMarkdown } from '@lumbre-ui/components/markdown';
+import type { LmScheduler } from '@lumbre-ui/components/scheduler';
 import type { LmSparkline } from '@lumbre-ui/components/sparkline';
 import type { LmSvgEditor } from '@lumbre-ui/components/svg-editor';
 import type { LmTable } from '@lumbre-ui/components/table';
@@ -63,6 +64,7 @@ const entries = {
   'image-editor': () => import('@lumbre-ui/components/image-editor'),
   'image-preview': () => import('@lumbre-ui/components/image-preview'),
   input: () => import('@lumbre-ui/components/input'),
+  kanban: () => import('@lumbre-ui/components/kanban'),
   keyboard: () => import('@lumbre-ui/components/keyboard'),
   list: () => import('@lumbre-ui/components/list'),
   map: () => import('@lumbre-ui/components/map'),
@@ -83,6 +85,7 @@ const entries = {
   'radio-group': () => import('@lumbre-ui/components/radio-group'),
   'relative-time': () => import('@lumbre-ui/components/relative-time'),
   row: () => import('@lumbre-ui/components/row'),
+  scheduler: () => import('@lumbre-ui/components/scheduler'),
   scrollbar: () => import('@lumbre-ui/components/scrollbar'),
   select: () => import('@lumbre-ui/components/select'),
   skeleton: () => import('@lumbre-ui/components/skeleton'),
@@ -400,6 +403,28 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
     markup: `<lm-input label="Email" name="email" type="email" placeholder="you@example.com"></lm-input>`,
     load: entries.input,
   },
+  kanban: {
+    markup: `<lm-kanban label="Project board" reorderable style="max-inline-size: 48rem">
+      <lm-column value="todo" label="To do" collapsible gap="sm">
+        <lm-card value="a" label="Write release notes">
+          <h3 slot="header">Write release notes</h3>
+          <p>Cover the new chart renderers.</p>
+        </lm-card>
+        <lm-card value="b" label="Review PR">
+          <h3 slot="header">Review PR</h3>
+          <p>Check keyboard navigation and axe.</p>
+        </lm-card>
+      </lm-column>
+      <lm-column value="doing" label="In progress" wip-limit="2" collapsible gap="sm">
+        <lm-card value="c" label="Fix focus ring">
+          <h3 slot="header">Fix focus ring</h3>
+          <p>Keep focus on the moved card.</p>
+        </lm-card>
+      </lm-column>
+      <lm-column value="done" label="Done" collapsible gap="sm"></lm-column>
+    </lm-kanban>`,
+    load: entries.kanban,
+  },
   keyboard: {
     markup: `<lm-keyboard label="Numeric keypad">
       <lm-keyboard-key value="1" label="1"></lm-keyboard-key>
@@ -568,6 +593,36 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
       <lm-button size="sm" variant="outline">Cancel</lm-button>
     </lm-row>`,
     load: () => Promise.all([entries.row(), entries.button()]),
+  },
+  scheduler: {
+    markup: `<lm-scheduler label="Team schedule" view="week" date="2026-12-20" time-zone="UTC" style="max-inline-size: 52rem"></lm-scheduler>`,
+    load: entries.scheduler,
+    setup: (root) => {
+      const scheduler = root.querySelector<LmScheduler>('lm-scheduler');
+      if (!scheduler) return;
+      scheduler.resources = [
+        { id: 'room-a', title: 'Room A' },
+        { id: 'room-b', title: 'Room B' },
+      ];
+      scheduler.events = [
+        {
+          id: 'consultation',
+          title: 'Morning consultation',
+          start: '2026-12-20T09:00:00Z',
+          end: '2026-12-20T10:00:00Z',
+          resourceId: 'room-a',
+          status: 'confirmed',
+        },
+        {
+          id: 'review',
+          title: 'Afternoon review',
+          start: '2026-12-20T15:00:00Z',
+          end: '2026-12-20T16:00:00Z',
+          resourceId: 'room-b',
+          status: 'tentative',
+        },
+      ];
+    },
   },
   scrollbar: {
     markup: `<lm-scrollbar label="Activity log" style="max-block-size: 12rem">
