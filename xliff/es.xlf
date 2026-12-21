@@ -1086,6 +1086,58 @@
   <source>Exit fullscreen</source>
   <target state="translated">Salir de pantalla completa</target>
 </trans-unit>
+<trans-unit id="chart.error">
+  <source>Unable to load chart data</source>
+  <target state="translated">No se pudieron cargar los datos del gráfico</target>
+</trans-unit>
+<trans-unit id="chart.finance.open">
+  <source>Open</source>
+  <target state="translated">Apertura</target>
+</trans-unit>
+<trans-unit id="chart.finance.high">
+  <source>High</source>
+  <target state="translated">Máximo</target>
+</trans-unit>
+<trans-unit id="chart.finance.low">
+  <source>Low</source>
+  <target state="translated">Mínimo</target>
+</trans-unit>
+<trans-unit id="chart.finance.close">
+  <source>Close</source>
+  <target state="translated">Cierre</target>
+</trans-unit>
+<trans-unit id="chart.finance.change">
+  <source>Change</source>
+  <target state="translated">Variación</target>
+</trans-unit>
+<trans-unit id="chart.finance.volume">
+  <source>Volume</source>
+  <target state="translated">Volumen</target>
+</trans-unit>
+<trans-unit id="chart.finance.interval">
+  <source>Interval</source>
+  <target state="translated">Intervalo</target>
+</trans-unit>
+<trans-unit id="chart.finance.up">
+  <source>Up</source>
+  <target state="translated">Alcista</target>
+</trans-unit>
+<trans-unit id="chart.finance.down">
+  <source>Down</source>
+  <target state="translated">Bajista</target>
+</trans-unit>
+<trans-unit id="chart.finance.candlestick">
+  <source>Candlestick OHLC chart</source>
+  <target state="translated">Gráfico de velas OHLC</target>
+</trans-unit>
+<trans-unit id="chart.finance.ohlc">
+  <source>OHLC price chart</source>
+  <target state="translated">Gráfico de precios OHLC</target>
+</trans-unit>
+<trans-unit id="chart.finance.baseline">
+  <source>Baseline</source>
+  <target state="translated">Línea base</target>
+</trans-unit>
 <trans-unit id="kanban.column.label">
   <source>Column</source>
   <target state="translated">Columna</target>

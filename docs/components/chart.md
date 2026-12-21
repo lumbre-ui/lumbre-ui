@@ -40,10 +40,17 @@ message; it never shows a blank surface.
 | `@lumbre-ui/components/chart/renderers/polar`      | `pie`, `donut`                                             | 2 kB   |
 | `@lumbre-ui/components/chart/renderers/heatmap`    | `heatmap`                                                  | 976 B  |
 | `@lumbre-ui/components/chart/renderers/choropleth` | `choropleth` (polígonos proyectados con proyección opt-in) | 2 kB   |
+| `@lumbre-ui/components/chart/renderers/finance`    | `candlestick`, `ohlc`                                      | 4 kB   |
 | `@lumbre-ui/components/chart/renderers/bento`      | `bento` (tiles ponderados en treemap)                      | 2 kB   |
 | `@lumbre-ui/components/chart/renderers/radar`      | `radar` (polígonos sobre ejes categóricos radiales)        | 3 kB   |
 | `@lumbre-ui/components/chart/projections`          | `equirectangularProjection`, `mercatorProjection`          | 2 kB   |
-| `@lumbre-ui/components/chart/renderers/all`        | Every built-in renderer                                    | 7 kB   |
+| `@lumbre-ui/components/chart/renderers/all`        | Every built-in renderer                                    | 9 kB   |
+
+The finance subpath adds the two financial mark renderers with its own 4 kB
+budget; importing it never changes the shared `lm-chart` entry. Close lines,
+areas and volume reuse the existing `xy` renderers; the catalog intended for
+docs and playgrounds has its own budget. For a focused financial element with
+candlestick and OHLC built in, use [`lm-financial-chart`](./financial-chart.md).
 
 The site registers the whole catalog in `apps/site/src/playground/sections/chart.ts`.
 That is application code: the library modules only export objects. The
@@ -73,6 +80,29 @@ Bars with grouped series:
 ```html
 <lm-chart type="bar" label="Tickets by team"></lm-chart>
 ```
+
+Horizontal bars keep categories on the y axis and values on x. The grid turns
+vertical and `stack="stacked"` / `stack="percent"` still apply:
+
+```html
+<lm-chart
+  type="bar"
+  orientation="horizontal"
+  label="Revenue by team"
+  x-label="Revenue"
+  y-label="Team"
+></lm-chart>
+```
+
+```ts
+chart.categories = ['Platform', 'Growth', 'Support'];
+chart.series = [{ id: 'revenue', label: 'Revenue', values: [42, 28, 18] }];
+chart.orientation = 'horizontal';
+```
+
+`orientation` only changes categorical `bar` charts; numeric x bars stay
+vertical. The accessible table keeps category rows and series columns in both
+orientations.
 
 Numeric x axis with explicit points:
 
@@ -185,6 +215,131 @@ polygon features work, including schematic regions or floor plans. Without
 message. Only registering `chart/renderers/choropleth` does not import any
 projection or map data.
 
+Financial OHLC renderers:
+
+```ts
+import { registerChartRenderer } from '@lumbre-ui/components/chart';
+import {
+  candlestickChartRenderer,
+  ohlcChartRenderer,
+} from '@lumbre-ui/components/chart/renderers/finance';
+
+registerChartRenderer(candlestickChartRenderer);
+registerChartRenderer(ohlcChartRenderer);
+```
+
+```html
+<lm-chart type="candlestick" label="ACME daily" x-label="Session" y-label="Price"></lm-chart>
+<lm-chart type="ohlc" label="ACME OHLC bars"></lm-chart>
+```
+
+```ts
+const chart = document.querySelector('lm-chart');
+const session = Date.UTC(2026, 0, 5);
+chart.ohlc = [
+  { x: session, open: 100, high: 108, low: 98, close: 105, volume: 1200 },
+  { x: session + 86_400_000, open: 105, high: 106, low: 96, close: 99, volume: 900 },
+  { x: session + 2 * 86_400_000, open: 99, high: 112, low: 99, close: 110, volume: 1500 },
+];
+chart.formatX = (value) =>
+  new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(value);
+chart.formatValue = (value) =>
+  new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(value);
+chart.formatVolume = (value) =>
+  new Intl.NumberFormat(undefined, { notation: 'compact' }).format(value);
+```
+
+`ohlc` is a single explicit dataset on `ChartSpec`, parallel to `geo`, so one
+chart plots one instrument. For several instruments, render one chart per
+instrument or derive normalized series with the existing `xy` renderers. The
+finance module only adds marks that existing renderers cannot express:
+
+- `candlestick`: filled body for up intervals and hollow outlined body for down
+  intervals, plus the high-low wick. The fill/outline difference keeps direction
+  readable without color alone.
+- `ohlc`: high-low stick with open and close ticks; up bars are solid and down
+  bars are dashed for the same reason.
+
+Close lines, areas, HLC lines, baseline comparisons and volume bars are
+derivations of the same `ohlc` array, not new renderers. Compose them with the
+existing `line`, `area` and `bar` renderers:
+
+```ts
+import { registerChartRenderer } from '@lumbre-ui/components/chart';
+import {
+  areaChartRenderer,
+  barChartRenderer,
+  lineChartRenderer,
+} from '@lumbre-ui/components/chart/renderers/xy';
+
+registerChartRenderer(lineChartRenderer);
+registerChartRenderer(areaChartRenderer);
+registerChartRenderer(barChartRenderer);
+
+const source = document.querySelector('lm-chart');
+const points = (source.ohlc ?? []).flatMap((point) =>
+  point ? [{ x: point.x, y: point.close }] : [],
+);
+
+// Close line or area, sharing the same x range.
+const close = document.querySelector('#close');
+close.type = 'line';
+close.series = [{ id: 'close', label: 'Close', points }];
+close.xMin = source.xMin;
+close.xMax = source.xMax;
+
+// HLC as three existing line series.
+const hlc = document.querySelector('#hlc');
+hlc.type = 'line';
+hlc.series = [
+  { label: 'High', points: (source.ohlc ?? []).flatMap((p) => (p ? [{ x: p.x, y: p.high }] : [])) },
+  { label: 'Low', points: (source.ohlc ?? []).flatMap((p) => (p ? [{ x: p.x, y: p.low }] : [])) },
+  { label: 'Close', points },
+];
+
+// Volume bars with the existing bar renderer.
+const volume = document.querySelector('#volume');
+volume.type = 'bar';
+volume.categories = (source.ohlc ?? []).map((p) => (p ? String(p.x) : ''));
+volume.series = [
+  {
+    label: 'Volume',
+    values: (source.ohlc ?? []).map((p) => p?.volume ?? Number.NaN),
+  },
+];
+
+// Baseline comparison: derive the difference from the reference value.
+const baseline = document.querySelector('#baseline');
+baseline.type = 'area';
+baseline.series = [
+  {
+    label: 'Close minus baseline',
+    points: points.map((point) => ({ x: point.x, y: point.y - 100 })),
+  },
+];
+```
+
+The renderers are pure and deterministic for SSR. Candle width adapts to the
+zoom and available slot with a visible minimum; dense series are sampled so
+marks do not collapse or grow without bound. `null`, `undefined` and invalid
+points (`high < max(open, close)` or `low > min(open, close)`, non-finite
+values) are gaps: they draw no candle or bar and are excluded from the table.
+Negative or non-finite volume is ignored. With a numeric/temporal `x` axis the
+scale stays continuous, so skipped sessions simply leave space rather than
+inventing synthetic points; use `categories` (and a category index as `x`) for
+discrete slots.
+
+Zoom, pan and range controls belong to the host:
+`price.xMin = price.xMax = volume.xMin = volume.xMax = range`. The accessible
+table keeps every original interval with columns for Open, High, Low, Close,
+Change and, when present, Volume. Tooltips include the same fields, the
+percentage change and a ▲/▼ direction glyph, localized by the host.
+
+The first delivery deliberately leaves Renko, Heikin-Ashi, Point & Figure,
+Keltner and Bollinger out. Precompute transformed OHLC data for Renko,
+Heikin-Ashi or Point & Figure and pass it as `ohlc`; indicator bands can be
+drawn as derived `points` with the `xy` line renderer. No financial library is
+bundled.
 Bento: weighted tiles packed as a squarified treemap. `categories` label the
 tiles and the first series supplies their values, so each tile area is
 proportional to its value. It opts into
@@ -264,6 +419,7 @@ Loading and empty states:
 ```html
 <lm-chart type="bar" loading label="Loading revenue"></lm-chart>
 <lm-chart type="bar" empty-text="No revenue yet" label="Revenue"></lm-chart>
+<lm-chart type="candlestick" error label="ACME daily"></lm-chart>
 ```
 
 Stacked bars, percent shares and diverging stacks:
@@ -285,27 +441,32 @@ cumulative one. `line` draws the cumulative top when it is stacked; `pie` and
 
 ## API
 
-| Attribute     | Property      | Type                               | Default             | Description                                        |
-| ------------- | ------------- | ---------------------------------- | ------------------- | -------------------------------------------------- |
-| `type`        | `type`        | `string`                           | `''`                | Renderer id                                        |
-| —             | `series`      | `readonly ChartSeries[]`           | `[]`                | Series to plot                                     |
-| —             | `categories`  | `readonly string[]`                | `[]`                | Labels of the categorical x axis and table columns |
-| —             | `geo`         | `ChartGeo \| undefined`            | —                   | Features and projection for the `geo` renderer     |
-| `label`       | `label`       | `string`                           | `''`                | Accessible name and table caption                  |
-| `description` | `description` | `string`                           | `''`                | Overrides the renderer's accessible description    |
-| `x-label`     | `xLabel`      | `string`                           | `''`                | X axis title                                       |
-| `y-label`     | `yLabel`      | `string`                           | `''`                | Y axis title                                       |
-| `x-min`       | `xMin`        | `number`                           | —                   | Lower x bound                                      |
-| `x-max`       | `xMax`        | `number`                           | —                   | Upper x bound                                      |
-| `y-min`       | `yMin`        | `number`                           | —                   | Lower y bound                                      |
-| `y-max`       | `yMax`        | `number`                           | —                   | Upper y bound                                      |
-| `stack`       | `stack`       | `'none' \| 'stacked' \| 'percent'` | `'none'`            | Stacks series on the value axis                    |
-| `legend`      | `legend`      | `boolean`                          | `true`              | Shows the legend                                   |
-| `grid`        | `grid`        | `boolean`                          | `true`              | Shows horizontal grid lines                        |
-| `loading`     | `loading`     | `boolean`                          | `false`             | Shows the loading state                            |
-| `empty-text`  | `emptyText`   | `string`                           | `''`                | Overrides the empty message                        |
-| —             | `formatValue` | `(value: number) => string`        | `Intl.NumberFormat` | Formats ticks, legend and table cells              |
-| —             | `renderers`   | `readonly ChartRenderer[]`         | `[]`                | Instance renderers, before the global registry     |
+| Attribute     | Property       | Type                               | Default             | Description                                        |
+| ------------- | -------------- | ---------------------------------- | ------------------- | -------------------------------------------------- |
+| `type`        | `type`         | `string`                           | `''`                | Renderer id                                        |
+| —             | `series`       | `readonly ChartSeries[]`           | `[]`                | Series to plot                                     |
+| —             | `categories`   | `readonly string[]`                | `[]`                | Labels of the categorical x axis and table columns |
+| —             | `geo`          | `ChartGeo \| undefined`            | —                   | Features and projection for the `geo` renderer     |
+| —             | `ohlc`         | `readonly ChartOhlcEntry[]`        | —                   | OHLC intervals for financial renderers             |
+| `label`       | `label`        | `string`                           | `''`                | Accessible name and table caption                  |
+| `description` | `description`  | `string`                           | `''`                | Overrides the renderer's accessible description    |
+| `x-label`     | `xLabel`       | `string`                           | `''`                | X axis title                                       |
+| `y-label`     | `yLabel`       | `string`                           | `''`                | Y axis title                                       |
+| `x-min`       | `xMin`         | `number`                           | —                   | Lower x bound                                      |
+| `x-max`       | `xMax`         | `number`                           | —                   | Upper x bound                                      |
+| `y-min`       | `yMin`         | `number`                           | —                   | Lower y bound                                      |
+| `y-max`       | `yMax`         | `number`                           | —                   | Upper y bound                                      |
+| `stack`       | `stack`        | `'none' \| 'stacked' \| 'percent'` | `'none'`            | Stacks series on the value axis                    |
+| `orientation` | `orientation`  | `'vertical' \| 'horizontal'`       | `'vertical'`        | Orients categorical `bar` charts horizontally      |
+| `legend`      | `legend`       | `boolean`                          | `true`              | Shows the legend                                   |
+| `grid`        | `grid`         | `boolean`                          | `true`              | Shows grid lines                                   |
+| `loading`     | `loading`      | `boolean`                          | `false`             | Shows the loading state                            |
+| `error`       | `error`        | `boolean`                          | `false`             | Shows an error message instead of data             |
+| `empty-text`  | `emptyText`    | `string`                           | `''`                | Overrides the empty message                        |
+| —             | `formatValue`  | `(value: number) => string`        | `Intl.NumberFormat` | Formats ticks, legend and table cells              |
+| —             | `formatX`      | `(value: number) => string`        | `formatValue`       | Formats numeric/temporal x labels and tooltips     |
+| —             | `formatVolume` | `(value: number) => string`        | `Intl.NumberFormat` | Formats volume in tables and tooltips              |
+| —             | `renderers`    | `readonly ChartRenderer[]`         | `[]`                | Instance renderers, before the global registry     |
 
 ### `ChartSeries`
 
@@ -325,19 +486,20 @@ series.
 
 ## CSS
 
-| Part          | Description                           |
-| ------------- | ------------------------------------- |
-| `base`        | The figure                            |
-| `plot`        | The drawing surface                   |
-| `axis`        | One axis tick label                   |
-| `axis-title`  | An axis title                         |
-| `legend`      | The legend list                       |
-| `legend-item` | One legend entry                      |
-| `mark`        | One data mark                         |
-| `label`       | One in-plot data label                |
-| `tooltip`     | Pointer tooltip fed by `hitTest`      |
-| `table`       | The visually hidden data table        |
-| `message`     | Empty, loading or unsupported message |
+| Part          | Description                                  |
+| ------------- | -------------------------------------------- |
+| `base`        | The figure                                   |
+| `plot`        | The drawing surface                          |
+| `axis`        | One axis tick label                          |
+| `axis-title`  | An axis title                                |
+| `legend`      | The legend list                              |
+| `legend-item` | One legend entry                             |
+| `mark`        | One data mark                                |
+| `label`       | One in-plot data label                       |
+| `tooltip`     | Pointer tooltip fed by `hitTest`             |
+| `description` | Visually hidden accessible description       |
+| `table`       | The visually hidden data table               |
+| `message`     | Empty, loading, error or unsupported message |
 
 Component tokens: `--lm-chart-aspect-ratio`, `--lm-chart-animation-ms`,
 `--lm-chart-gap`, `--lm-chart-fg`, `--lm-chart-font`, `--lm-chart-grid`,
@@ -382,9 +544,16 @@ The tooltip, legend and data table read the target values immediately.
 
 - The figure carries the accessible name, the renderer description (or the
   `description` attribute) and the visually hidden table with the same caption.
+  The host exposes the description through `aria-describedby`.
 - The table lists every category and series value; the SVG is `aria-hidden`.
   Renderers can provide a structured `table` model for derived columns such as
   shares and totals; the host resolves labels, locale formatting and markup.
+  Financial renderers expose Open, High, Low, Close, Change and Volume with
+  interval rows.
+- Financial direction never relies on color alone: up/down candles use filled
+  versus outlined bodies, OHLC bars use solid versus dashed strokes and tooltips
+  include ▲/▼ glyphs. Volume bars encode magnitude by height and the table keeps
+  every raw value.
 - Axis labels and in-plot labels are HTML, so they scale with user font
   settings and survive `forced-colors`. In-plot labels are `aria-hidden` and
   clipped by CSS; the table remains the source of truth.
@@ -406,7 +575,11 @@ The tooltip, legend and data table read the target values immediately.
 - The chart has no CSS animations; mark animation is driven by
   `requestAnimationFrame` and is disabled entirely under
   `prefers-reduced-motion: reduce`.
-- Forced-colors mode maps grid lines, marks and legend swatches to `CanvasText`.
+- Forced-colors mode maps grid lines, marks and filled shapes to `CanvasText`.
+- `error` renders a localized textual message with Spanish copy, keeping
+  loading, empty and error states textual rather than only visual.
+- Live OHLC updates animate marks when motion is allowed and reduced motion
+  disables the animation without flicker.
 
 ## Extending it
 
@@ -419,6 +592,8 @@ interface ChartRenderer {
   axes?: 'xy' | 'polar' | 'matrix' | 'none';
   padding?: { top: number; right: number; bottom: number; left: number };
   test?(spec: ChartSpec): boolean;
+  valueDomain?(spec: ChartSpec): ChartDomain;
+  xDomain?(spec: ChartSpec): ChartDomain;
   layout(context: ChartRenderContext): ChartGeometry;
   hitTest?(context, geometry, x, y): ChartHit | null;
   legend?(context): readonly ChartLegendItem[];
@@ -439,19 +614,52 @@ Geometry can carry optional `labels`: each label references a category, series
 value, numeric grid/tick `value` or numeric `share`, and supplies a
 frame-coordinate `box`; the host resolves the text, formats it with
 `formatValue`/`Intl`, renders it as HTML `part="label"` and clips it to the box.
-Rect marks accept `radius`, open path marks accept an optional `stroke` color
-for renderer guides, and legend items accept `opacity` and `pattern`.
-`ChartHit.series` is optional (a datum may belong directly to a category) and
-`ChartHit.share` (0–1) adds a locale percentage to the tooltip. The `polar`
-axis model works for radial renderers too: `radar` uses it with its own
-padding, radial geometry, grid marks and structured table.
+`ChartMark` paths accept `stroke` and `dash` overrides for outlined or patterned
+marks, rect marks accept `radius` and an optional `opacity` for sequential
+scales, and legend items accept `opacity` and `pattern`. `ChartHit.series` is
+optional (a datum may belong directly to a category), `ChartHit.share` (0–1)
+adds a locale percentage to the tooltip, and `hitTest` may return structured
+`details` (`{ id, label, value }`) with labels localized through `msg()` and
+values formatted with the context formatters. `ChartRenderContext` supplies
+`formatValue`, `formatX`, `formatVolume` and `formatPercent` for the active
+locale. The `polar` axis model works for radial renderers too: `radar` uses it
+with its own padding, radial geometry, grid marks and structured table.
 
 `description(context)` lets a renderer supply an accessible default localized
 with `msg()`, overridden by the element's `description` attribute. `table(context)`
-returns a structured `ChartTableModel`: columns (`value`, `share`), rows
-(`category` plus cells) and an optional footer, all as data references and
-numbers. The host resolves headers, `msg()` labels, locale formatting and table
-markup; renderers without `table` keep the generic table.
+returns a structured `ChartTableModel`: columns (`value`, `share` or localized
+`text`), rows (`category` or explicit `header` plus cells) and an optional
+footer, all as data references and numbers. The host resolves headers, `msg()`
+labels, locale formatting and table markup; renderers without `table` keep the
+generic table.
+
+```ts
+interface ChartTableModel {
+  columns: readonly (
+    | { kind: 'value'; series: number }
+    | { kind: 'share' }
+    | { kind: 'text'; id: string; label?: string }
+  )[];
+  rows: readonly {
+    category: number;
+    header?: string;
+    cells: readonly (
+      | { kind: 'value'; series: number; index: number }
+      | { kind: 'share'; share: number }
+      | { kind: 'total'; value: number }
+      | { kind: 'text'; text: string }
+      | { kind: 'blank' }
+    )[];
+  }[];
+  footer?: readonly ChartTableCell[];
+  rowHeader?: { id: string; label?: string };
+  footerHeader?: { id: string; label?: string };
+}
+```
+
+`valueDomain`/`xDomain` let a renderer opt out of forcing zero into the axis or
+fit a temporal range, while explicit `yMin`/`yMax` and `xMin`/`xMax` on the host
+still win.
 
 `bento` is intentionally a pure consumer of these capabilities: it sets
 `axes: 'none'`, supplies its own `padding`, labels, radius marks, structured
@@ -495,9 +703,16 @@ tiles, pan and zoom is a separate element; see
 
 - **Extra scales.** Time and logarithmic axes register through
   `registerChartScale`, so the renderer contract does not change.
+- **Composite financial panels.** Renderers stay independent for now; hosts
+  synchronize price and volume charts through `xMin`/`xMax`. A future generic
+  pane contract can stack them in one frame without changing `ChartRenderer`.
+- **Extra financial variants.** Renko, Heikin-Ashi, Point & Figure and indicator
+  overlays are intentionally outside the first delivery; see the composition
+  notes above.
 
 ## Related
 
+- [Financial chart](./financial-chart.md)
 - [Map](./map.md)
 - [Sparkline](./sparkline.md)
 - [Table](./table.md)

@@ -8,7 +8,7 @@
   {
     "name": "@lumbre-ui/core/i18n",
     "path": "packages/core/dist/i18n.js",
-    "limit": "4 kB",
+    "limit": "5 kB",
     "ignore": ["lit", "lit/*", "@lit/localize"]
   },
   {
@@ -114,6 +114,12 @@
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
+    "name": "lm-financial-chart",
+    "path": "packages/components/dist/financial-chart/index.js",
+    "limit": "12 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
     "name": "lm-chart/renderers/xy",
     "path": "packages/components/dist/chart/renderers/xy/index.js",
     "limit": "2 kB",
@@ -138,6 +144,12 @@
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
+    "name": "lm-chart/renderers/finance",
+    "path": "packages/components/dist/chart/renderers/finance/index.js",
+    "limit": "4 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
     "name": "lm-chart/renderers/bento",
     "path": "packages/components/dist/chart/renderers/bento/index.js",
     "limit": "2 kB",
@@ -158,7 +170,7 @@
   {
     "name": "lm-chart/renderers/all",
     "path": "packages/components/dist/chart/renderers/all/index.js",
-    "limit": "7 kB",
+    "limit": "9 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {

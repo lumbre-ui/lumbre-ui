@@ -20,8 +20,10 @@ export type ChartMark =
       opacity?: number;
       /** Overrides the series fill for closed paths; used by sequential scales. */
       fill?: string;
-      /** Overrides the series stroke for open paths; used by renderer guides. */
+      /** Overrides the series stroke for open or outlined paths. */
       stroke?: string;
+      /** Overrides the series stroke dash pattern for open paths. */
+      dash?: string;
     }
   | {
       kind: 'rect';
@@ -92,6 +94,14 @@ export interface ChartScales {
   y?: ChartScale;
 }
 
+/** An axis domain override supplied by a renderer. */
+export interface ChartDomain {
+  min: number;
+  max: number;
+  /** Include zero in the automatic bounds. Defaults to `false` when overridden. */
+  includeZero?: boolean;
+}
+
 /** Colors and helpers shared by every renderer. */
 export interface ChartRenderContext {
   spec: ChartSpec;
@@ -101,6 +111,22 @@ export interface ChartRenderContext {
   colors: readonly string[];
   /** Formats a value with the active locale. */
   formatValue(value: number): string;
+  /** Formats numeric x values (for example dates); defaults to `formatValue`. */
+  formatX?(value: number): string;
+  /** Formats volume values; defaults to the locale number formatter. */
+  formatVolume?(value: number): string;
+  /** Formats percentage values already expressed in percentage points. */
+  formatPercent?(value: number): string;
+}
+
+/** One formatted field in a renderer-provided tooltip. */
+export interface ChartHitDetail {
+  /** Semantic id such as `open`, `high`, `low`, `close`, `change` or `volume`. */
+  id: string;
+  /** Localized label supplied by the renderer. */
+  label: string;
+  /** Value formatted with the active locale formatters. */
+  value: string;
 }
 
 /** A datum under the pointer. */
@@ -117,6 +143,10 @@ export interface ChartHit {
   /** Position in frame coordinates. */
   x: number;
   y: number;
+  /** Structured fields for a multi-field tooltip, localized by the host. */
+  details?: readonly ChartHitDetail[];
+  /** Non-color direction cue shown as a glyph in the tooltip. */
+  direction?: 'up' | 'down' | 'neutral';
 }
 
 /** One legend entry. */
@@ -131,18 +161,24 @@ export interface ChartLegendItem {
 }
 
 /** Header of a structured accessible table column. */
-export type ChartTableColumn = { kind: 'value'; series: number } | { kind: 'share' };
+export type ChartTableColumn =
+  | { kind: 'value'; series: number }
+  | { kind: 'share' }
+  | { kind: 'text'; id: string; label?: string };
 
 /** Cell of a structured accessible table. Contains data references, not text. */
 export type ChartTableCell =
   | { kind: 'value'; series: number; index: number }
   | { kind: 'share'; share: number }
   | { kind: 'total'; value: number }
+  | { kind: 'text'; text: string }
   | { kind: 'blank' };
 
 /** One category row of a structured accessible table. */
 export interface ChartTableRow {
   category: number;
+  /** Optional explicit row header; overrides the category lookup. */
+  header?: string;
   cells: readonly ChartTableCell[];
 }
 
@@ -157,6 +193,10 @@ export interface ChartTableModel {
   rows: readonly ChartTableRow[];
   /** Optional total row, one cell per column. */
   footer?: readonly ChartTableCell[];
+  /** Optional row-header column; defaults to the localized Category header. */
+  rowHeader?: { id: string; label?: string };
+  /** Optional footer row header; defaults to the localized Total label. */
+  footerHeader?: { id: string; label?: string };
 }
 
 /**
@@ -174,6 +214,10 @@ export interface ChartRenderer {
   padding?: ChartPadding;
   /** Whether this renderer can plot the spec. Defaults to `true`. */
   test?(spec: ChartSpec): boolean;
+  /** Optional value-axis domain override, including zero-inclusion policy. */
+  valueDomain?(spec: ChartSpec): ChartDomain | undefined;
+  /** Optional numeric x-axis domain override. */
+  xDomain?(spec: ChartSpec): ChartDomain | undefined;
   /** Pure geometry for the given spec. */
   layout(context: ChartRenderContext): ChartGeometry;
   /** Optional pointer probe used by the tooltip. */

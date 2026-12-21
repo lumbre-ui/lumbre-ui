@@ -3,6 +3,8 @@ import { render } from '@lit-labs/ssr';
 import { collectResultSync } from '@lit-labs/ssr/lib/render-result.js';
 import { resetIdCounter } from '@lumbre-ui/core';
 import { SSR_FIXTURE_MANIFEST, type SsrFixtureManifest } from './ssr-fixture-manifest.js';
+import { registerChartRenderer } from '../packages/components/src/chart/chart-renderer.js';
+import { candlestickChartRenderer } from '../packages/components/src/chart/renderers/finance/index.js';
 
 import '../packages/components/src/index.js';
 
@@ -62,6 +64,16 @@ const templates: Record<string, TemplateResult> = {
   drawer: html`<lm-drawer label="Filters" placement="end"><p>Body</p></lm-drawer>`,
   'empty-state': html`<lm-empty-state heading="Nothing here"></lm-empty-state>`,
   editor: html`<lm-editor label="Editor"><div slot="surface">Custom surface</div></lm-editor>`,
+  'financial-chart': html`<lm-financial-chart
+    label="ACME daily"
+    show-volume
+    show-hlc
+    .ohlc=${[
+      { x: 10, open: 100, high: 108, low: 98, close: 105, volume: 1200 },
+      { x: 20, open: 105, high: 106, low: 96, close: 99, volume: 900 },
+      { x: 30, open: 99, high: 112, low: 99, close: 110, volume: 1500 },
+    ]}
+  ></lm-financial-chart>`,
   'code-editor': html`<lm-code-editor
     .value=${'const answer = 42;'}
     language="typescript"
@@ -275,8 +287,26 @@ export const SSR_FIXTURES: Record<string, SsrFixture> = Object.fromEntries(
   }),
 );
 
+/** OHLC data shared by the finance SSR fixture and its hydration test. */
+export const FINANCE_SSR_OHLC = [
+  { x: 10, open: 100, high: 108, low: 98, close: 105, volume: 1200 },
+  { x: 20, open: 105, high: 106, low: 96, close: 99, volume: 900 },
+  { x: 30, open: 99, high: 112, low: 99, close: 110, volume: 1500 },
+] as const;
+
+const FINANCE_FIXTURE = html`<lm-chart
+  type="candlestick"
+  label="ACME daily"
+  .ohlc=${FINANCE_SSR_OHLC}
+></lm-chart>`;
+
 /** Renders a named fixture to declarative-shadow-DOM HTML for hydration tests. */
 export function renderSsrFixture(name: string): string {
+  if (name === 'chart-finance') {
+    registerChartRenderer(candlestickChartRenderer);
+    resetIdCounter();
+    return collectResultSync(render(FINANCE_FIXTURE));
+  }
   const fixture = SSR_FIXTURES[name];
   if (!fixture) throw new Error(`Unknown SSR fixture: ${name}`);
   resetIdCounter();
