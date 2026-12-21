@@ -23,7 +23,7 @@
     "build:vue": "bun run vue:generate && cd packages/vue && bun run build",
     "build:cem": "cem analyze --config custom-elements-manifest.config.mjs",
     "check:cem": "bun run build:cem && bun scripts/check-cem.mjs",
-    "check:docs": "bun run build:cem && cd apps/site && bun run generate && cd ../.. && git diff --exit-code -- apps/site/src/docs/generated/manifest.ts apps/site/src/docs/generated/docs.ts",
+    "check:docs": "bun run build:cem && cd apps/site && bun run generate && cd ../.. && git diff --exit-code -- apps/site/src/docs/generated/manifest.ts apps/site/src/docs/generated/docs.ts apps/site/src/docs/generated/version.ts",
     "component-dod": "node scripts/component-dod.mjs",
     "check:component-dod": "node scripts/component-dod.mjs --check",
     "i18n:extract": "lit-localize extract",

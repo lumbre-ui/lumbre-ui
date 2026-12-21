@@ -622,6 +622,22 @@
   <source>Register a chart renderer to draw this chart.</source>
   <target state="translated">Registra un renderer de gráfico para dibujar este gráfico.</target>
 </trans-unit>
+<trans-unit id="chart.share">
+  <source>Share</source>
+  <target state="translated">Cuota</target>
+</trans-unit>
+<trans-unit id="chart.total">
+  <source>Total</source>
+  <target state="translated">Total</target>
+</trans-unit>
+<trans-unit id="chart.bento.description">
+  <source>Each tile's area represents its value; the table lists each value and its share of the total.</source>
+  <target state="translated">El área de cada celda representa su valor; la tabla muestra cada valor y su cuota del total.</target>
+</trans-unit>
+<trans-unit id="chart.radar.description">
+  <source>Radar chart with one axis per category and one polygon per series; the table lists each value by category and series.</source>
+  <target state="translated">Gráfico de radar con un eje por categoría y un polígono por serie; la tabla muestra cada valor por categoría y serie.</target>
+</trans-unit>
 <trans-unit id="sparkline.label">
   <source>Sparkline</source>
   <target state="translated">Minigráfico</target>

@@ -6,10 +6,13 @@ import '@lumbre-ui/tokens/tokens.css';
 import '@lumbre-ui/tokens/base.css';
 import './chart.js';
 import { registerChartRenderer, unregisterChartRenderer } from './chart-renderer.js';
+import type { ChartRenderer } from './chart-renderer.js';
 import type { LmChart } from './chart.js';
 import { chartStyles } from './chart.styles.js';
 import { areaChartRenderer, barChartRenderer, lineChartRenderer } from './renderers/xy/index.js';
 import { donutChartRenderer, pieChartRenderer } from './renderers/polar/index.js';
+import { bentoChartRenderer } from './renderers/bento/index.js';
+import { radarChartRenderer } from './renderers/radar/index.js';
 
 const SERIES = [
   { id: 'alpha', label: 'Alpha', values: [12, 18, 9, 24] },
@@ -32,7 +35,8 @@ function createChart(type: string): LmChart {
 }
 
 afterEach(() => {
-  for (const id of ['line', 'bar', 'area', 'pie', 'donut']) unregisterChartRenderer(id);
+  for (const id of ['line', 'bar', 'area', 'pie', 'donut', 'bento', 'radar'])
+    unregisterChartRenderer(id);
   resetViewport();
   document.body.replaceChildren();
   document.documentElement.removeAttribute('data-lm-theme');
@@ -189,6 +193,56 @@ describe('lm-chart in the browser', () => {
     expect(end).not.toBe(start);
   });
 
+  it('animates rectangle corner radius between data sets', async () => {
+    const renderer: ChartRenderer = {
+      id: 'rounded',
+      layout: ({ spec }) => {
+        const radius = spec.series[0]?.values?.[0] ?? 0;
+        return {
+          marks: [
+            {
+              kind: 'rect',
+              x: 0,
+              y: 0,
+              width: 100,
+              height: 60,
+              ...(radius > 0 ? { radius } : {}),
+              series: 0,
+            },
+          ],
+        };
+      },
+    };
+    const chart = createChart('rounded');
+    chart.renderers = [renderer];
+    chart.series = [{ id: 'alpha', label: 'Alpha', values: [2] }];
+    chart.style.setProperty('--lm-chart-animation-ms', '400');
+    await chart.updateComplete;
+    await chart.updateComplete;
+
+    const radius = (): number => {
+      const mark = chart.shadowRoot?.querySelector('rect[part~="mark"]');
+      return Number(mark?.getAttribute('rx'));
+    };
+    expect(radius()).toBe(2);
+
+    chart.series = [{ id: 'alpha', label: 'Alpha', values: [10] }];
+    await chart.updateComplete;
+    expect(radius()).toBeCloseTo(2, 1);
+
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const middle = radius();
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const end = radius();
+    expect(middle).toBeGreaterThan(2);
+    expect(middle).toBeLessThan(10);
+    expect(end).toBe(10);
+
+    chart.series = [{ id: 'alpha', label: 'Alpha', values: [0] }];
+    await chart.updateComplete;
+    expect(chart.shadowRoot?.querySelector('rect[part~="mark"]')?.getAttribute('rx')).toBeNull();
+  });
+
   it('fades marks when the data set changes structure', async () => {
     registerChartRenderer(barChartRenderer);
     const chart = createChart('bar');
@@ -224,6 +278,69 @@ describe('lm-chart in the browser', () => {
     await expectAxeClean();
   });
 
+  it('renders bento tiles, labels and table axe clean in light and dark themes', async () => {
+    registerChartRenderer(bentoChartRenderer);
+    const chart = createChart('bento');
+    chart.label = 'Traffic by channel';
+    chart.categories = ['Catalog', 'API', 'Search', 'Storage', 'Other'];
+    chart.series = [{ id: 'usage', label: 'Usage', values: [50, 12.5, 12.5, 12.5, 12.5] }];
+    await chart.updateComplete;
+    await chart.updateComplete;
+
+    expect(chart.shadowRoot?.querySelectorAll('rect[part~="mark"]')).toHaveLength(5);
+    expect(chart.shadowRoot?.querySelectorAll('[part~="label"]').length).toBeGreaterThan(0);
+    expect(chart.shadowRoot?.querySelectorAll('[part~="legend-item"]')).toHaveLength(5);
+    expect(chart.shadowRoot?.querySelectorAll('tfoot td')).toHaveLength(2);
+
+    for (const theme of ['light', 'dark'] as const) {
+      document.documentElement.dataset.lmTheme = theme;
+      await chart.updateComplete;
+      await expectAxeClean();
+    }
+  });
+
+  it('keeps bento labels inside the plot in a narrow mobile container', async () => {
+    registerChartRenderer(bentoChartRenderer);
+    setViewport('mobile');
+    const chart = createChart('bento');
+    chart.categories = ['Catalog', 'API', 'Search', 'Storage', 'Other'];
+    chart.series = [{ id: 'usage', label: 'Usage', values: [50, 12.5, 12.5, 12.5, 12.5] }];
+    const main = chart.parentElement;
+    if (main) main.style.maxInlineSize = '320px';
+    await chart.updateComplete;
+    await chart.updateComplete;
+
+    const root = document.documentElement;
+    expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth);
+    const plot = chart.shadowRoot?.querySelector('[part~="plot"]');
+    const plotRect = plot?.getBoundingClientRect();
+    const labels = [...(chart.shadowRoot?.querySelectorAll('[part~="label"]') ?? [])];
+    expect(labels.length).toBeGreaterThan(0);
+    for (const label of labels) {
+      const rect = label.getBoundingClientRect();
+      expect(rect.left).toBeGreaterThanOrEqual((plotRect?.left ?? 0) - 1);
+      expect(rect.right).toBeLessThanOrEqual((plotRect?.right ?? 0) + 1);
+    }
+    await expectAxeClean();
+  });
+
+  it('supports bento in RTL and forced-colors marker CSS', async () => {
+    document.documentElement.dir = 'rtl';
+    registerChartRenderer(bentoChartRenderer);
+    const chart = createChart('bento');
+    chart.categories = ['Catalog', 'API', 'Search', 'Storage', 'Other'];
+    chart.series = [{ id: 'usage', label: 'Usage', values: [50, 12.5, 12.5, 12.5, 12.5] }];
+    await chart.updateComplete;
+    await chart.updateComplete;
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      document.documentElement.clientWidth,
+    );
+    expect(chartStyles.cssText).toContain('forced-colors: active');
+    expect(chartStyles.cssText).toContain('.label-text');
+    expect(chartStyles.cssText).toContain('.description');
+    await expectAxeClean();
+  });
+
   it('keeps the fallback readable and axe clean without a renderer', async () => {
     const chart = createChart('line');
     await chart.updateComplete;
@@ -231,6 +348,46 @@ describe('lm-chart in the browser', () => {
 
     expect(chart.shadowRoot?.querySelectorAll('[part~="mark"]')).toHaveLength(0);
     expect(chart.shadowRoot?.querySelector('[part~="message"]')).not.toBeNull();
+    await expectAxeClean();
+  });
+
+  it('renders radar polygons, labels and table axe clean across themes, mobile and RTL', async () => {
+    registerChartRenderer(radarChartRenderer);
+    const chart = createChart('radar');
+    chart.label = 'Service health';
+    chart.categories = ['Speed', 'Reliability', 'Cost', 'Comfort', 'Safety'];
+    chart.series = [
+      { id: 'alpha', label: 'Alpha', values: [80, 60, 90, 70, 50] },
+      { id: 'beta', label: 'Beta', values: [60, 85, 55, 75, 95] },
+    ];
+    await chart.updateComplete;
+    await chart.updateComplete;
+
+    expect(chart.shadowRoot?.querySelectorAll('circle[part~="mark"]')).toHaveLength(10);
+    expect(chart.shadowRoot?.querySelectorAll('[part~="label"]')).toHaveLength(9);
+    expect(chart.shadowRoot?.querySelectorAll('[part~="legend-item"]')).toHaveLength(2);
+
+    for (const theme of ['light', 'dark'] as const) {
+      document.documentElement.dataset.lmTheme = theme;
+      await chart.updateComplete;
+      await expectAxeClean();
+    }
+
+    setViewport('mobile');
+    document.documentElement.dir = 'rtl';
+    await chart.updateComplete;
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(
+      document.documentElement.clientWidth,
+    );
+    const plot = chart.shadowRoot?.querySelector('[part~="plot"]');
+    const plotRect = plot?.getBoundingClientRect();
+    for (const label of [...(chart.shadowRoot?.querySelectorAll('[part~="label"]') ?? [])]) {
+      const rect = label.getBoundingClientRect();
+      expect(rect.left).toBeGreaterThanOrEqual((plotRect?.left ?? 0) - 1);
+      expect(rect.right).toBeLessThanOrEqual((plotRect?.right ?? 0) + 1);
+      expect(rect.top).toBeGreaterThanOrEqual((plotRect?.top ?? 0) - 1);
+      expect(rect.bottom).toBeLessThanOrEqual((plotRect?.bottom ?? 0) + 1);
+    }
     await expectAxeClean();
   });
 
