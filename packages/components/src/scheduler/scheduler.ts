@@ -2618,7 +2618,9 @@ export class LmScheduler extends LumbreElement {
             );
           })}
           ${boxes.map((box) => this.renderTimedEvent(box, day, laneIndex))}
-          ${day === today && this.showCurrentTime ? this.renderNowMarker() : nothing}
+          ${day === today && this.showCurrentTime && this.isConnected
+            ? this.renderNowMarker()
+            : nothing}
         </div>
       `;
     };

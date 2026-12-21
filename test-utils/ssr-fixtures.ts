@@ -189,8 +189,8 @@ const templates: Record<string, TemplateResult> = {
     .event=${{
       id: 'consultation',
       title: 'Consultation',
-      start: '2026-12-20T09:00:00Z',
-      end: '2026-12-20T10:00:00Z',
+      start: '2020-01-15T09:00:00Z',
+      end: '2020-01-15T10:00:00Z',
       resourceId: 'room-a',
       status: 'confirmed',
       tone: 'primary',
@@ -210,8 +210,8 @@ const templates: Record<string, TemplateResult> = {
     time-zone="UTC"
     .slot=${{
       id: 'booking-1',
-      start: '2026-12-20T09:00:00Z',
-      end: '2026-12-20T09:30:00Z',
+      start: '2020-01-15T09:00:00Z',
+      end: '2020-01-15T09:30:00Z',
       resourceId: 'room-a',
       status: 'available',
       title: 'Open booking',

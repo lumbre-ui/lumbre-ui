@@ -57,7 +57,7 @@ describe('SSR smoke test', () => {
     expect(text).not.toContain('undefined');
   });
 
-  it('renders the current-time marker deterministically on the server', () => {
+  it('omits the current-time marker deterministically on the server until hydration', () => {
     const today = new Intl.DateTimeFormat('en-CA', {
       timeZone: 'UTC',
       year: 'numeric',
@@ -76,7 +76,7 @@ describe('SSR smoke test', () => {
     const second = collectResultSync(render(template));
 
     expect(second).toBe(first);
-    expect(first).toContain('part="now"');
+    expect(first).not.toContain('part="now"');
   });
 
   it('renders Markdown on the server', () => {
