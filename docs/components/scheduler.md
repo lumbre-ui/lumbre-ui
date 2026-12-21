@@ -69,9 +69,10 @@ pieces ship, importing `@lumbre-ui/components/scheduler` will register
 
 ## Examples
 
-The `<lm-scheduler>` examples work with the container published in this phase.
-The resource, event and slot piece examples describe the target API for the
-deferred elements.
+The `<lm-scheduler>` view and navigation examples work with the container
+published in this phase. The cancelable selection, open and change proposal
+examples and the resource, event and slot piece examples describe the target API
+for the deferred interaction and piece phases.
 
 Basic week view with controlled model properties:
 

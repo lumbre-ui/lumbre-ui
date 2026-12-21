@@ -96,25 +96,36 @@ export function setup(): void {
   const overlapSelect = document.querySelector<LmSelect>('#scheduler-overlap');
   const status = document.querySelector<HTMLElement>('#scheduler-status');
   if (!scheduler) return;
+  const target = scheduler;
 
-  scheduler.resources = resources;
-  scheduler.events = events;
+  target.resources = resources;
+  target.events = events;
 
-  function updateScheduler(): void {
-    if (!scheduler) return;
-    scheduler.view = (viewSelect?.value ?? 'week') as SchedulerView;
-    scheduler.date = dateSelect?.value || '2026-12-20';
-    scheduler.timeZone = zoneSelect?.value || 'UTC';
-    scheduler.overlapStrategy = overlapSelect?.value === 'stack' ? 'stack' : 'columns';
-    if (status) {
-      status.textContent = `${scheduler.resolvedView} · ${scheduler.date} · ${scheduler.resolvedTimeZone} · ${scheduler.overlapStrategy}`;
-    }
+  function updateStatus(): void {
+    if (!status) return;
+    status.textContent = `${target.resolvedView} · ${target.date} · ${target.resolvedTimeZone} · ${target.overlapStrategy}`;
   }
 
-  for (const select of [viewSelect, dateSelect, zoneSelect, overlapSelect]) {
-    select?.addEventListener('lm-change', updateScheduler);
-  }
-  scheduler.addEventListener('lm-scheduler-date-change', updateScheduler);
-  scheduler.addEventListener('lm-scheduler-view-change', updateScheduler);
-  updateScheduler();
+  viewSelect?.addEventListener('lm-change', () => {
+    target.view = (viewSelect?.value ?? 'week') as SchedulerView;
+    updateStatus();
+  });
+  dateSelect?.addEventListener('lm-change', () => {
+    target.date = dateSelect?.value || '2026-12-20';
+    updateStatus();
+  });
+  zoneSelect?.addEventListener('lm-change', () => {
+    target.timeZone = zoneSelect?.value || 'UTC';
+    updateStatus();
+  });
+  overlapSelect?.addEventListener('lm-change', () => {
+    target.overlapStrategy = overlapSelect?.value === 'stack' ? 'stack' : 'columns';
+    updateStatus();
+  });
+  target.addEventListener('lm-scheduler-date-change', updateStatus);
+  target.addEventListener('lm-scheduler-view-change', () => {
+    if (viewSelect) viewSelect.value = target.resolvedView;
+    updateStatus();
+  });
+  updateStatus();
 }

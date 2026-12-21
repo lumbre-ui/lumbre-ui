@@ -793,6 +793,10 @@ export class LmScheduler extends LumbreElement {
     const height = Math.max(0, ((box.endMinutes - box.startMinutes) / 1440) * 100);
     const start = box.offset * 100;
     const width = box.width * 100;
+    const stackOffset =
+      box.stackIndex > 0
+        ? `${box.stackIndex} * var(--lm-scheduler-event-stack-offset, 0.5rem)`
+        : '0px';
     return html`
       <div
         part="event"
@@ -803,7 +807,7 @@ export class LmScheduler extends LumbreElement {
         data-status=${status}
         tabindex="-1"
         aria-label=${this.eventLabel(event, date)}
-        style=${`inset-block-start: ${top}%; block-size: ${height}%; inset-inline-start: ${start}%; inline-size: ${width}%`}
+        style=${`inset-block-start: ${top}%; block-size: ${height}%; inset-inline-start: calc(${start}% + ${stackOffset}); inline-size: calc(${width}% - ${stackOffset}); z-index: ${1 + box.stackIndex}`}
       >
         <span class="event-title">${event.title}</span>
       </div>
@@ -1034,9 +1038,7 @@ export class LmScheduler extends LumbreElement {
       const segments = eventDaySegments(event, { timeZone, range });
       const first = segments[0];
       if (!first) continue;
-      const sortKey = event.allDay
-        ? dateSortKey(first.date)
-        : (parseSchedulerInstant(event.start) ?? dateSortKey(first.date));
+      const sortKey = dateSortKey(first.date) + first.startMinutes * 60_000;
       entries.push({
         event,
         date: first.date,

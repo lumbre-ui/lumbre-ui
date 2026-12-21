@@ -408,6 +408,99 @@ describe('lm-scheduler views, agenda and events', () => {
     expect(headers).toEqual(['Date', 'Time', 'Event', 'Resource', 'Status']);
   });
 
+  it('staggers overlapping events when overlapStrategy is stack', async () => {
+    const scheduler = createScheduler({
+      view: 'day',
+      date: '2026-12-20',
+      overlapStrategy: 'stack',
+      events: [
+        {
+          id: 'first',
+          title: 'First',
+          start: '2026-12-20T09:00:00Z',
+          end: '2026-12-20T11:00:00Z',
+        },
+        {
+          id: 'second',
+          title: 'Second',
+          start: '2026-12-20T09:00:00Z',
+          end: '2026-12-20T11:00:00Z',
+        },
+      ],
+    });
+    await scheduler.updateComplete;
+
+    const first = scheduler.shadowRoot?.querySelector<HTMLElement>('[data-event-id="first"]');
+    const second = scheduler.shadowRoot?.querySelector<HTMLElement>('[data-event-id="second"]');
+    const firstStyle = first?.getAttribute('style') ?? '';
+    const secondStyle = second?.getAttribute('style') ?? '';
+    expect(firstStyle).toContain('inset-inline-start: calc(0% + 0px)');
+    expect(firstStyle).not.toContain('--lm-scheduler-event-stack-offset');
+    expect(secondStyle).toContain(
+      'inset-inline-start: calc(0% + 1 * var(--lm-scheduler-event-stack-offset, 0.5rem))',
+    );
+    expect(secondStyle).toContain(
+      'inline-size: calc(100% - 1 * var(--lm-scheduler-event-stack-offset, 0.5rem))',
+    );
+    expect(secondStyle).toContain('z-index: 2');
+  });
+
+  it('sorts agenda entries by local date and start time across time zones', async () => {
+    const madrid = createScheduler({
+      view: 'agenda',
+      date: '2026-12-21',
+      timeZone: 'Europe/Madrid',
+      events: [
+        {
+          id: 'madrid-timed',
+          title: 'Madrid late',
+          start: '2026-12-20T23:30:00Z',
+          end: '2026-12-21T00:30:00Z',
+        },
+        {
+          id: 'madrid-all-day',
+          title: 'Madrid all day',
+          start: '2026-12-21',
+          end: '2026-12-22',
+          allDay: true,
+        },
+      ],
+    });
+    await madrid.updateComplete;
+    expect(
+      [...(madrid.shadowRoot?.querySelectorAll('[part="agenda-row"]') ?? [])].map((row) =>
+        row.getAttribute('data-event-id'),
+      ),
+    ).toEqual(['madrid-all-day', 'madrid-timed']);
+
+    const newYork = createScheduler({
+      view: 'agenda',
+      date: '2026-12-21',
+      timeZone: 'America/New_York',
+      events: [
+        {
+          id: 'ny-all-day',
+          title: 'NY all day',
+          start: '2026-12-21',
+          end: '2026-12-22',
+          allDay: true,
+        },
+        {
+          id: 'ny-timed',
+          title: 'NY evening',
+          start: '2026-12-21T01:00:00Z',
+          end: '2026-12-21T02:00:00Z',
+        },
+      ],
+    });
+    await newYork.updateComplete;
+    expect(
+      [...(newYork.shadowRoot?.querySelectorAll('[part="agenda-row"]') ?? [])].map((row) =>
+        row.getAttribute('data-event-id'),
+      ),
+    ).toEqual(['ny-timed', 'ny-all-day']);
+  });
+
   it('uses the view time zone for agenda dates and respects the visible range', async () => {
     const scheduler = createScheduler({
       events: [
