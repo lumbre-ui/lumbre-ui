@@ -1598,10 +1598,22 @@ export const components: ComponentDoc[] = [
     "description": "A chart that renders its marks through registered renderers.\n\nThe element owns the frame, the axes, the legend and the accessible data\ntable. Chart types are opt-in: import a renderer module and register it with\n`registerChartRenderer`. Without a registered renderer the chart still\nexposes its data table and an explanation instead of an empty surface.",
     "attributes": [
       {
+        "name": "description",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible description; overrides the default `ChartRenderer.description`."
+      },
+      {
         "name": "empty-text",
         "type": "string",
         "default": "''",
         "description": "Overrides the empty message."
+      },
+      {
+        "name": "error",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows an error message instead of interactive data."
       },
       {
         "name": "grid",
@@ -1626,6 +1638,12 @@ export const components: ComponentDoc[] = [
         "type": "boolean",
         "default": "false",
         "description": "Shows a loading state over the plot."
+      },
+      {
+        "name": "orientation",
+        "type": "ChartOrientation",
+        "default": "'vertical'",
+        "description": "Bar orientation: `vertical` (default) or `horizontal` for categorical bars."
       },
       {
         "name": "stack",
@@ -1684,16 +1702,40 @@ export const components: ComponentDoc[] = [
         "description": "Labels of the categorical x axis."
       },
       {
+        "name": "description",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible description; overrides the default `ChartRenderer.description`."
+      },
+      {
         "name": "emptyText",
         "type": "string",
         "default": "''",
         "description": "Overrides the empty message."
       },
       {
+        "name": "error",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows an error message instead of interactive data."
+      },
+      {
         "name": "formatValue",
         "type": "(value: number) => string | undefined",
         "default": "",
         "description": "Formats axis ticks, legend values and table cells."
+      },
+      {
+        "name": "formatVolume",
+        "type": "(value: number) => string | undefined",
+        "default": "",
+        "description": "Formats volume values; defaults to a locale number formatter."
+      },
+      {
+        "name": "formatX",
+        "type": "(value: number) => string | undefined",
+        "default": "",
+        "description": "Formats numeric x values, for example dates, without changing value formatting."
       },
       {
         "name": "geo",
@@ -1724,6 +1766,18 @@ export const components: ComponentDoc[] = [
         "type": "boolean",
         "default": "false",
         "description": "Shows a loading state over the plot."
+      },
+      {
+        "name": "ohlc",
+        "type": "readonly ChartOhlcEntry[] | undefined",
+        "default": "",
+        "description": "OHLC intervals; used by opt-in financial renderers."
+      },
+      {
+        "name": "orientation",
+        "type": "ChartOrientation",
+        "default": "'vertical'",
+        "description": "Bar orientation: `vertical` (default) or `horizontal` for categorical bars."
       },
       {
         "name": "renderers",
@@ -1808,6 +1862,18 @@ export const components: ComponentDoc[] = [
         "description": "The figure."
       },
       {
+        "name": "description",
+        "type": "",
+        "default": "",
+        "description": "Visually hidden accessible description."
+      },
+      {
+        "name": "label",
+        "type": "",
+        "default": "",
+        "description": "One in-plot data label."
+      },
+      {
         "name": "legend",
         "type": "",
         "default": "",
@@ -1829,7 +1895,7 @@ export const components: ComponentDoc[] = [
         "name": "message",
         "type": "",
         "default": "",
-        "description": "Empty, loading or unsupported message."
+        "description": "Empty, loading, error or unsupported message."
       },
       {
         "name": "plot",
@@ -6791,6 +6857,424 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "Preview surface radius."
+      }
+    ]
+  },
+  {
+    "tagName": "lm-financial-chart",
+    "name": "LmFinancialChart",
+    "summary": "Accessible financial OHLC chart.",
+    "description": "Focused financial OHLC chart with candlestick and OHLC bar variants built in.\n\nIt owns the financial data contract, localized OHLC table, accessible\ndescription, tooltip and loading/empty/error states while composing the\nshared `lm-chart` surface. No global renderer registration is required.",
+    "attributes": [
+      {
+        "name": "baseline",
+        "type": "number",
+        "default": "0",
+        "description": "Reference value for the baseline overlay. Defaults to `0`."
+      },
+      {
+        "name": "empty-text",
+        "type": "string",
+        "default": "''",
+        "description": "Overrides the empty message."
+      },
+      {
+        "name": "error",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows an error message instead of data."
+      },
+      {
+        "name": "grid",
+        "type": "boolean",
+        "default": "true",
+        "description": "Shows grid lines."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible name and table caption."
+      },
+      {
+        "name": "legend",
+        "type": "boolean",
+        "default": "true",
+        "description": "Shows the Up/Down legend."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows a loading state over the plot."
+      },
+      {
+        "name": "show-baseline",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the baseline comparison area and reference line overlay."
+      },
+      {
+        "name": "show-close-area",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the close area overlay."
+      },
+      {
+        "name": "show-close-line",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the close line overlay."
+      },
+      {
+        "name": "show-hlc",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the high, low and close lines overlay."
+      },
+      {
+        "name": "show-volume",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the volume bars overlay."
+      },
+      {
+        "name": "type",
+        "type": "FinancialChartType",
+        "default": "'candlestick'",
+        "description": "Financial mark variant: `candlestick` (default) or `ohlc`."
+      },
+      {
+        "name": "x-label",
+        "type": "string",
+        "default": "''",
+        "description": "Title of the interval x axis."
+      },
+      {
+        "name": "x-max",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Upper bound of the x domain."
+      },
+      {
+        "name": "x-min",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Lower bound of the x domain."
+      },
+      {
+        "name": "y-label",
+        "type": "string",
+        "default": "''",
+        "description": "Title of the price y axis."
+      },
+      {
+        "name": "y-max",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Upper bound of the price domain."
+      },
+      {
+        "name": "y-min",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Lower bound of the price domain."
+      }
+    ],
+    "properties": [
+      {
+        "name": "baseline",
+        "type": "number",
+        "default": "0",
+        "description": "Reference value for the baseline overlay. Defaults to `0`."
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "default": "''",
+        "description": "Overrides the empty message."
+      },
+      {
+        "name": "error",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows an error message instead of data."
+      },
+      {
+        "name": "formatValue",
+        "type": "(value: number) => string | undefined",
+        "default": "",
+        "description": "Formats prices, table cells and tooltip values."
+      },
+      {
+        "name": "formatVolume",
+        "type": "(value: number) => string | undefined",
+        "default": "",
+        "description": "Formats volume in table cells and tooltips."
+      },
+      {
+        "name": "formatX",
+        "type": "(value: number) => string | undefined",
+        "default": "",
+        "description": "Formats numeric or temporal x labels and tooltip headers."
+      },
+      {
+        "name": "grid",
+        "type": "boolean",
+        "default": "true",
+        "description": "Shows grid lines."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible name and table caption."
+      },
+      {
+        "name": "legend",
+        "type": "boolean",
+        "default": "true",
+        "description": "Shows the Up/Down legend."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows a loading state over the plot."
+      },
+      {
+        "name": "ohlc",
+        "type": "readonly ChartOhlcEntry[]",
+        "default": "[]",
+        "description": "OHLC intervals to plot."
+      },
+      {
+        "name": "showBaseline",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the baseline comparison area and reference line overlay."
+      },
+      {
+        "name": "showCloseArea",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the close area overlay."
+      },
+      {
+        "name": "showCloseLine",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the close line overlay."
+      },
+      {
+        "name": "showHlc",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the high, low and close lines overlay."
+      },
+      {
+        "name": "showVolume",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the volume bars overlay."
+      },
+      {
+        "name": "type",
+        "type": "FinancialChartType",
+        "default": "'candlestick'",
+        "description": "Financial mark variant: `candlestick` (default) or `ohlc`."
+      },
+      {
+        "name": "xLabel",
+        "type": "string",
+        "default": "''",
+        "description": "Title of the interval x axis."
+      },
+      {
+        "name": "xMax",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Upper bound of the x domain."
+      },
+      {
+        "name": "xMin",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Lower bound of the x domain."
+      },
+      {
+        "name": "yLabel",
+        "type": "string",
+        "default": "''",
+        "description": "Title of the price y axis."
+      },
+      {
+        "name": "yMax",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Upper bound of the price domain."
+      },
+      {
+        "name": "yMin",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Lower bound of the price domain."
+      }
+    ],
+    "events": [],
+    "slots": [],
+    "parts": [
+      {
+        "name": "axis",
+        "type": "",
+        "default": "",
+        "description": "One axis tick label."
+      },
+      {
+        "name": "axis-title",
+        "type": "",
+        "default": "",
+        "description": "An axis title."
+      },
+      {
+        "name": "base",
+        "type": "",
+        "default": "",
+        "description": "The figure."
+      },
+      {
+        "name": "description",
+        "type": "",
+        "default": "",
+        "description": "Visually hidden accessible description."
+      },
+      {
+        "name": "legend",
+        "type": "",
+        "default": "",
+        "description": "The legend list."
+      },
+      {
+        "name": "legend-item",
+        "type": "",
+        "default": "",
+        "description": "One legend entry."
+      },
+      {
+        "name": "mark",
+        "type": "",
+        "default": "",
+        "description": "One data mark."
+      },
+      {
+        "name": "message",
+        "type": "",
+        "default": "",
+        "description": "Empty, loading, error or unsupported message."
+      },
+      {
+        "name": "plot",
+        "type": "",
+        "default": "",
+        "description": "The drawing surface."
+      },
+      {
+        "name": "table",
+        "type": "",
+        "default": "",
+        "description": "The visually hidden OHLC data table."
+      },
+      {
+        "name": "tooltip",
+        "type": "",
+        "default": "",
+        "description": "Pointer tooltip fed by the hit test."
+      }
+    ],
+    "cssProperties": [
+      {
+        "name": "--lm-chart-animation-ms",
+        "type": "",
+        "default": "",
+        "description": "Live-update animation duration."
+      },
+      {
+        "name": "--lm-chart-aspect-ratio",
+        "type": "",
+        "default": "",
+        "description": "Plot aspect ratio, default `2 / 1`."
+      },
+      {
+        "name": "--lm-chart-axis",
+        "type": "",
+        "default": "",
+        "description": "Axis label color."
+      },
+      {
+        "name": "--lm-chart-fg",
+        "type": "",
+        "default": "",
+        "description": "Foreground text color."
+      },
+      {
+        "name": "--lm-chart-font",
+        "type": "",
+        "default": "",
+        "description": "Font family."
+      },
+      {
+        "name": "--lm-chart-gap",
+        "type": "",
+        "default": "",
+        "description": "Space between plot and legend."
+      },
+      {
+        "name": "--lm-chart-grid",
+        "type": "",
+        "default": "",
+        "description": "Grid line color."
+      },
+      {
+        "name": "--lm-chart-surface",
+        "type": "",
+        "default": "",
+        "description": "Surface separator color."
+      },
+      {
+        "name": "--lm-chart-swatch-color",
+        "type": "",
+        "default": "",
+        "description": "Legend swatch color override."
+      },
+      {
+        "name": "--lm-financial-chart-baseline",
+        "type": "",
+        "default": "",
+        "description": "Baseline reference color."
+      },
+      {
+        "name": "--lm-financial-chart-close",
+        "type": "",
+        "default": "",
+        "description": "Close line/area overlay color."
+      },
+      {
+        "name": "--lm-financial-chart-high",
+        "type": "",
+        "default": "",
+        "description": "HLC high overlay color."
+      },
+      {
+        "name": "--lm-financial-chart-low",
+        "type": "",
+        "default": "",
+        "description": "HLC low overlay color."
+      },
+      {
+        "name": "--lm-financial-chart-volume",
+        "type": "",
+        "default": "",
+        "description": "Volume overlay bar color."
       }
     ]
   },
@@ -12551,6 +13035,945 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "Space between children. Defaults to the `gap` attribute."
+      }
+    ]
+  },
+  {
+    "tagName": "lm-scheduler",
+    "name": "LmScheduler",
+    "summary": "Accessible scheduling container with day, week, month and agenda views.",
+    "description": "A controlled scheduling container with day, week, month and agenda views.\n\nThe host owns the controlled `events`, `resources` and `slots` model and the\nbusiness rules. `lm-scheduler` owns view state, internal navigation, localized\nlabels, time-zone projection, the current-time marker and the semantic agenda\nalternative. Programmatic property updates do not emit user events; internal\nnavigation updates the properties and emits `lm-scheduler-date-change` and\n`lm-scheduler-view-change`.",
+    "attributes": [
+      {
+        "name": "announcement",
+        "type": "string",
+        "default": "''",
+        "description": ""
+      },
+      {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds non-color pattern cues to event, resource and slot tones."
+      },
+      {
+        "name": "date",
+        "type": "string",
+        "default": "''",
+        "description": "Active anchor date (`YYYY-MM-DD`) in the display time zone."
+      },
+      {
+        "name": "first-day-of-week",
+        "type": "number | undefined",
+        "default": "undefined",
+        "description": "First weekday: 0 Sunday … 6 Saturday; derived from the locale when unset."
+      },
+      {
+        "name": "interactive",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables optional interaction gestures in later phases."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible name for the scheduler region."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "default": "''",
+        "description": "BCP 47 locale override for labels and date formatting."
+      },
+      {
+        "name": "overlap-strategy",
+        "type": "SchedulerOverlapStrategy",
+        "default": "'columns'",
+        "description": "Overlap layout strategy for timed events."
+      },
+      {
+        "name": "scroll-hour",
+        "type": "number",
+        "default": "8",
+        "description": "Initial vertical scroll hour for day and week grids."
+      },
+      {
+        "name": "show-current-time",
+        "type": "boolean",
+        "default": "true",
+        "description": "Renders the current-time marker when today is visible."
+      },
+      {
+        "name": "slot-minutes",
+        "type": "number",
+        "default": "30",
+        "description": "Time-grid row increment in minutes."
+      },
+      {
+        "name": "snap-minutes",
+        "type": "number",
+        "default": "15",
+        "description": "Interaction snapping increment in minutes."
+      },
+      {
+        "name": "time-zone",
+        "type": "string",
+        "default": "''",
+        "description": "IANA display time zone; invalid values fall back to the system zone then UTC."
+      },
+      {
+        "name": "view",
+        "type": "SchedulerView",
+        "default": "'week'",
+        "description": "Active view: day, week, month or agenda."
+      }
+    ],
+    "properties": [
+      {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds non-color pattern cues to event, resource and slot tones."
+      },
+      {
+        "name": "date",
+        "type": "string",
+        "default": "''",
+        "description": "Active anchor date (`YYYY-MM-DD`) in the display time zone."
+      },
+      {
+        "name": "events",
+        "type": "readonly SchedulerEvent[]",
+        "default": "[]",
+        "description": "Controlled events."
+      },
+      {
+        "name": "firstDayOfWeek",
+        "type": "number | undefined",
+        "default": "undefined",
+        "description": "First weekday: 0 Sunday … 6 Saturday; derived from the locale when unset."
+      },
+      {
+        "name": "interactive",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables optional interaction gestures in later phases."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible name for the scheduler region."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "default": "''",
+        "description": "BCP 47 locale override for labels and date formatting."
+      },
+      {
+        "name": "overlapStrategy",
+        "type": "SchedulerOverlapStrategy",
+        "default": "'columns'",
+        "description": "Overlap layout strategy for timed events."
+      },
+      {
+        "name": "range",
+        "type": "SchedulerDateRange | null",
+        "default": "null",
+        "description": "Optional explicit inclusive visible date range."
+      },
+      {
+        "name": "resolvedLocale",
+        "type": "string",
+        "default": "",
+        "description": "Effective BCP 47 locale used for labels and formatting."
+      },
+      {
+        "name": "resolvedTimeZone",
+        "type": "string",
+        "default": "",
+        "description": "Effective IANA time zone used for projection."
+      },
+      {
+        "name": "resolvedView",
+        "type": "SchedulerView",
+        "default": "",
+        "description": "Normalized active view after checking `views`."
+      },
+      {
+        "name": "resources",
+        "type": "readonly SchedulerResource[]",
+        "default": "[]",
+        "description": "Controlled resource lanes."
+      },
+      {
+        "name": "scrollHour",
+        "type": "number",
+        "default": "8",
+        "description": "Initial vertical scroll hour for day and week grids."
+      },
+      {
+        "name": "showCurrentTime",
+        "type": "boolean",
+        "default": "true",
+        "description": "Renders the current-time marker when today is visible."
+      },
+      {
+        "name": "slotMinutes",
+        "type": "number",
+        "default": "30",
+        "description": "Time-grid row increment in minutes."
+      },
+      {
+        "name": "slots",
+        "type": "readonly SchedulerSlot[]",
+        "default": "[]",
+        "description": "Controlled availability slots."
+      },
+      {
+        "name": "snapMinutes",
+        "type": "number",
+        "default": "15",
+        "description": "Interaction snapping increment in minutes."
+      },
+      {
+        "name": "timeZone",
+        "type": "string",
+        "default": "''",
+        "description": "IANA display time zone; invalid values fall back to the system zone then UTC."
+      },
+      {
+        "name": "view",
+        "type": "SchedulerView",
+        "default": "'week'",
+        "description": "Active view: day, week, month or agenda."
+      },
+      {
+        "name": "views",
+        "type": "readonly SchedulerView[]",
+        "default": "[...VIEWS]",
+        "description": "Views offered in the switcher, in order."
+      },
+      {
+        "name": "visibleRange",
+        "type": "SchedulerDateRange",
+        "default": "",
+        "description": "Effective inclusive visible date range in the resolved time zone."
+      }
+    ],
+    "events": [
+      {
+        "name": "lm-scheduler-date-change",
+        "type": "",
+        "default": "",
+        "description": "Emitted when internal navigation changes the date/range."
+      },
+      {
+        "name": "lm-scheduler-view-change",
+        "type": "",
+        "default": "",
+        "description": "Emitted when the active view changes."
+      }
+    ],
+    "slots": [
+      {
+        "name": "empty",
+        "type": "",
+        "default": "",
+        "description": "Content shown when the agenda view has no events."
+      },
+      {
+        "name": "header",
+        "type": "",
+        "default": "",
+        "description": "Replaces the visible range title in the header."
+      },
+      {
+        "name": "toolbar",
+        "type": "",
+        "default": "",
+        "description": "Host actions added to the header."
+      }
+    ],
+    "parts": [
+      {
+        "name": "agenda",
+        "type": "",
+        "default": "",
+        "description": "Semantic agenda table."
+      },
+      {
+        "name": "agenda-empty",
+        "type": "",
+        "default": "",
+        "description": "Empty agenda state."
+      },
+      {
+        "name": "agenda-row",
+        "type": "",
+        "default": "",
+        "description": "One agenda event row."
+      },
+      {
+        "name": "all-day",
+        "type": "",
+        "default": "",
+        "description": "All-day band."
+      },
+      {
+        "name": "base",
+        "type": "",
+        "default": "",
+        "description": "The scheduler surface."
+      },
+      {
+        "name": "day",
+        "type": "",
+        "default": "",
+        "description": "One day column."
+      },
+      {
+        "name": "day-body",
+        "type": "",
+        "default": "",
+        "description": "One day timed body."
+      },
+      {
+        "name": "day-header",
+        "type": "",
+        "default": "",
+        "description": "Day column header."
+      },
+      {
+        "name": "event",
+        "type": "",
+        "default": "",
+        "description": "Rendered event piece."
+      },
+      {
+        "name": "header",
+        "type": "",
+        "default": "",
+        "description": "The header row."
+      },
+      {
+        "name": "lane-body",
+        "type": "",
+        "default": "",
+        "description": "A lane timed body inside a resource."
+      },
+      {
+        "name": "month",
+        "type": "",
+        "default": "",
+        "description": "Month day grid."
+      },
+      {
+        "name": "month-all-day-rows",
+        "type": "",
+        "default": "",
+        "description": "Row-packed all-day events in a month week."
+      },
+      {
+        "name": "month-day",
+        "type": "",
+        "default": "",
+        "description": "One month day cell."
+      },
+      {
+        "name": "navigation",
+        "type": "",
+        "default": "",
+        "description": "Previous, today and next controls."
+      },
+      {
+        "name": "next",
+        "type": "",
+        "default": "",
+        "description": "Next span button."
+      },
+      {
+        "name": "now",
+        "type": "",
+        "default": "",
+        "description": "Current-time marker."
+      },
+      {
+        "name": "previous",
+        "type": "",
+        "default": "",
+        "description": "Previous span button."
+      },
+      {
+        "name": "resource",
+        "type": "",
+        "default": "",
+        "description": "A rendered resource lane."
+      },
+      {
+        "name": "slot",
+        "type": "",
+        "default": "",
+        "description": "Rendered availability slot piece."
+      },
+      {
+        "name": "status",
+        "type": "",
+        "default": "",
+        "description": "Polite live status region."
+      },
+      {
+        "name": "time-axis",
+        "type": "",
+        "default": "",
+        "description": "Time axis."
+      },
+      {
+        "name": "time-grid",
+        "type": "",
+        "default": "",
+        "description": "Timed day grid."
+      },
+      {
+        "name": "title",
+        "type": "",
+        "default": "",
+        "description": "Visible range title."
+      },
+      {
+        "name": "today",
+        "type": "",
+        "default": "",
+        "description": "Today button."
+      },
+      {
+        "name": "toolbar",
+        "type": "",
+        "default": "",
+        "description": "Host toolbar wrapper."
+      },
+      {
+        "name": "view-button",
+        "type": "",
+        "default": "",
+        "description": "View selector button."
+      },
+      {
+        "name": "view-switcher",
+        "type": "",
+        "default": "",
+        "description": "View selector group."
+      },
+      {
+        "name": "viewport",
+        "type": "",
+        "default": "",
+        "description": "View viewport wrapper."
+      }
+    ],
+    "cssProperties": [
+      {
+        "name": "--lm-scheduler-all-day-row-height",
+        "type": "",
+        "default": "",
+        "description": "One all-day row height."
+      },
+      {
+        "name": "--lm-scheduler-axis-width",
+        "type": "",
+        "default": "",
+        "description": "Time-axis gutter width."
+      },
+      {
+        "name": "--lm-scheduler-bg",
+        "type": "",
+        "default": "",
+        "description": "Scheduler background."
+      },
+      {
+        "name": "--lm-scheduler-border",
+        "type": "",
+        "default": "",
+        "description": "Grid and lane borders."
+      },
+      {
+        "name": "--lm-scheduler-event-bg",
+        "type": "",
+        "default": "",
+        "description": "Event background."
+      },
+      {
+        "name": "--lm-scheduler-event-border",
+        "type": "",
+        "default": "",
+        "description": "Event border color."
+      },
+      {
+        "name": "--lm-scheduler-event-fg",
+        "type": "",
+        "default": "",
+        "description": "Event text color."
+      },
+      {
+        "name": "--lm-scheduler-event-radius",
+        "type": "",
+        "default": "",
+        "description": "Event corner radius."
+      },
+      {
+        "name": "--lm-scheduler-event-stack-offset",
+        "type": "",
+        "default": "",
+        "description": "Visual offset for stacked overlaps."
+      },
+      {
+        "name": "--lm-scheduler-fg",
+        "type": "",
+        "default": "",
+        "description": "Primary text color."
+      },
+      {
+        "name": "--lm-scheduler-lane-header-height",
+        "type": "",
+        "default": "",
+        "description": "Resource lane header row height."
+      },
+      {
+        "name": "--lm-scheduler-muted",
+        "type": "",
+        "default": "",
+        "description": "Secondary and axis text."
+      },
+      {
+        "name": "--lm-scheduler-now-color",
+        "type": "",
+        "default": "",
+        "description": "Current-time marker color."
+      },
+      {
+        "name": "--lm-scheduler-resource-width",
+        "type": "",
+        "default": "",
+        "description": "Resource lane width in horizontal layouts."
+      },
+      {
+        "name": "--lm-scheduler-selection-bg",
+        "type": "",
+        "default": "",
+        "description": "Selection preview background."
+      },
+      {
+        "name": "--lm-scheduler-slot-available",
+        "type": "",
+        "default": "",
+        "description": "Available slot accent."
+      },
+      {
+        "name": "--lm-scheduler-slot-bg",
+        "type": "",
+        "default": "",
+        "description": "Slot surface background."
+      },
+      {
+        "name": "--lm-scheduler-slot-height",
+        "type": "",
+        "default": "",
+        "description": "Height of one `slotMinutes` row."
+      },
+      {
+        "name": "--lm-scheduler-slot-pending",
+        "type": "",
+        "default": "",
+        "description": "Pending slot accent."
+      },
+      {
+        "name": "--lm-scheduler-slot-unavailable",
+        "type": "",
+        "default": "",
+        "description": "Unavailable slot accent."
+      }
+    ]
+  },
+  {
+    "tagName": "lm-scheduler-event",
+    "name": "LmSchedulerEvent",
+    "summary": "Presentational timed or all-day event with status and tone cues.",
+    "description": "Presentational event piece of the scheduler family.\n\nIt renders one controlled `SchedulerEvent` with its visible title, localized\ntime summary, non-color status cue and tone/color treatment. `lm-scheduler`\ncomposes it for timed, all-day and month events; use it directly in custom\ncompositions with the same contract.",
+    "attributes": [
+      {
+        "name": "continues-after",
+        "type": "boolean",
+        "default": "false",
+        "description": "Indicates the event continues into a later day."
+      },
+      {
+        "name": "continues-before",
+        "type": "boolean",
+        "default": "false",
+        "description": "Indicates the event continues from an earlier day."
+      },
+      {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds non-color pattern cues paired with the event tone."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "default": "''",
+        "description": "BCP 47 locale override for the time and status summary."
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "default": "false",
+        "description": "Reflects selection styling and state."
+      },
+      {
+        "name": "time-zone",
+        "type": "string",
+        "default": "''",
+        "description": "IANA display time zone used for the time summary."
+      }
+    ],
+    "properties": [
+      {
+        "name": "continuesAfter",
+        "type": "boolean",
+        "default": "false",
+        "description": "Indicates the event continues into a later day."
+      },
+      {
+        "name": "continuesBefore",
+        "type": "boolean",
+        "default": "false",
+        "description": "Indicates the event continues from an earlier day."
+      },
+      {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds non-color pattern cues paired with the event tone."
+      },
+      {
+        "name": "event",
+        "type": "SchedulerEvent | null",
+        "default": "null",
+        "description": "Controlled event object to render; treated as read-only."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "default": "''",
+        "description": "BCP 47 locale override for the time and status summary."
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "default": "false",
+        "description": "Reflects selection styling and state."
+      },
+      {
+        "name": "timeZone",
+        "type": "string",
+        "default": "''",
+        "description": "IANA display time zone used for the time summary."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "",
+        "type": "",
+        "default": "",
+        "description": "Custom event content; wins over `event.title` for visible copy."
+      }
+    ],
+    "parts": [
+      {
+        "name": "base",
+        "type": "",
+        "default": "",
+        "description": "The event surface."
+      },
+      {
+        "name": "meta",
+        "type": "",
+        "default": "",
+        "description": "The row containing time and status."
+      },
+      {
+        "name": "status",
+        "type": "",
+        "default": "",
+        "description": "The status cue and localized status text."
+      },
+      {
+        "name": "time",
+        "type": "",
+        "default": "",
+        "description": "The localized time or all-day summary."
+      },
+      {
+        "name": "title",
+        "type": "",
+        "default": "",
+        "description": "The visible event title."
+      }
+    ],
+    "cssProperties": [
+      {
+        "name": "--lm-scheduler-event-bg",
+        "type": "",
+        "default": "",
+        "description": "Event background."
+      },
+      {
+        "name": "--lm-scheduler-event-border",
+        "type": "",
+        "default": "",
+        "description": "Event border color."
+      },
+      {
+        "name": "--lm-scheduler-event-fg",
+        "type": "",
+        "default": "",
+        "description": "Event text color."
+      },
+      {
+        "name": "--lm-scheduler-event-radius",
+        "type": "",
+        "default": "",
+        "description": "Event corner radius."
+      },
+      {
+        "name": "--lm-scheduler-event-stack-offset",
+        "type": "",
+        "default": "",
+        "description": "Offset used by the stack overlap strategy."
+      }
+    ]
+  },
+  {
+    "tagName": "lm-scheduler-resource",
+    "name": "LmSchedulerResource",
+    "summary": "Presentational resource lane with heading and body slot.",
+    "description": "Presentational resource lane piece of the scheduler family.\n\nIt renders one controlled `SchedulerResource` heading and exposes the lane\nbody through the default slot. `lm-scheduler` composes it for declared and\nunassigned resource lanes; use it directly in custom compositions that share\nthe same contract.",
+    "attributes": [
+      {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds a non-color pattern cue paired with the resource tone."
+      }
+    ],
+    "properties": [
+      {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds a non-color pattern cue paired with the resource tone."
+      },
+      {
+        "name": "resource",
+        "type": "SchedulerResource | null",
+        "default": "null",
+        "description": "Controlled resource object to render; treated as read-only."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "",
+        "type": "",
+        "default": "",
+        "description": "Lane body content."
+      },
+      {
+        "name": "header",
+        "type": "",
+        "default": "",
+        "description": "Custom lane heading; wins over `resource.title` and subtitle."
+      }
+    ],
+    "parts": [
+      {
+        "name": "base",
+        "type": "",
+        "default": "",
+        "description": "The lane surface."
+      },
+      {
+        "name": "body",
+        "type": "",
+        "default": "",
+        "description": "The lane body wrapper around the default slot."
+      },
+      {
+        "name": "header",
+        "type": "",
+        "default": "",
+        "description": "The lane heading wrapper."
+      },
+      {
+        "name": "subtitle",
+        "type": "",
+        "default": "",
+        "description": "The optional resource subtitle."
+      },
+      {
+        "name": "title",
+        "type": "",
+        "default": "",
+        "description": "The resource heading."
+      }
+    ],
+    "cssProperties": [
+      {
+        "name": "--lm-scheduler-bg",
+        "type": "",
+        "default": "",
+        "description": "Lane background."
+      },
+      {
+        "name": "--lm-scheduler-border",
+        "type": "",
+        "default": "",
+        "description": "Lane border color."
+      },
+      {
+        "name": "--lm-scheduler-fg",
+        "type": "",
+        "default": "",
+        "description": "Primary text color."
+      },
+      {
+        "name": "--lm-scheduler-muted",
+        "type": "",
+        "default": "",
+        "description": "Subtitle and secondary text."
+      },
+      {
+        "name": "--lm-scheduler-resource-width",
+        "type": "",
+        "default": "",
+        "description": "Lane width in horizontal scheduler views."
+      }
+    ]
+  },
+  {
+    "tagName": "lm-scheduler-slot",
+    "name": "LmSchedulerSlot",
+    "summary": "Presentational availability or booking slot with a status cue.",
+    "description": "Presentational availability or booking slot piece of the scheduler family.\n\nIt renders one controlled `SchedulerSlot` range with its label, localized\ntime summary and non-color availability state. `lm-scheduler` composes it for\nbookable slots; use it directly in custom compositions with the same\ncontract.",
+    "attributes": [
+      {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds non-color pattern cues paired with the slot tone."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "default": "''",
+        "description": "BCP 47 locale override for the time and status summary."
+      },
+      {
+        "name": "time-zone",
+        "type": "string",
+        "default": "''",
+        "description": "IANA display time zone used for the time summary."
+      }
+    ],
+    "properties": [
+      {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds non-color pattern cues paired with the slot tone."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "default": "''",
+        "description": "BCP 47 locale override for the time and status summary."
+      },
+      {
+        "name": "slot",
+        "type": "SchedulerSlot | null",
+        "default": "null",
+        "description": "Controlled slot object to render; treated as read-only."
+      },
+      {
+        "name": "timeZone",
+        "type": "string",
+        "default": "''",
+        "description": "IANA display time zone used for the time summary."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "",
+        "type": "",
+        "default": "",
+        "description": "Custom slot label; wins over `slot.title` for visible copy."
+      }
+    ],
+    "parts": [
+      {
+        "name": "base",
+        "type": "",
+        "default": "",
+        "description": "The slot surface."
+      },
+      {
+        "name": "label",
+        "type": "",
+        "default": "",
+        "description": "The visible slot title when provided."
+      },
+      {
+        "name": "status",
+        "type": "",
+        "default": "",
+        "description": "The availability cue and localized status text."
+      }
+    ],
+    "cssProperties": [
+      {
+        "name": "--lm-scheduler-fg",
+        "type": "",
+        "default": "",
+        "description": "Slot text color."
+      },
+      {
+        "name": "--lm-scheduler-slot-available",
+        "type": "",
+        "default": "",
+        "description": "Available slot accent."
+      },
+      {
+        "name": "--lm-scheduler-slot-bg",
+        "type": "",
+        "default": "",
+        "description": "Slot surface background."
+      },
+      {
+        "name": "--lm-scheduler-slot-pending",
+        "type": "",
+        "default": "",
+        "description": "Pending slot accent."
+      },
+      {
+        "name": "--lm-scheduler-slot-unavailable",
+        "type": "",
+        "default": "",
+        "description": "Unavailable slot accent."
       }
     ]
   },

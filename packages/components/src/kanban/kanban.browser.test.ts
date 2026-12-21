@@ -493,6 +493,60 @@ describe('lm-kanban in the browser', () => {
     expect(board.hasAttribute('data-reordering')).toBe(false);
   });
 
+  it('restores columns and skips lm-column-move when a pointer drag is canceled', async () => {
+    const { board, columns, cards } = createBoard(900, true);
+    board.reorderable = true;
+    await settle(board, columns, cards);
+    const moved = vi.fn();
+    board.addEventListener('lm-column-move', moved);
+    const [todo, , done] = columns;
+    const handle = columnDragHandle(todo!);
+    const handleRect = handle.getBoundingClientRect();
+    const doneRect = done!.getBoundingClientRect();
+    const targetX = doneRect.left + 10;
+    const targetY = doneRect.top + 40;
+
+    pointer(handle, 'pointerdown', handleRect.left + 8, handleRect.top + 8);
+    pointer(document, 'pointermove', targetX, targetY);
+    expect(board.columns.map((column) => column.value)).toEqual(['doing', 'todo', 'done']);
+    pointer(document, 'pointercancel', targetX, targetY);
+    await settle(board, columns, cards);
+
+    expect(board.columns.map((column) => column.value)).toEqual(['todo', 'doing', 'done']);
+    expect(moved).not.toHaveBeenCalled();
+    expect(todo?.dragging).toBe(false);
+    expect(board.hasAttribute('data-reordering')).toBe(false);
+  });
+
+  it('accepts column shortcuts from nested shadow controls and preserves focus', async () => {
+    const { board, columns, cards } = createBoard(900, true);
+    board.reorderable = true;
+    const host = document.createElement('span');
+    host.setAttribute('slot', 'actions');
+    const shadow = host.attachShadow({ mode: 'open' });
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Action';
+    shadow.append(button);
+    columns[0]!.append(host);
+    await settle(board, columns, cards);
+    await columns[0]!.updateComplete;
+
+    button.focus();
+    button.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowRight',
+        altKey: true,
+        shiftKey: true,
+        bubbles: true,
+        composed: true,
+      }),
+    );
+    await settle(board, columns, cards);
+    expect(board.columns.map((column) => column.value)).toEqual(['doing', 'todo', 'done']);
+    expect(shadow.activeElement).toBe(button);
+  });
+
   it('supports RTL, narrow containers, localized labels and reduced-motion/forced-colors CSS', async () => {
     await configureLumbreLocalization({ locale: 'es' });
     await new Promise((resolve) => setTimeout(resolve, 0));

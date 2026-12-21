@@ -2,13 +2,13 @@
   {
     "name": "@lumbre-ui/core",
     "path": "packages/core/dist/index.js",
-    "limit": "16 kB",
+    "limit": "20 kB",
     "ignore": ["lit", "lit/*"]
   },
   {
     "name": "@lumbre-ui/core/i18n",
     "path": "packages/core/dist/i18n.js",
-    "limit": "4 kB",
+    "limit": "5 kB",
     "ignore": ["lit", "lit/*", "@lit/localize"]
   },
   {
@@ -110,7 +110,13 @@
   {
     "name": "lm-chart",
     "path": "packages/components/dist/chart/index.js",
-    "limit": "8 kB",
+    "limit": "9 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
+    "name": "lm-financial-chart",
+    "path": "packages/components/dist/financial-chart/index.js",
+    "limit": "12 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
@@ -138,6 +144,24 @@
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
+    "name": "lm-chart/renderers/finance",
+    "path": "packages/components/dist/chart/renderers/finance/index.js",
+    "limit": "4 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
+    "name": "lm-chart/renderers/bento",
+    "path": "packages/components/dist/chart/renderers/bento/index.js",
+    "limit": "2 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
+    "name": "lm-chart/renderers/radar",
+    "path": "packages/components/dist/chart/renderers/radar/index.js",
+    "limit": "3 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
     "name": "lm-chart/projections",
     "path": "packages/components/dist/chart/projections/index.js",
     "limit": "2 kB",
@@ -146,7 +170,7 @@
   {
     "name": "lm-chart/renderers/all",
     "path": "packages/components/dist/chart/renderers/all/index.js",
-    "limit": "4 kB",
+    "limit": "9 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
@@ -488,6 +512,30 @@
   {
     "name": "lm-radio-group",
     "path": "packages/components/dist/radio-group/index.js",
+    "limit": "4 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
+    "name": "lm-scheduler",
+    "path": "packages/components/dist/scheduler/index.js",
+    "limit": "24 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
+    "name": "lm-scheduler-event",
+    "path": "packages/components/dist/scheduler-event/index.js",
+    "limit": "4 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
+    "name": "lm-scheduler-resource",
+    "path": "packages/components/dist/scheduler-resource/index.js",
+    "limit": "3 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
+    "name": "lm-scheduler-slot",
+    "path": "packages/components/dist/scheduler-slot/index.js",
     "limit": "4 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },

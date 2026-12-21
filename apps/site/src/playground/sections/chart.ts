@@ -4,6 +4,7 @@ import '@lumbre-ui/components/select';
 import { registerChartRenderer } from '@lumbre-ui/components/chart';
 import { allChartRenderers } from '@lumbre-ui/components/chart/renderers/all';
 import { mercatorProjection } from '@lumbre-ui/components/chart/projections';
+import { getLocale } from '@lumbre-ui/core/i18n';
 import type { LmChart, LmSelect } from '@lumbre-ui/components';
 
 const markup = `
@@ -18,6 +19,10 @@ const markup = `
           <option value="donut">Donut</option>
           <option value="heatmap">Heatmap</option>
           <option value="choropleth">Choropleth</option>
+          <option value="bento">Bento</option>
+          <option value="radar">Radar</option>
+          <option value="candlestick">Candlestick</option>
+          <option value="ohlc">OHLC bars</option>
         </lm-select>
         <lm-select id="chart-data" label="Dataset" value="revenue">
           <option value="revenue">Revenue · 3 series × 4 quarters</option>
@@ -29,6 +34,8 @@ const markup = `
           <option value="activity-alt">Activity alt · 7 days × 8 hours</option>
           <option value="regions">Regions · 5 areas</option>
           <option value="regions-alt">Regions alt · 5 areas</option>
+          <option value="bento">Bento · weighted tiles</option>
+          <option value="radar">Radar · 5 metrics × 2 series</option>
         </lm-select>
         <lm-select id="chart-pattern" label="Pattern" value="solid">
           <option value="solid">Solid</option>
@@ -44,6 +51,15 @@ const markup = `
           <option value="stacked">Stacked</option>
           <option value="percent">Percent</option>
         </lm-select>
+        <lm-select id="chart-orientation" label="Bar orientation" value="vertical">
+          <option value="vertical">Vertical</option>
+          <option value="horizontal">Horizontal</option>
+        </lm-select>
+        <lm-select id="chart-range" label="Finance range" value="all">
+          <option value="all">All sessions</option>
+          <option value="10">Last 10 sessions</option>
+          <option value="5">Last 5 sessions</option>
+        </lm-select>
       </div>
       <lm-chart
         id="chart-demo"
@@ -54,8 +70,9 @@ const markup = `
       ></lm-chart>
       <p id="chart-status" class="muted"></p>
       <p class="muted">
-        Every type is a renderer registered by this page. Without a renderer the chart keeps its
-        accessible data table and explains the missing engine instead of drawing an empty box.
+        Every type is a renderer registered by this page, including candlestick/OHLC markers and
+        horizontal bars. Without a renderer the chart keeps its accessible data table and explains
+        the missing engine instead of drawing an empty box.
       </p>
 
       <h3>Diverging stack</h3>
@@ -114,6 +131,30 @@ const markup = `
         label="Population by region"
         style="margin-block-start: var(--lm-space-3); max-inline-size: 40rem"
       ></lm-chart>
+
+      <h3>Bento</h3>
+      <p class="muted">
+        Weighted tiles packed as a squarified treemap: each tile area is proportional to its value.
+        Labels appear when a tile fits, and the table lists each value and its share of the total.
+      </p>
+      <lm-chart
+        id="chart-bento"
+        type="bento"
+        label="Traffic by channel"
+        style="margin-block-start: var(--lm-space-3); max-inline-size: 40rem"
+      ></lm-chart>
+
+      <h3>Radar</h3>
+      <p class="muted">
+        One axis per category and one straight-sided polygon per series over optional grid rings,
+        numeric labels and a table with every raw value.
+      </p>
+      <lm-chart
+        id="chart-radar"
+        type="radar"
+        label="Service health"
+        style="margin-block-start: var(--lm-space-3); max-inline-size: 40rem"
+      ></lm-chart>
     </section>
 
 `;
@@ -130,11 +171,15 @@ export function setup(): void {
   const chartPattern = document.querySelector<LmSelect>('#chart-pattern');
   const chartLegend = document.querySelector<LmSelect>('#chart-legend');
   const chartStack = document.querySelector<LmSelect>('#chart-stack');
+  const chartOrientation = document.querySelector<LmSelect>('#chart-orientation');
+  const chartRange = document.querySelector<LmSelect>('#chart-range');
   const chartData = document.querySelector<LmSelect>('#chart-data');
   const chartDiverging = document.querySelector<LmChart>('#chart-diverging');
   const chartPercent = document.querySelector<LmChart>('#chart-percent');
   const chartHeatmap = document.querySelector<LmChart>('#chart-heatmap');
   const chartGeo = document.querySelector<LmChart>('#chart-geo');
+  const chartBento = document.querySelector<LmChart>('#chart-bento');
+  const chartRadar = document.querySelector<LmChart>('#chart-radar');
   const chartStatus = document.querySelector<HTMLElement>('#chart-status');
 
   const QUARTERS = ['Q1', 'Q2', 'Q3', 'Q4'];
@@ -211,6 +256,17 @@ export function setup(): void {
     'regions-alt': {
       categories: REGION_IDS,
       series: [{ id: 'density', label: 'Density', values: [30, 12, 22, 8, 17] }],
+    },
+    bento: {
+      categories: ['Catalog', 'API', 'Search', 'Storage', 'Other'],
+      series: [{ id: 'usage', label: 'Usage', values: [50, 12.5, 12.5, 12.5, 12.5] }],
+    },
+    radar: {
+      categories: ['Speed', 'Reliability', 'Cost', 'Comfort', 'Safety'],
+      series: [
+        { id: 'alpha', label: 'Alpha', values: [80, 60, 90, 70, 50] },
+        { id: 'beta', label: 'Beta', values: [60, 85, 55, 75, 95] },
+      ],
     },
   };
 
@@ -292,6 +348,36 @@ export function setup(): void {
     },
   ];
 
+  const FINANCE_TYPES = new Set(['candlestick', 'ohlc']);
+  const roundPrice = (value: number): number => Math.round(value * 100) / 100;
+  const PRICE_SESSIONS: Array<{
+    x: number;
+    open: number;
+    high: number;
+    low: number;
+    close: number;
+    volume: number;
+  }> = [];
+  {
+    let date = new Date(Date.UTC(2026, 0, 5));
+    let previous = 100;
+    for (let index = 0; PRICE_SESSIONS.length < 20; index += 1) {
+      const day = date.getUTCDay();
+      if (day === 0 || day === 6) {
+        date = new Date(date.getTime() + 86400000);
+        continue;
+      }
+      const open = roundPrice(previous + Math.sin(index * 1.3) * 1.2);
+      const close = roundPrice(open + Math.sin(index * 0.9 + 0.5) * 2.4);
+      const high = roundPrice(Math.max(open, close) + 0.8 + Math.abs(Math.cos(index)) * 1.1);
+      const low = roundPrice(Math.min(open, close) - 0.7 - Math.abs(Math.sin(index * 0.7)) * 1.2);
+      const volume = Math.round(1200 + Math.abs(Math.sin(index * 0.8)) * 1800 + index * 40);
+      PRICE_SESSIONS.push({ x: date.getTime(), open, high, low, close, volume });
+      previous = close;
+      date = new Date(date.getTime() + 86400000);
+    }
+  }
+
   function updateChartDemo(): void {
     if (!chartDemo) return;
     const type = chartType?.value || 'bar';
@@ -300,7 +386,60 @@ export function setup(): void {
     const dataset = CHART_DATASETS[datasetKey] ?? CHART_DATASETS.revenue!;
     chartDemo.type = type;
     chartDemo.legend = chartLegend?.value !== 'no';
+    if (FINANCE_TYPES.has(type)) {
+      const rangeKey = chartRange?.value || 'all';
+      const count = rangeKey === '10' ? 10 : rangeKey === '5' ? 5 : PRICE_SESSIONS.length;
+      const firstIndex = Math.max(0, PRICE_SESSIONS.length - count);
+      const locale = getLocale();
+      const dateFormatter = new Intl.DateTimeFormat(locale, {
+        month: 'short',
+        day: 'numeric',
+        timeZone: 'UTC',
+      });
+      const priceFormatter = new Intl.NumberFormat(locale, {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 2,
+      });
+      const volumeFormatter = new Intl.NumberFormat(locale, {
+        notation: 'compact',
+        maximumFractionDigits: 1,
+      });
+      chartDemo.categories = [];
+      chartDemo.series = [];
+      chartDemo.ohlc = PRICE_SESSIONS.map((item) => ({ ...item }));
+      chartDemo.geo = undefined;
+      chartDemo.stack = 'none';
+      chartDemo.orientation = 'vertical';
+      chartDemo.xMin = rangeKey === 'all' ? undefined : PRICE_SESSIONS[firstIndex]?.x;
+      chartDemo.xMax =
+        rangeKey === 'all' ? undefined : PRICE_SESSIONS[PRICE_SESSIONS.length - 1]?.x;
+      chartDemo.label = 'ACME daily';
+      chartDemo.xLabel = 'Session';
+      chartDemo.yLabel = 'Price';
+      chartDemo.formatX = (value: number) => dateFormatter.format(new Date(value));
+      chartDemo.formatValue = (value: number) => priceFormatter.format(value);
+      chartDemo.formatVolume = (value: number) => volumeFormatter.format(value);
+      if (chartStatus) {
+        chartStatus.textContent = `${type} · prices · ${
+          rangeKey === 'all' ? 'all sessions' : `last ${count} sessions`
+        } · ${chartDemo.legend ? 'legend on' : 'legend off'}`;
+      }
+      return;
+    }
+
+    chartDemo.ohlc = undefined;
+    chartDemo.xMin = undefined;
+    chartDemo.xMax = undefined;
+    chartDemo.formatX = undefined;
+    chartDemo.formatValue = undefined;
+    chartDemo.formatVolume = undefined;
+    chartDemo.label = 'Revenue by quarter';
+    chartDemo.xLabel = 'Quarter';
+    chartDemo.yLabel = 'Revenue';
     chartDemo.stack = (chartStack?.value || 'none') as 'none' | 'stacked' | 'percent';
+    chartDemo.orientation =
+      type === 'bar' && chartOrientation?.value === 'horizontal' ? 'horizontal' : 'vertical';
     const regionDataset =
       dataset.categories.length === REGION_IDS.length &&
       dataset.categories.every((category) => REGION_IDS.includes(category));
@@ -323,12 +462,25 @@ export function setup(): void {
           ? 'sequential opacity scale'
           : type === 'choropleth'
             ? 'mercator projection'
-            : `${pattern === 'solid' ? 'solid series' : `${pattern} second series`} · ${chartDemo.stack}`;
-      chartStatus.textContent = `${type} · ${datasetKey} · ${chartDemo.legend ? 'legend on' : 'legend off'} · ${scale}`;
+            : type === 'bento'
+              ? 'weighted tiles'
+              : type === 'radar'
+                ? 'radial polygons'
+                : `${pattern === 'solid' ? 'solid series' : `${pattern} second series`} · ${chartDemo.stack}`;
+      const orientation = chartDemo.orientation === 'horizontal' ? 'horizontal' : 'vertical';
+      chartStatus.textContent = `${type} · ${datasetKey} · ${chartDemo.legend ? 'legend on' : 'legend off'} · ${scale}${type === 'bar' ? ` · ${orientation}` : ''}`;
     }
   }
 
-  for (const select of [chartType, chartPattern, chartLegend, chartStack, chartData]) {
+  for (const select of [
+    chartType,
+    chartPattern,
+    chartLegend,
+    chartStack,
+    chartOrientation,
+    chartRange,
+    chartData,
+  ]) {
     select?.addEventListener('lm-change', updateChartDemo);
   }
   updateChartDemo();
@@ -352,5 +504,15 @@ export function setup(): void {
   if (chartHeatmap) {
     chartHeatmap.categories = CHART_DATASETS.activity!.categories;
     chartHeatmap.series = CHART_DATASETS.activity!.series;
+  }
+
+  if (chartBento) {
+    chartBento.categories = CHART_DATASETS.bento!.categories;
+    chartBento.series = CHART_DATASETS.bento!.series;
+  }
+
+  if (chartRadar) {
+    chartRadar.categories = CHART_DATASETS.radar!.categories;
+    chartRadar.series = CHART_DATASETS.radar!.series;
   }
 }

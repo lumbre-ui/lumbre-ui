@@ -11,6 +11,8 @@ import { areaChartRenderer, barChartRenderer, lineChartRenderer } from './render
 import { donutChartRenderer, pieChartRenderer } from './renderers/polar/index.js';
 import { heatmapChartRenderer } from './renderers/heatmap/index.js';
 import { choroplethChartRenderer } from './renderers/choropleth/index.js';
+import { bentoChartRenderer } from './renderers/bento/index.js';
+import { radarChartRenderer } from './renderers/radar/index.js';
 import { equirectangularProjection, mercatorProjection } from './projections/index.js';
 
 const FRAME: ChartFrame = {
@@ -27,6 +29,8 @@ const RENDERERS: ChartRenderer[] = [
   donutChartRenderer,
   heatmapChartRenderer,
   choroplethChartRenderer,
+  bentoChartRenderer,
+  radarChartRenderer,
 ];
 
 function context(spec: ChartSpec, renderer: ChartRenderer): ChartRenderContext {
@@ -158,8 +162,15 @@ describe.each(RENDERERS)('$id renderer contract', (renderer) => {
     const geometry = renderer.layout(context(spec, renderer));
     for (const mark of geometry.marks) {
       for (const [key, value] of Object.entries(mark)) {
-        // `d` is SVG geometry and `fill` is a CSS color, never user content.
-        if (key === 'kind' || key === 'd' || key === 'fill') continue;
+        // `d` is SVG geometry and `fill`/`stroke` are CSS colors, never user content.
+        if (key === 'kind' || key === 'd' || key === 'fill' || key === 'stroke') continue;
+        expect(typeof value).not.toBe('string');
+      }
+    }
+    for (const label of geometry.labels ?? []) {
+      for (const [key, value] of Object.entries(label)) {
+        // `kind`, `align` and `baseline` are enums; text is resolved by the host.
+        if (key === 'kind' || key === 'align' || key === 'baseline') continue;
         expect(typeof value).not.toBe('string');
       }
     }

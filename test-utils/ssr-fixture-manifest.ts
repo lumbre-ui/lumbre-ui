@@ -72,6 +72,18 @@ export const SSR_FIXTURE_MANIFEST: Record<string, SsrFixtureManifest> = {
     },
   },
   field: { tag: 'lm-field', entry: 'field' },
+  'financial-chart': {
+    tag: 'lm-financial-chart',
+    entry: 'financial-chart',
+    properties: {
+      label: 'ACME daily',
+      ohlc: [
+        { x: 10, open: 100, high: 108, low: 98, close: 105, volume: 1200 },
+        { x: 20, open: 105, high: 106, low: 96, close: 99, volume: 900 },
+        { x: 30, open: 99, high: 112, low: 99, close: 110, volume: 1500 },
+      ],
+    },
+  },
   'file-picker': { tag: 'lm-file-picker', entry: 'file-picker' },
   'file-icon': { tag: 'lm-file-icon', entry: 'file-icon' },
   'file-preview': { tag: 'lm-file-preview', entry: 'file-preview' },
@@ -150,6 +162,52 @@ export const SSR_FIXTURE_MANIFEST: Record<string, SsrFixtureManifest> = {
   radio: { tag: 'lm-radio', entry: 'radio' },
   'radio-group': { tag: 'lm-radio-group', entry: 'radio-group' },
   'relative-time': { tag: 'lm-relative-time', entry: 'relative-time' },
+  scheduler: { tag: 'lm-scheduler', entry: 'scheduler' },
+  'scheduler-event': {
+    tag: 'lm-scheduler-event',
+    entry: 'scheduler-event',
+    properties: {
+      event: {
+        id: 'consultation',
+        title: 'Consultation',
+        start: '2026-12-20T09:00:00Z',
+        end: '2026-12-20T10:00:00Z',
+        resourceId: 'room-a',
+        status: 'confirmed',
+        tone: 'primary',
+      },
+      locale: 'en-US',
+      timeZone: 'UTC',
+    },
+  },
+  'scheduler-resource': {
+    tag: 'lm-scheduler-resource',
+    entry: 'scheduler-resource',
+    properties: {
+      resource: {
+        id: 'room-a',
+        title: 'Room A',
+        subtitle: 'Second floor',
+        tone: 'neutral',
+      },
+    },
+  },
+  'scheduler-slot': {
+    tag: 'lm-scheduler-slot',
+    entry: 'scheduler-slot',
+    properties: {
+      slot: {
+        id: 'booking-1',
+        start: '2026-12-20T09:00:00Z',
+        end: '2026-12-20T09:30:00Z',
+        resourceId: 'room-a',
+        status: 'available',
+        title: 'Open booking',
+      },
+      locale: 'en-US',
+      timeZone: 'UTC',
+    },
+  },
   scrollbar: { tag: 'lm-scrollbar', entry: 'scrollbar' },
   select: { tag: 'lm-select', entry: 'select', entries: ['option'] },
   skeleton: { tag: 'lm-skeleton', entry: 'skeleton' },

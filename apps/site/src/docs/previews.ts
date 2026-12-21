@@ -4,9 +4,14 @@ import type { LmCode } from '@lumbre-ui/components/code';
 import '@lumbre-ui/components/code';
 import type { LmCodeEditor } from '@lumbre-ui/components/code-editor';
 import type { LmConsole } from '@lumbre-ui/components/console';
+import type { LmFinancialChart } from '@lumbre-ui/components/financial-chart';
 import type { LmFilePreview } from '@lumbre-ui/components/file-preview';
 import type { LmImageEditor } from '@lumbre-ui/components/image-editor';
 import type { LmMarkdown } from '@lumbre-ui/components/markdown';
+import type { LmScheduler } from '@lumbre-ui/components/scheduler';
+import type { LmSchedulerEvent } from '@lumbre-ui/components/scheduler-event';
+import type { LmSchedulerResource } from '@lumbre-ui/components/scheduler-resource';
+import type { LmSchedulerSlot } from '@lumbre-ui/components/scheduler-slot';
 import type { LmSparkline } from '@lumbre-ui/components/sparkline';
 import type { LmSvgEditor } from '@lumbre-ui/components/svg-editor';
 import type { LmTable } from '@lumbre-ui/components/table';
@@ -49,6 +54,7 @@ const entries = {
   editor: () => import('@lumbre-ui/components/editor'),
   'empty-state': () => import('@lumbre-ui/components/empty-state'),
   field: () => import('@lumbre-ui/components/field'),
+  'financial-chart': () => import('@lumbre-ui/components/financial-chart'),
   'file-icon': () => import('@lumbre-ui/components/file-icon'),
   'file-picker': () => import('@lumbre-ui/components/file-picker'),
   'file-preview': () => import('@lumbre-ui/components/file-preview'),
@@ -84,6 +90,10 @@ const entries = {
   'radio-group': () => import('@lumbre-ui/components/radio-group'),
   'relative-time': () => import('@lumbre-ui/components/relative-time'),
   row: () => import('@lumbre-ui/components/row'),
+  scheduler: () => import('@lumbre-ui/components/scheduler'),
+  'scheduler-event': () => import('@lumbre-ui/components/scheduler-event'),
+  'scheduler-resource': () => import('@lumbre-ui/components/scheduler-resource'),
+  'scheduler-slot': () => import('@lumbre-ui/components/scheduler-slot'),
   scrollbar: () => import('@lumbre-ui/components/scrollbar'),
   select: () => import('@lumbre-ui/components/select'),
   skeleton: () => import('@lumbre-ui/components/skeleton'),
@@ -333,6 +343,22 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
       <input type="email" name="email" />
     </lm-field>`,
     load: entries.field,
+  },
+  'financial-chart': {
+    markup: `<lm-financial-chart label="ACME daily" x-label="Session" y-label="Price" style="max-inline-size: 40rem"></lm-financial-chart>`,
+    load: entries['financial-chart'],
+    setup: (root) => {
+      const chart = root.querySelector<LmFinancialChart>('lm-financial-chart');
+      if (!chart) return;
+      chart.ohlc = [
+        { x: 10, open: 100, high: 108, low: 98, close: 105, volume: 1200 },
+        { x: 20, open: 105, high: 106, low: 96, close: 99, volume: 900 },
+        { x: 30, open: 99, high: 112, low: 99, close: 110, volume: 1500 },
+      ];
+      chart.formatX = (value) => `Day ${value}`;
+      chart.formatValue = (value) => `$${value}`;
+      chart.formatVolume = (value) => `${value} sh`;
+    },
   },
   'file-icon': {
     markup: `<lm-file-icon name="report.final.pdf" mime-type="application/pdf" label="PDF report"></lm-file-icon>`,
@@ -591,6 +617,107 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
       <lm-button size="sm" variant="outline">Cancel</lm-button>
     </lm-row>`,
     load: () => Promise.all([entries.row(), entries.button()]),
+  },
+  scheduler: {
+    markup: `<lm-scheduler label="Team schedule" view="week" date="2026-12-20" time-zone="UTC" style="max-inline-size: 52rem"></lm-scheduler>`,
+    load: entries.scheduler,
+    setup: (root) => {
+      const scheduler = root.querySelector<LmScheduler>('lm-scheduler');
+      if (!scheduler) return;
+      scheduler.resources = [
+        { id: 'room-a', title: 'Room A' },
+        { id: 'room-b', title: 'Room B' },
+      ];
+      scheduler.events = [
+        {
+          id: 'consultation',
+          title: 'Morning consultation',
+          start: '2026-12-20T09:00:00Z',
+          end: '2026-12-20T10:00:00Z',
+          resourceId: 'room-a',
+          status: 'confirmed',
+        },
+        {
+          id: 'review',
+          title: 'Afternoon review',
+          start: '2026-12-20T15:00:00Z',
+          end: '2026-12-20T16:00:00Z',
+          resourceId: 'room-b',
+          status: 'tentative',
+        },
+        {
+          id: 'conference',
+          title: 'Conference',
+          start: '2026-12-21',
+          end: '2026-12-23',
+          allDay: true,
+          resourceId: 'room-a',
+        },
+      ];
+      scheduler.slots = [
+        {
+          id: 'booking-1',
+          start: '2026-12-20T10:00:00Z',
+          end: '2026-12-20T10:30:00Z',
+          resourceId: 'room-a',
+          status: 'available',
+        },
+        {
+          id: 'booking-2',
+          start: '2026-12-20T16:00:00Z',
+          end: '2026-12-20T16:30:00Z',
+          resourceId: 'room-b',
+          status: 'pending',
+        },
+      ];
+    },
+  },
+  'scheduler-event': {
+    markup: `<lm-scheduler-event locale="en-US" time-zone="UTC" style="max-inline-size: 18rem"></lm-scheduler-event>`,
+    load: entries['scheduler-event'],
+    setup: (root) => {
+      const piece = root.querySelector<LmSchedulerEvent>('lm-scheduler-event');
+      if (!piece) return;
+      piece.event = {
+        id: 'consultation',
+        title: 'Morning consultation',
+        start: '2026-12-20T09:00:00Z',
+        end: '2026-12-20T10:00:00Z',
+        resourceId: 'room-a',
+        status: 'confirmed',
+        tone: 'success',
+      };
+    },
+  },
+  'scheduler-resource': {
+    markup: `<lm-scheduler-resource style="max-inline-size: 18rem"><p>Lane content supplied by a custom scheduler.</p></lm-scheduler-resource>`,
+    load: entries['scheduler-resource'],
+    setup: (root) => {
+      const piece = root.querySelector<LmSchedulerResource>('lm-scheduler-resource');
+      if (!piece) return;
+      piece.resource = {
+        id: 'room-a',
+        title: 'Room A',
+        subtitle: 'Second floor',
+        tone: 'primary',
+      };
+    },
+  },
+  'scheduler-slot': {
+    markup: `<lm-scheduler-slot locale="en-US" time-zone="UTC" style="max-inline-size: 18rem"></lm-scheduler-slot>`,
+    load: entries['scheduler-slot'],
+    setup: (root) => {
+      const piece = root.querySelector<LmSchedulerSlot>('lm-scheduler-slot');
+      if (!piece) return;
+      piece.slot = {
+        id: 'booking-1',
+        start: '2026-12-20T10:00:00Z',
+        end: '2026-12-20T10:30:00Z',
+        resourceId: 'room-a',
+        status: 'available',
+        title: 'Open booking',
+      };
+    },
   },
   scrollbar: {
     markup: `<lm-scrollbar label="Activity log" style="max-block-size: 12rem">

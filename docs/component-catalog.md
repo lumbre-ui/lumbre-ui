@@ -12,36 +12,37 @@ Decision values:
 
 ## Foundations
 
-| Tag                | Use                                            | Composes with                  | Decision            |
-| ------------------ | ---------------------------------------------- | ------------------------------ | ------------------- |
-| `lm-icon`          | Icon from the original Lumbre UI set           | Buttons, fields, lists, menus  | Keep                |
-| `lm-file-icon`     | MIME-aware file icon with extension badge      | File preview, lists, tables    | Keep (experimental) |
-| `lm-file-preview`  | Extensible preview with an icon fallback       | File picker, galleries         | Keep (experimental) |
-| `lm-code`          | Read-only code block with opt-in highlighting  | Docs, file preview, editors    | Keep (experimental) |
-| `lm-code-editor`   | Text/code editor with pluggable engines        | Code, file preview, panels     | Keep (experimental) |
-| `lm-svg-editor`    | SVG source editor with sanitized live preview  | Icons, illustrations, docs     | Keep (experimental) |
-| `lm-vector-editor` | JSON vector canvas with snapping and history   | Diagrams, drawing tools        | Keep (experimental) |
-| `lm-image-editor`  | Image transform/adjustment editor              | Media pages, avatars, docs     | Keep (experimental) |
-| `lm-image-preview` | Image preview with transparency and metadata   | SVG editor, uploads, galleries | Keep (experimental) |
-| `lm-bitmap-editor` | Pixel bitmap editor with effects and file I/O  | Photo editing, annotations     | Keep (experimental) |
-| `lm-console`       | Read-only output with severity levels          | REPL, panels, docs             | Keep (experimental) |
-| `lm-chart`         | Accessible chart with opt-in renderers         | Dashboards, tables, reports    | Keep (experimental) |
-| `lm-sparkline`     | Compact inline trend without chart chrome      | Tables, metrics, cards         | Keep (experimental) |
-| `lm-media-player`  | Accessible audio/video with opt-in streaming   | Media pages, records, docs     | Keep (experimental) |
-| `lm-map`           | Agnostic map surface with MapLibre adapter     | Dashboards, geo forms, search  | Keep (experimental) |
-| `lm-markdown`      | Safe Markdown preview from a neutral AST       | Code, file preview, docs       | Keep (experimental) |
-| `lm-editor`        | Thin editor host for custom surfaces           | Code editor, panels, windows   | Keep (experimental) |
-| `lm-flag`          | Offline country flag by ISO code               | Phone input, lists, tables     | Keep (experimental) |
-| `lm-spinner`       | Indeterminate loading indicator                | Buttons, empty states, tables  | Keep                |
-| `lm-badge`         | Small status or count label                    | Cards, list items, tabs        | Keep                |
-| `lm-divider`       | Semantic separator                             | Cards, menus, panels           | Keep                |
-| `lm-scrollbar`     | Custom scrollbar styling for scroll containers | Panels, tables, lists          | Review              |
-| `lm-format-bytes`  | Localized byte sizes                           | Tables, file lists             | Keep                |
-| `lm-format-date`   | Localized date/time formatting                 | Tables, cards, details         | Keep                |
-| `lm-format-number` | Localized numbers                              | Tables, metrics                | Keep                |
-| `lm-format-phone`  | International phone formatting                 | Phone input, tables            | Keep (experimental) |
-| `lm-relative-time` | “3 minutes ago” formatting                     | Activity lists, comments       | Keep                |
-| `lm-repl`          | Evaluator-driven REPL over editor and console  | Docs, playgrounds, tools       | Keep (experimental) |
+| Tag                  | Use                                            | Composes with                  | Decision            |
+| -------------------- | ---------------------------------------------- | ------------------------------ | ------------------- |
+| `lm-icon`            | Icon from the original Lumbre UI set           | Buttons, fields, lists, menus  | Keep                |
+| `lm-file-icon`       | MIME-aware file icon with extension badge      | File preview, lists, tables    | Keep (experimental) |
+| `lm-file-preview`    | Extensible preview with an icon fallback       | File picker, galleries         | Keep (experimental) |
+| `lm-code`            | Read-only code block with opt-in highlighting  | Docs, file preview, editors    | Keep (experimental) |
+| `lm-code-editor`     | Text/code editor with pluggable engines        | Code, file preview, panels     | Keep (experimental) |
+| `lm-svg-editor`      | SVG source editor with sanitized live preview  | Icons, illustrations, docs     | Keep (experimental) |
+| `lm-vector-editor`   | JSON vector canvas with snapping and history   | Diagrams, drawing tools        | Keep (experimental) |
+| `lm-image-editor`    | Image transform/adjustment editor              | Media pages, avatars, docs     | Keep (experimental) |
+| `lm-image-preview`   | Image preview with transparency and metadata   | SVG editor, uploads, galleries | Keep (experimental) |
+| `lm-bitmap-editor`   | Pixel bitmap editor with effects and file I/O  | Photo editing, annotations     | Keep (experimental) |
+| `lm-console`         | Read-only output with severity levels          | REPL, panels, docs             | Keep (experimental) |
+| `lm-chart`           | Accessible chart with opt-in renderers         | Dashboards, tables, reports    | Keep (experimental) |
+| `lm-financial-chart` | Financial OHLC chart with candlestick/OHLC     | Dashboards, markets, reports   | Keep (experimental) |
+| `lm-sparkline`       | Compact inline trend without chart chrome      | Tables, metrics, cards         | Keep (experimental) |
+| `lm-media-player`    | Accessible audio/video with opt-in streaming   | Media pages, records, docs     | Keep (experimental) |
+| `lm-map`             | Agnostic map surface with MapLibre adapter     | Dashboards, geo forms, search  | Keep (experimental) |
+| `lm-markdown`        | Safe Markdown preview from a neutral AST       | Code, file preview, docs       | Keep (experimental) |
+| `lm-editor`          | Thin editor host for custom surfaces           | Code editor, panels, windows   | Keep (experimental) |
+| `lm-flag`            | Offline country flag by ISO code               | Phone input, lists, tables     | Keep (experimental) |
+| `lm-spinner`         | Indeterminate loading indicator                | Buttons, empty states, tables  | Keep                |
+| `lm-badge`           | Small status or count label                    | Cards, list items, tabs        | Keep                |
+| `lm-divider`         | Semantic separator                             | Cards, menus, panels           | Keep                |
+| `lm-scrollbar`       | Custom scrollbar styling for scroll containers | Panels, tables, lists          | Review              |
+| `lm-format-bytes`    | Localized byte sizes                           | Tables, file lists             | Keep                |
+| `lm-format-date`     | Localized date/time formatting                 | Tables, cards, details         | Keep                |
+| `lm-format-number`   | Localized numbers                              | Tables, metrics                | Keep                |
+| `lm-format-phone`    | International phone formatting                 | Phone input, tables            | Keep (experimental) |
+| `lm-relative-time`   | “3 minutes ago” formatting                     | Activity lists, comments       | Keep                |
+| `lm-repl`            | Evaluator-driven REPL over editor and console  | Docs, playgrounds, tools       | Keep (experimental) |
 
 ## Layout
 
@@ -53,6 +54,15 @@ Decision values:
 | `lm-page-grid` | 12/8/4 page columns per viewport                                                     | App shells                          | Keep                |
 | `lm-card`      | Surface with header, actions, body and footer regions                                | Grids, lists, panels, `lm-kanban`   | Review              |
 | `lm-kanban`    | Accessible Kanban board over `lm-column` and `lm-card` with opt-in column reordering | Column, card, menu, dialog          | Keep (experimental) |
+
+## Scheduling
+
+| Tag                     | Use                                                                 | Composes with                                      | Decision            |
+| ----------------------- | ------------------------------------------------------------------- | -------------------------------------------------- | ------------------- |
+| `lm-scheduler`          | Controlled day/week/month/agenda scheduler with resources and slots | Scheduler resource, event, slot, pickers, overlays | Keep (experimental) |
+| `lm-scheduler-resource` | Presentational resource lane with heading and body slot             | Scheduler, scheduler event, scheduler slot         | Keep (experimental) |
+| `lm-scheduler-event`    | Presentational timed or all-day event block                         | Scheduler, scheduler resource, scheduler slot      | Keep (experimental) |
+| `lm-scheduler-slot`     | Presentational availability or booking slot                         | Scheduler, scheduler resource, scheduler event     | Keep (experimental) |
 
 ## Forms
 

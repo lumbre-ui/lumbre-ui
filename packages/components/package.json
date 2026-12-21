@@ -53,6 +53,7 @@
     "./dist/dropzone/index.js",
     "./dist/empty-state/index.js",
     "./dist/field/index.js",
+    "./dist/financial-chart/index.js",
     "./dist/file-icon/index.js",
     "./dist/file-picker/index.js",
     "./dist/file-preview/index.js",
@@ -88,6 +89,10 @@
     "./dist/radio-group/index.js",
     "./dist/relative-time/index.js",
     "./dist/row/index.js",
+    "./dist/scheduler/index.js",
+    "./dist/scheduler-event/index.js",
+    "./dist/scheduler-resource/index.js",
+    "./dist/scheduler-slot/index.js",
     "./dist/scrollbar/index.js",
     "./dist/select/index.js",
     "./dist/skeleton/index.js",
@@ -166,6 +171,18 @@
     "./chart/renderers/choropleth": {
       "types": "./dist/chart/renderers/choropleth/index.d.ts",
       "import": "./dist/chart/renderers/choropleth/index.js"
+    },
+    "./chart/renderers/finance": {
+      "types": "./dist/chart/renderers/finance/index.d.ts",
+      "import": "./dist/chart/renderers/finance/index.js"
+    },
+    "./chart/renderers/bento": {
+      "types": "./dist/chart/renderers/bento/index.d.ts",
+      "import": "./dist/chart/renderers/bento/index.js"
+    },
+    "./chart/renderers/radar": {
+      "types": "./dist/chart/renderers/radar/index.d.ts",
+      "import": "./dist/chart/renderers/radar/index.js"
     },
     "./chart/projections": {
       "types": "./dist/chart/projections/index.d.ts",
@@ -274,6 +291,10 @@
     "./field": {
       "types": "./dist/field/index.d.ts",
       "import": "./dist/field/index.js"
+    },
+    "./financial-chart": {
+      "types": "./dist/financial-chart/index.d.ts",
+      "import": "./dist/financial-chart/index.js"
     },
     "./file-icon": {
       "types": "./dist/file-icon/index.d.ts",
@@ -430,6 +451,22 @@
     "./row": {
       "types": "./dist/row/index.d.ts",
       "import": "./dist/row/index.js"
+    },
+    "./scheduler": {
+      "types": "./dist/scheduler/index.d.ts",
+      "import": "./dist/scheduler/index.js"
+    },
+    "./scheduler-event": {
+      "types": "./dist/scheduler-event/index.d.ts",
+      "import": "./dist/scheduler-event/index.js"
+    },
+    "./scheduler-resource": {
+      "types": "./dist/scheduler-resource/index.d.ts",
+      "import": "./dist/scheduler-resource/index.js"
+    },
+    "./scheduler-slot": {
+      "types": "./dist/scheduler-slot/index.d.ts",
+      "import": "./dist/scheduler-slot/index.js"
     },
     "./scrollbar": {
       "types": "./dist/scrollbar/index.d.ts",

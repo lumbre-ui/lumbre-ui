@@ -59,6 +59,15 @@ export default defineConfig({
         'chart/renderers/choropleth/index': fileURLToPath(
           new URL('./src/chart/renderers/choropleth/index.ts', import.meta.url),
         ),
+        'chart/renderers/finance/index': fileURLToPath(
+          new URL('./src/chart/renderers/finance/index.ts', import.meta.url),
+        ),
+        'chart/renderers/bento/index': fileURLToPath(
+          new URL('./src/chart/renderers/bento/index.ts', import.meta.url),
+        ),
+        'chart/renderers/radar/index': fileURLToPath(
+          new URL('./src/chart/renderers/radar/index.ts', import.meta.url),
+        ),
         'chart/projections/index': fileURLToPath(
           new URL('./src/chart/projections/index.ts', import.meta.url),
         ),
@@ -112,6 +121,9 @@ export default defineConfig({
         'empty-state/index': fileURLToPath(new URL('./src/empty-state/index.ts', import.meta.url)),
         'editor/index': fileURLToPath(new URL('./src/editor/index.ts', import.meta.url)),
         'field/index': fileURLToPath(new URL('./src/field/index.ts', import.meta.url)),
+        'financial-chart/index': fileURLToPath(
+          new URL('./src/financial-chart/index.ts', import.meta.url),
+        ),
         'file-icon/index': fileURLToPath(new URL('./src/file-icon/index.ts', import.meta.url)),
         'file-picker/index': fileURLToPath(new URL('./src/file-picker/index.ts', import.meta.url)),
         'file-preview/index': fileURLToPath(
@@ -167,6 +179,16 @@ export default defineConfig({
           new URL('./src/relative-time/index.ts', import.meta.url),
         ),
         'row/index': fileURLToPath(new URL('./src/row/index.ts', import.meta.url)),
+        'scheduler/index': fileURLToPath(new URL('./src/scheduler/index.ts', import.meta.url)),
+        'scheduler-event/index': fileURLToPath(
+          new URL('./src/scheduler-event/index.ts', import.meta.url),
+        ),
+        'scheduler-resource/index': fileURLToPath(
+          new URL('./src/scheduler-resource/index.ts', import.meta.url),
+        ),
+        'scheduler-slot/index': fileURLToPath(
+          new URL('./src/scheduler-slot/index.ts', import.meta.url),
+        ),
         'scrollbar/index': fileURLToPath(new URL('./src/scrollbar/index.ts', import.meta.url)),
         'select/index': fileURLToPath(new URL('./src/select/index.ts', import.meta.url)),
         'skeleton/index': fileURLToPath(new URL('./src/skeleton/index.ts', import.meta.url)),
