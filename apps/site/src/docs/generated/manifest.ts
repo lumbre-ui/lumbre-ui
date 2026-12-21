@@ -12555,6 +12555,516 @@ export const components: ComponentDoc[] = [
     ]
   },
   {
+    "tagName": "lm-scheduler",
+    "name": "LmScheduler",
+    "summary": "Accessible scheduling container with day, week, month and agenda views.",
+    "description": "A controlled scheduling container with day, week, month and agenda views.\n\nThe host owns the controlled `events`, `resources` and `slots` model and the\nbusiness rules. `lm-scheduler` owns view state, internal navigation, localized\nlabels, time-zone projection, the current-time marker and the semantic agenda\nalternative. Programmatic property updates do not emit user events; internal\nnavigation updates the properties and emits `lm-scheduler-date-change` and\n`lm-scheduler-view-change`.",
+    "attributes": [
+      {
+        "name": "announcement",
+        "type": "string",
+        "default": "''",
+        "description": ""
+      },
+      {
+        "name": "date",
+        "type": "string",
+        "default": "''",
+        "description": "Active anchor date (`YYYY-MM-DD`) in the display time zone."
+      },
+      {
+        "name": "first-day-of-week",
+        "type": "number | undefined",
+        "default": "undefined",
+        "description": "First weekday: 0 Sunday … 6 Saturday; derived from the locale when unset."
+      },
+      {
+        "name": "interactive",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables optional interaction gestures in later phases."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible name for the scheduler region."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "default": "''",
+        "description": "BCP 47 locale override for labels and date formatting."
+      },
+      {
+        "name": "overlap-strategy",
+        "type": "SchedulerOverlapStrategy",
+        "default": "'columns'",
+        "description": "Overlap layout strategy for timed events."
+      },
+      {
+        "name": "scroll-hour",
+        "type": "number",
+        "default": "8",
+        "description": "Initial vertical scroll hour for day and week grids."
+      },
+      {
+        "name": "show-current-time",
+        "type": "boolean",
+        "default": "true",
+        "description": "Renders the current-time marker when today is visible."
+      },
+      {
+        "name": "slot-minutes",
+        "type": "number",
+        "default": "30",
+        "description": "Time-grid row increment in minutes."
+      },
+      {
+        "name": "snap-minutes",
+        "type": "number",
+        "default": "15",
+        "description": "Interaction snapping increment in minutes."
+      },
+      {
+        "name": "time-zone",
+        "type": "string",
+        "default": "''",
+        "description": "IANA display time zone; invalid values fall back to the system zone then UTC."
+      },
+      {
+        "name": "view",
+        "type": "SchedulerView",
+        "default": "'week'",
+        "description": "Active view: day, week, month or agenda."
+      }
+    ],
+    "properties": [
+      {
+        "name": "date",
+        "type": "string",
+        "default": "''",
+        "description": "Active anchor date (`YYYY-MM-DD`) in the display time zone."
+      },
+      {
+        "name": "events",
+        "type": "readonly SchedulerEvent[]",
+        "default": "[]",
+        "description": "Controlled events."
+      },
+      {
+        "name": "firstDayOfWeek",
+        "type": "number | undefined",
+        "default": "undefined",
+        "description": "First weekday: 0 Sunday … 6 Saturday; derived from the locale when unset."
+      },
+      {
+        "name": "interactive",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables optional interaction gestures in later phases."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible name for the scheduler region."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "default": "''",
+        "description": "BCP 47 locale override for labels and date formatting."
+      },
+      {
+        "name": "overlapStrategy",
+        "type": "SchedulerOverlapStrategy",
+        "default": "'columns'",
+        "description": "Overlap layout strategy for timed events."
+      },
+      {
+        "name": "range",
+        "type": "SchedulerDateRange | null",
+        "default": "null",
+        "description": "Optional explicit inclusive visible date range."
+      },
+      {
+        "name": "resolvedLocale",
+        "type": "string",
+        "default": "",
+        "description": "Effective BCP 47 locale used for labels and formatting."
+      },
+      {
+        "name": "resolvedTimeZone",
+        "type": "string",
+        "default": "",
+        "description": "Effective IANA time zone used for projection."
+      },
+      {
+        "name": "resolvedView",
+        "type": "SchedulerView",
+        "default": "",
+        "description": "Normalized active view after checking `views`."
+      },
+      {
+        "name": "resources",
+        "type": "readonly SchedulerResource[]",
+        "default": "[]",
+        "description": "Controlled resource lanes."
+      },
+      {
+        "name": "scrollHour",
+        "type": "number",
+        "default": "8",
+        "description": "Initial vertical scroll hour for day and week grids."
+      },
+      {
+        "name": "showCurrentTime",
+        "type": "boolean",
+        "default": "true",
+        "description": "Renders the current-time marker when today is visible."
+      },
+      {
+        "name": "slotMinutes",
+        "type": "number",
+        "default": "30",
+        "description": "Time-grid row increment in minutes."
+      },
+      {
+        "name": "slots",
+        "type": "readonly SchedulerSlot[]",
+        "default": "[]",
+        "description": "Controlled availability slots."
+      },
+      {
+        "name": "snapMinutes",
+        "type": "number",
+        "default": "15",
+        "description": "Interaction snapping increment in minutes."
+      },
+      {
+        "name": "timeZone",
+        "type": "string",
+        "default": "''",
+        "description": "IANA display time zone; invalid values fall back to the system zone then UTC."
+      },
+      {
+        "name": "view",
+        "type": "SchedulerView",
+        "default": "'week'",
+        "description": "Active view: day, week, month or agenda."
+      },
+      {
+        "name": "views",
+        "type": "readonly SchedulerView[]",
+        "default": "[...VIEWS]",
+        "description": "Views offered in the switcher, in order."
+      },
+      {
+        "name": "visibleRange",
+        "type": "SchedulerDateRange",
+        "default": "",
+        "description": "Effective inclusive visible date range in the resolved time zone."
+      }
+    ],
+    "events": [
+      {
+        "name": "lm-scheduler-date-change",
+        "type": "",
+        "default": "",
+        "description": "Emitted when internal navigation changes the date/range."
+      },
+      {
+        "name": "lm-scheduler-view-change",
+        "type": "",
+        "default": "",
+        "description": "Emitted when the active view changes."
+      }
+    ],
+    "slots": [
+      {
+        "name": "empty",
+        "type": "",
+        "default": "",
+        "description": "Content shown when the agenda view has no events."
+      },
+      {
+        "name": "header",
+        "type": "",
+        "default": "",
+        "description": "Replaces the visible range title in the header."
+      },
+      {
+        "name": "toolbar",
+        "type": "",
+        "default": "",
+        "description": "Host actions added to the header."
+      }
+    ],
+    "parts": [
+      {
+        "name": "agenda",
+        "type": "",
+        "default": "",
+        "description": "Semantic agenda table."
+      },
+      {
+        "name": "agenda-empty",
+        "type": "",
+        "default": "",
+        "description": "Empty agenda state."
+      },
+      {
+        "name": "agenda-row",
+        "type": "",
+        "default": "",
+        "description": "One agenda event row."
+      },
+      {
+        "name": "all-day",
+        "type": "",
+        "default": "",
+        "description": "All-day band."
+      },
+      {
+        "name": "base",
+        "type": "",
+        "default": "",
+        "description": "The scheduler surface."
+      },
+      {
+        "name": "day",
+        "type": "",
+        "default": "",
+        "description": "One day column."
+      },
+      {
+        "name": "day-body",
+        "type": "",
+        "default": "",
+        "description": "One day timed body."
+      },
+      {
+        "name": "day-header",
+        "type": "",
+        "default": "",
+        "description": "Day column header."
+      },
+      {
+        "name": "event",
+        "type": "",
+        "default": "",
+        "description": "Rendered event."
+      },
+      {
+        "name": "header",
+        "type": "",
+        "default": "",
+        "description": "The header row."
+      },
+      {
+        "name": "month",
+        "type": "",
+        "default": "",
+        "description": "Month day grid."
+      },
+      {
+        "name": "month-day",
+        "type": "",
+        "default": "",
+        "description": "One month day cell."
+      },
+      {
+        "name": "navigation",
+        "type": "",
+        "default": "",
+        "description": "Previous, today and next controls."
+      },
+      {
+        "name": "next",
+        "type": "",
+        "default": "",
+        "description": "Next span button."
+      },
+      {
+        "name": "now",
+        "type": "",
+        "default": "",
+        "description": "Current-time marker."
+      },
+      {
+        "name": "previous",
+        "type": "",
+        "default": "",
+        "description": "Previous span button."
+      },
+      {
+        "name": "status",
+        "type": "",
+        "default": "",
+        "description": "Polite live status region."
+      },
+      {
+        "name": "time-axis",
+        "type": "",
+        "default": "",
+        "description": "Time axis."
+      },
+      {
+        "name": "time-grid",
+        "type": "",
+        "default": "",
+        "description": "Timed day grid."
+      },
+      {
+        "name": "title",
+        "type": "",
+        "default": "",
+        "description": "Visible range title."
+      },
+      {
+        "name": "today",
+        "type": "",
+        "default": "",
+        "description": "Today button."
+      },
+      {
+        "name": "toolbar",
+        "type": "",
+        "default": "",
+        "description": "Host toolbar wrapper."
+      },
+      {
+        "name": "view-button",
+        "type": "",
+        "default": "",
+        "description": "View selector button."
+      },
+      {
+        "name": "view-switcher",
+        "type": "",
+        "default": "",
+        "description": "View selector group."
+      },
+      {
+        "name": "viewport",
+        "type": "",
+        "default": "",
+        "description": "View viewport wrapper."
+      }
+    ],
+    "cssProperties": [
+      {
+        "name": "--lm-scheduler-axis-width",
+        "type": "",
+        "default": "",
+        "description": "Time-axis gutter width."
+      },
+      {
+        "name": "--lm-scheduler-bg",
+        "type": "",
+        "default": "",
+        "description": "Scheduler background."
+      },
+      {
+        "name": "--lm-scheduler-border",
+        "type": "",
+        "default": "",
+        "description": "Grid and lane borders."
+      },
+      {
+        "name": "--lm-scheduler-event-bg",
+        "type": "",
+        "default": "",
+        "description": "Event background."
+      },
+      {
+        "name": "--lm-scheduler-event-border",
+        "type": "",
+        "default": "",
+        "description": "Event border color."
+      },
+      {
+        "name": "--lm-scheduler-event-fg",
+        "type": "",
+        "default": "",
+        "description": "Event text color."
+      },
+      {
+        "name": "--lm-scheduler-event-radius",
+        "type": "",
+        "default": "",
+        "description": "Event corner radius."
+      },
+      {
+        "name": "--lm-scheduler-event-stack-offset",
+        "type": "",
+        "default": "",
+        "description": "Visual offset for stacked overlaps."
+      },
+      {
+        "name": "--lm-scheduler-fg",
+        "type": "",
+        "default": "",
+        "description": "Primary text color."
+      },
+      {
+        "name": "--lm-scheduler-muted",
+        "type": "",
+        "default": "",
+        "description": "Secondary and axis text."
+      },
+      {
+        "name": "--lm-scheduler-now-color",
+        "type": "",
+        "default": "",
+        "description": "Current-time marker color."
+      },
+      {
+        "name": "--lm-scheduler-resource-width",
+        "type": "",
+        "default": "",
+        "description": "Resource lane width in horizontal layouts."
+      },
+      {
+        "name": "--lm-scheduler-selection-bg",
+        "type": "",
+        "default": "",
+        "description": "Selection preview background."
+      },
+      {
+        "name": "--lm-scheduler-slot-available",
+        "type": "",
+        "default": "",
+        "description": "Available slot accent."
+      },
+      {
+        "name": "--lm-scheduler-slot-bg",
+        "type": "",
+        "default": "",
+        "description": "Slot surface background."
+      },
+      {
+        "name": "--lm-scheduler-slot-height",
+        "type": "",
+        "default": "",
+        "description": "Height of one `slotMinutes` row."
+      },
+      {
+        "name": "--lm-scheduler-slot-pending",
+        "type": "",
+        "default": "",
+        "description": "Pending slot accent."
+      },
+      {
+        "name": "--lm-scheduler-slot-unavailable",
+        "type": "",
+        "default": "",
+        "description": "Unavailable slot accent."
+      }
+    ]
+  },
+  {
     "tagName": "lm-scrollbar",
     "name": "LmScrollbar",
     "summary": "Themeable native scroll container.",

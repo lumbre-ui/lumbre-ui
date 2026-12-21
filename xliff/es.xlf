@@ -1126,6 +1126,90 @@
   <source>Column expanded</source>
   <target state="translated">Columna expandida</target>
 </trans-unit>
+<trans-unit id="scheduler.day">
+  <source>Day</source>
+  <target state="translated">Día</target>
+</trans-unit>
+<trans-unit id="scheduler.week">
+  <source>Week</source>
+  <target state="translated">Semana</target>
+</trans-unit>
+<trans-unit id="scheduler.month">
+  <source>Month</source>
+  <target state="translated">Mes</target>
+</trans-unit>
+<trans-unit id="scheduler.agenda">
+  <source>Agenda</source>
+  <target state="translated">Agenda</target>
+</trans-unit>
+<trans-unit id="scheduler.statusTentative">
+  <source>Tentative</source>
+  <target state="translated">Provisional</target>
+</trans-unit>
+<trans-unit id="scheduler.statusCancelled">
+  <source>Cancelled</source>
+  <target state="translated">Cancelada</target>
+</trans-unit>
+<trans-unit id="scheduler.statusConfirmed">
+  <source>Confirmed</source>
+  <target state="translated">Confirmada</target>
+</trans-unit>
+<trans-unit id="scheduler.unassigned">
+  <source>Unassigned</source>
+  <target state="translated">Sin asignar</target>
+</trans-unit>
+<trans-unit id="scheduler.allDay">
+  <source>All day</source>
+  <target state="translated">Todo el día</target>
+</trans-unit>
+<trans-unit id="scheduler.navigation">
+  <source>Calendar navigation</source>
+  <target state="translated">Navegación del calendario</target>
+</trans-unit>
+<trans-unit id="scheduler.previous">
+  <source>Previous</source>
+  <target state="translated">Anterior</target>
+</trans-unit>
+<trans-unit id="scheduler.today">
+  <source>Today</source>
+  <target state="translated">Hoy</target>
+</trans-unit>
+<trans-unit id="scheduler.next">
+  <source>Next</source>
+  <target state="translated">Siguiente</target>
+</trans-unit>
+<trans-unit id="scheduler.view">
+  <source>View</source>
+  <target state="translated">Vista</target>
+</trans-unit>
+<trans-unit id="scheduler.empty">
+  <source>No events</source>
+  <target state="translated">Sin eventos</target>
+</trans-unit>
+<trans-unit id="scheduler.date">
+  <source>Date</source>
+  <target state="translated">Fecha</target>
+</trans-unit>
+<trans-unit id="scheduler.time">
+  <source>Time</source>
+  <target state="translated">Hora</target>
+</trans-unit>
+<trans-unit id="scheduler.event">
+  <source>Event</source>
+  <target state="translated">Evento</target>
+</trans-unit>
+<trans-unit id="scheduler.resource">
+  <source>Resource</source>
+  <target state="translated">Recurso</target>
+</trans-unit>
+<trans-unit id="scheduler.status">
+  <source>Status</source>
+  <target state="translated">Estado</target>
+</trans-unit>
+<trans-unit id="scheduler.label">
+  <source>Scheduler</source>
+  <target state="translated">Planificador</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

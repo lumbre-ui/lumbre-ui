@@ -62,6 +62,7 @@ export { Radio, type RadioElement } from './radio.js';
 export { RadioGroup, type RadioGroupElement } from './radio-group.js';
 export { RelativeTime, type RelativeTimeElement } from './relative-time.js';
 export { Row, type RowElement } from './row.js';
+export { Scheduler, type SchedulerElement } from './scheduler.js';
 export { Scrollbar, type ScrollbarElement } from './scrollbar.js';
 export { Select, type SelectElement } from './select.js';
 export { Skeleton, type SkeletonElement } from './skeleton.js';

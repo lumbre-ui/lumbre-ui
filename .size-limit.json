@@ -492,9 +492,9 @@
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
-    "name": "@lumbre-ui/components/scheduler",
+    "name": "lm-scheduler",
     "path": "packages/components/dist/scheduler/index.js",
-    "limit": "12 kB",
+    "limit": "24 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {

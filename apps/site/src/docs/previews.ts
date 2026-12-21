@@ -7,6 +7,7 @@ import type { LmConsole } from '@lumbre-ui/components/console';
 import type { LmFilePreview } from '@lumbre-ui/components/file-preview';
 import type { LmImageEditor } from '@lumbre-ui/components/image-editor';
 import type { LmMarkdown } from '@lumbre-ui/components/markdown';
+import type { LmScheduler } from '@lumbre-ui/components/scheduler';
 import type { LmSparkline } from '@lumbre-ui/components/sparkline';
 import type { LmSvgEditor } from '@lumbre-ui/components/svg-editor';
 import type { LmTable } from '@lumbre-ui/components/table';
@@ -84,6 +85,7 @@ const entries = {
   'radio-group': () => import('@lumbre-ui/components/radio-group'),
   'relative-time': () => import('@lumbre-ui/components/relative-time'),
   row: () => import('@lumbre-ui/components/row'),
+  scheduler: () => import('@lumbre-ui/components/scheduler'),
   scrollbar: () => import('@lumbre-ui/components/scrollbar'),
   select: () => import('@lumbre-ui/components/select'),
   skeleton: () => import('@lumbre-ui/components/skeleton'),
@@ -591,6 +593,36 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
       <lm-button size="sm" variant="outline">Cancel</lm-button>
     </lm-row>`,
     load: () => Promise.all([entries.row(), entries.button()]),
+  },
+  scheduler: {
+    markup: `<lm-scheduler label="Team schedule" view="week" date="2026-12-20" time-zone="UTC" style="max-inline-size: 52rem"></lm-scheduler>`,
+    load: entries.scheduler,
+    setup: (root) => {
+      const scheduler = root.querySelector<LmScheduler>('lm-scheduler');
+      if (!scheduler) return;
+      scheduler.resources = [
+        { id: 'room-a', title: 'Room A' },
+        { id: 'room-b', title: 'Room B' },
+      ];
+      scheduler.events = [
+        {
+          id: 'consultation',
+          title: 'Morning consultation',
+          start: '2026-12-20T09:00:00Z',
+          end: '2026-12-20T10:00:00Z',
+          resourceId: 'room-a',
+          status: 'confirmed',
+        },
+        {
+          id: 'review',
+          title: 'Afternoon review',
+          start: '2026-12-20T15:00:00Z',
+          end: '2026-12-20T16:00:00Z',
+          resourceId: 'room-b',
+          status: 'tentative',
+        },
+      ];
+    },
   },
   scrollbar: {
     markup: `<lm-scrollbar label="Activity log" style="max-block-size: 12rem">
