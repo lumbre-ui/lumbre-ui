@@ -70,6 +70,8 @@ export const TABBED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   'components/radio-group',
   'components/relative-time',
   'components/prompt',
+  'components/roadmap',
+  'components/roadmap-item',
   'components/row',
   'components/scheduler',
   'components/scheduler-event',

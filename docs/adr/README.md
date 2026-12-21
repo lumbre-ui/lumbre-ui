@@ -58,3 +58,4 @@ Qué se gana, qué se pierde y qué trabajo implica.
 | [0007](./0007-contenido-agnostico.md)        | Contenido agnóstico, editores y Markdown   | Aceptado |
 | [0008](./0008-graficos-extensibles.md)       | Gráficos extensibles con renderers opt-in  | Aceptado |
 | [0015](./0015-scheduler.md)                  | Contrato v1 de la familia `lm-scheduler`   | Aceptado |
+| [0016](./0016-roadmap.md)                    | Contrato v1 de la familia `lm-roadmap`     | Aceptado |
