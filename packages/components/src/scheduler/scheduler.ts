@@ -8,7 +8,6 @@ import {
   isSchedulerDate,
   normalizeSchedulerDateRange,
   parseSchedulerDate,
-  parseSchedulerInstant,
   resolveSchedulerTimeZone,
   schedulerDateRangeDayCount,
   schedulerMonthGrid,
@@ -18,14 +17,26 @@ import {
   todayInTimeZone,
 } from './scheduler-date.js';
 import {
+  assignSchedulerLanes,
   eventDaySegments,
   formatSchedulerClock,
   generateSchedulerTimeSlots,
+  layoutSchedulerAllDayRows,
   layoutSchedulerOverlaps,
   type SchedulerDaySegment,
   type SchedulerOverlapBox,
   type SchedulerTimeSlot,
 } from './scheduler-geometry.js';
+import {
+  schedulerEventStatus,
+  schedulerEventStatusLabel,
+  schedulerEventTimeLabel,
+  schedulerEventTone,
+  schedulerSlotStatus,
+  schedulerSlotStatusLabel,
+  schedulerSlotTimeLabel,
+  schedulerSlotTone,
+} from './scheduler-format.js';
 import type {
   SchedulerDateChangeDetail,
   SchedulerDateRange,
@@ -33,15 +44,48 @@ import type {
   SchedulerOverlapStrategy,
   SchedulerResource,
   SchedulerSlot,
-  SchedulerTone,
+  SchedulerSlotStatus,
   SchedulerView,
   SchedulerViewChangeDetail,
 } from './scheduler-types.js';
 import { schedulerStyles } from './scheduler.styles.js';
+import '../scheduler-event/index.js';
+import '../scheduler-resource/index.js';
+import '../scheduler-slot/index.js';
 
 const VIEWS: readonly SchedulerView[] = ['day', 'week', 'month', 'agenda'];
-const TONES: readonly SchedulerTone[] = ['neutral', 'primary', 'success', 'warning', 'danger'];
 const DAY_MS = 86_400_000;
+
+interface LayoutEvent {
+  id: string;
+  startMinutes: number;
+  endMinutes: number;
+  event: SchedulerEvent;
+  continuesBefore: boolean;
+  continuesAfter: boolean;
+}
+
+interface TimedEventEntry {
+  event: SchedulerEvent;
+  segment: SchedulerDaySegment;
+  resourceId?: string;
+  laneIndex?: number;
+}
+
+interface SlotEntry {
+  slot: SchedulerSlot;
+  segment: SchedulerDaySegment;
+  resourceId?: string;
+  laneIndex?: number;
+}
+
+interface AllDayEventEntry {
+  event: SchedulerEvent;
+  segments: SchedulerDaySegment[];
+  range: SchedulerDateRange;
+  resourceId?: string;
+  laneIndex?: number;
+}
 
 interface AgendaEntry {
   event: SchedulerEvent;
@@ -49,13 +93,6 @@ interface AgendaEntry {
   timeLabel: string;
   sortKey: number;
   allDay: boolean;
-}
-
-interface LayoutEvent {
-  id: string;
-  startMinutes: number;
-  endMinutes: number;
-  event: SchedulerEvent;
 }
 
 interface WeekInfo {
@@ -95,18 +132,6 @@ function formatCalendarDate(
   }
 }
 
-function formatInstantTime(instantMs: number, locale: string, timeZone: string): string {
-  try {
-    return new Intl.DateTimeFormat(locale, {
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZone,
-    }).format(new Date(instantMs));
-  } catch {
-    return '';
-  }
-}
-
 function dateSortKey(value: string): number {
   return dateFromISO(value)?.getTime() ?? 0;
 }
@@ -118,13 +143,20 @@ function differenceInDays(from: string, to: string): number {
   return Math.round((end.getTime() - start.getTime()) / DAY_MS);
 }
 
-function eventTone(event: SchedulerEvent): SchedulerTone {
-  return event.tone && TONES.includes(event.tone) ? event.tone : 'primary';
-}
-
-function eventStatus(event: SchedulerEvent): 'confirmed' | 'tentative' | 'cancelled' {
-  if (event.status === 'tentative' || event.status === 'cancelled') return event.status;
-  return 'confirmed';
+function slotDaySegments(
+  slot: SchedulerSlot,
+  options: { timeZone: string; range: SchedulerDateRange },
+): SchedulerDaySegment[] {
+  if (!slot) return [];
+  return eventDaySegments(
+    {
+      id: slot.id,
+      title: slot.title ?? '',
+      start: slot.start,
+      end: slot.end,
+    },
+    options,
+  );
 }
 
 /**
@@ -162,10 +194,14 @@ function eventStatus(event: SchedulerEvent): 'confirmed' | 'tentative' | 'cancel
  * @part time-grid - Timed day grid.
  * @part day - One day column.
  * @part day-body - One day timed body.
- * @part event - Rendered event.
+ * @part resource - A rendered resource lane.
+ * @part lane-body - A lane timed body inside a resource.
+ * @part event - Rendered event piece.
+ * @part slot - Rendered availability slot piece.
  * @part now - Current-time marker.
  * @part month - Month day grid.
  * @part month-day - One month day cell.
+ * @part month-all-day-rows - Row-packed all-day events in a month week.
  * @part agenda - Semantic agenda table.
  * @part agenda-row - One agenda event row.
  * @part agenda-empty - Empty agenda state.
@@ -189,6 +225,8 @@ function eventStatus(event: SchedulerEvent): 'confirmed' | 'tentative' | 'cancel
  * @cssprop --lm-scheduler-slot-pending - Pending slot accent.
  * @cssprop --lm-scheduler-selection-bg - Selection preview background.
  * @cssprop --lm-scheduler-now-color - Current-time marker color.
+ * @cssprop --lm-scheduler-lane-header-height - Resource lane header row height.
+ * @cssprop --lm-scheduler-all-day-row-height - One all-day row height.
  *
  * @fires lm-scheduler-view-change - Emitted when the active view changes.
  * @fires lm-scheduler-date-change - Emitted when internal navigation changes the date/range.
@@ -212,6 +250,7 @@ export class LmScheduler extends LumbreElement {
     snapMinutes: { attribute: 'snap-minutes', type: Number },
     scrollHour: { attribute: 'scroll-hour', type: Number },
     showCurrentTime: { attribute: 'show-current-time', type: Boolean, reflect: true },
+    cues: { type: Boolean, reflect: true },
     interactive: { type: Boolean, reflect: true },
     label: { type: String },
     announcement: { state: true },
@@ -247,6 +286,8 @@ export class LmScheduler extends LumbreElement {
   declare scrollHour: number;
   /** Renders the current-time marker when today is visible. */
   declare showCurrentTime: boolean;
+  /** Adds non-color pattern cues to event, resource and slot tones. */
+  declare cues: boolean;
   /** Enables optional interaction gestures in later phases. */
   declare interactive: boolean;
   /** Accessible name for the scheduler region. */
@@ -275,6 +316,7 @@ export class LmScheduler extends LumbreElement {
     this.snapMinutes = 15;
     this.scrollHour = 8;
     this.showCurrentTime = true;
+    this.cues = false;
     this.interactive = false;
     this.label = '';
     this.announcement = '';
@@ -352,6 +394,10 @@ export class LmScheduler extends LumbreElement {
 
   private get resourceList(): readonly SchedulerResource[] {
     return Array.isArray(this.resources) ? this.resources : [];
+  }
+
+  private get slotList(): readonly SchedulerSlot[] {
+    return Array.isArray(this.slots) ? this.slots : [];
   }
 
   /** Moves the active date or range back one view span. */
@@ -597,14 +643,11 @@ export class LmScheduler extends LumbreElement {
   }
 
   private statusLabel(status: SchedulerEvent['status']): string {
-    switch (status) {
-      case 'tentative':
-        return msg('Tentative', { id: 'scheduler.statusTentative' });
-      case 'cancelled':
-        return msg('Cancelled', { id: 'scheduler.statusCancelled' });
-      default:
-        return msg('Confirmed', { id: 'scheduler.statusConfirmed' });
-    }
+    return schedulerEventStatusLabel(status);
+  }
+
+  private slotStatusLabel(status: SchedulerSlotStatus | undefined): string {
+    return schedulerSlotStatusLabel(status);
   }
 
   private resourceLabel(resourceId: string | undefined): string {
@@ -616,14 +659,34 @@ export class LmScheduler extends LumbreElement {
   }
 
   private eventTimeLabel(event: SchedulerEvent): string {
-    if (event.allDay) return msg('All day', { id: 'scheduler.allDay' });
-    const start = parseSchedulerInstant(event.start);
-    if (start === null) return '';
-    const startLabel = formatInstantTime(start, this.resolvedLocale, this.resolvedTimeZone);
-    const end = parseSchedulerInstant(event.end);
-    if (end === null || end <= start) return startLabel;
-    const endLabel = formatInstantTime(end, this.resolvedLocale, this.resolvedTimeZone);
-    return endLabel ? `${startLabel} – ${endLabel}` : startLabel;
+    return schedulerEventTimeLabel(event, this.resolvedLocale, this.resolvedTimeZone);
+  }
+
+  private slotLabel(slot: SchedulerSlot, date: string): string {
+    const dateLabel = formatCalendarDate(date, this.resolvedLocale, {
+      weekday: 'short',
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+    const status = schedulerSlotStatus(slot);
+    const title = slot.title?.trim() ?? '';
+    return [
+      title || this.slotStatusLabel(status),
+      dateLabel,
+      schedulerSlotTimeLabel(slot, this.resolvedLocale, this.resolvedTimeZone),
+      this.resourceLabel(slot.resourceId),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+  }
+
+  private eventTone(event: SchedulerEvent) {
+    return schedulerEventTone(event);
+  }
+
+  private eventStatus(event: SchedulerEvent) {
+    return schedulerEventStatus(event);
   }
 
   private eventLabel(event: SchedulerEvent, date: string): string {
@@ -704,7 +767,7 @@ export class LmScheduler extends LumbreElement {
     const views = this.enabledViews;
     const activeView = this.resolvedView;
     return html`
-      <header part="header" class="header">
+      <div part="header" class="header">
         <div
           part="navigation"
           class="navigation"
@@ -766,7 +829,7 @@ export class LmScheduler extends LumbreElement {
         <div part="toolbar" class="toolbar">
           <slot name="toolbar"></slot>
         </div>
-      </header>
+      </div>
     `;
   }
 
@@ -782,13 +845,63 @@ export class LmScheduler extends LumbreElement {
     ></div>`;
   }
 
-  private renderTimedEvent(
+  private renderEventPiece(
     event: SchedulerEvent,
-    box: SchedulerOverlapBox<LayoutEvent>,
-    date: string,
+    options: {
+      day: string;
+      className: string;
+      style?: string;
+      continuesBefore?: boolean;
+      continuesAfter?: boolean;
+    },
   ) {
-    const tone = eventTone(event);
-    const status = eventStatus(event);
+    const tone = this.eventTone(event);
+    const status = this.eventStatus(event);
+    return html`
+      <lm-scheduler-event
+        part="event"
+        class=${`${options.className} tone-${tone}`}
+        role="listitem"
+        data-event-id=${event.id}
+        data-tone=${tone}
+        data-status=${status}
+        tabindex="-1"
+        aria-label=${this.eventLabel(event, options.day)}
+        ?continues-before=${Boolean(options.continuesBefore)}
+        ?continues-after=${Boolean(options.continuesAfter)}
+        ?cues=${this.cues}
+        .event=${event}
+        .locale=${this.resolvedLocale}
+        .timeZone=${this.resolvedTimeZone}
+        style=${options.style ?? ''}
+      ></lm-scheduler-event>
+    `;
+  }
+
+  private renderSlotPiece(slot: SchedulerSlot, day: string, style: string) {
+    const status = schedulerSlotStatus(slot);
+    const tone = schedulerSlotTone(slot);
+    return html`
+      <lm-scheduler-slot
+        part="slot"
+        class="slot-block"
+        role="listitem"
+        data-slot-id=${slot.id}
+        data-tone=${tone}
+        data-status=${status}
+        tabindex="-1"
+        aria-label=${this.slotLabel(slot, day)}
+        ?cues=${this.cues}
+        .slot=${slot}
+        .locale=${this.resolvedLocale}
+        .timeZone=${this.resolvedTimeZone}
+        style=${style}
+      ></lm-scheduler-slot>
+    `;
+  }
+
+  private renderTimedEvent(box: SchedulerOverlapBox<LayoutEvent>, date: string) {
+    const event = box.item.event;
     const top = (box.startMinutes / 1440) * 100;
     const height = Math.max(0, ((box.endMinutes - box.startMinutes) / 1440) * 100);
     const start = box.offset * 100;
@@ -797,40 +910,13 @@ export class LmScheduler extends LumbreElement {
       box.stackIndex > 0
         ? `${box.stackIndex} * var(--lm-scheduler-event-stack-offset, 0.5rem)`
         : '0px';
-    return html`
-      <div
-        part="event"
-        class="event event-block tone-${tone}"
-        role="listitem"
-        data-event-id=${event.id}
-        data-tone=${tone}
-        data-status=${status}
-        tabindex="-1"
-        aria-label=${this.eventLabel(event, date)}
-        style=${`inset-block-start: ${top}%; block-size: ${height}%; inset-inline-start: calc(${start}% + ${stackOffset}); inline-size: calc(${width}% - ${stackOffset}); z-index: ${1 + box.stackIndex}`}
-      >
-        <span class="event-title">${event.title}</span>
-      </div>
-    `;
-  }
-
-  private renderEventChip(event: SchedulerEvent, date: string, extraClass: string) {
-    const tone = eventTone(event);
-    const status = eventStatus(event);
-    return html`
-      <div
-        part="event"
-        class="event event-chip ${extraClass} tone-${tone}"
-        role="listitem"
-        data-event-id=${event.id}
-        data-tone=${tone}
-        data-status=${status}
-        tabindex="-1"
-        aria-label=${this.eventLabel(event, date)}
-      >
-        <span class="event-title">${event.title}</span>
-      </div>
-    `;
+    return this.renderEventPiece(event, {
+      day: date,
+      className: 'event event-block',
+      continuesBefore: box.item.continuesBefore,
+      continuesAfter: box.item.continuesAfter,
+      style: `inset-block-start: ${top}%; block-size: ${height}%; inset-inline-start: calc(${start}% + ${stackOffset}); inline-size: calc(${width}% - ${stackOffset}); z-index: ${1 + box.stackIndex}`,
+    });
   }
 
   private renderAxisSlot(slot: SchedulerTimeSlot, slotMinutes: number) {
@@ -850,33 +936,149 @@ export class LmScheduler extends LumbreElement {
     const today = todayInTimeZone(timeZone);
     const slotMinutes = this.resolvedSlotMinutes;
     const slots = generateSchedulerTimeSlots({ slotMinutes });
-    const segments = this.eventList.flatMap((event) =>
-      eventDaySegments(event, { timeZone, range }).map((segment) => ({ event, segment })),
-    );
-    const allDayByDate = new Map<string, SchedulerEvent[]>();
-    const timedByDate = new Map<
-      string,
-      Array<{ id: string; startMinutes: number; endMinutes: number; event: SchedulerEvent }>
-    >();
-    for (const { event, segment } of segments) {
-      if (segment.allDay) {
-        const list = allDayByDate.get(segment.date) ?? [];
-        list.push(event);
-        allDayByDate.set(segment.date, list);
-      } else {
-        const list = timedByDate.get(segment.date) ?? [];
-        list.push({
-          id: event.id,
-          startMinutes: segment.startMinutes,
-          endMinutes: segment.endMinutes,
+
+    const allDayEntries: AllDayEventEntry[] = [];
+    const timedEntries: TimedEventEntry[] = [];
+    const slotEntries: SlotEntry[] = [];
+
+    for (const event of this.eventList) {
+      const segments = eventDaySegments(event, { timeZone, range });
+      if (segments.length === 0) continue;
+      if (event.allDay) {
+        const allDaySegments = segments.filter((segment) => segment.allDay);
+        if (allDaySegments.length === 0) continue;
+        const first = allDaySegments[0];
+        const last = allDaySegments[allDaySegments.length - 1];
+        if (!first || !last) continue;
+        allDayEntries.push({
           event,
+          segments: allDaySegments,
+          range: { start: first.date, end: last.date },
+          resourceId: event.resourceId,
         });
-        timedByDate.set(segment.date, list);
+      } else {
+        for (const segment of segments) {
+          if (segment.allDay) continue;
+          timedEntries.push({ event, segment, resourceId: event.resourceId });
+        }
+      }
+    }
+    for (const slot of this.slotList) {
+      if (!slot) continue;
+      const segments = slotDaySegments(slot, { timeZone, range });
+      for (const segment of segments) {
+        slotEntries.push({ slot, segment, resourceId: slot.resourceId });
       }
     }
 
+    const laneItems = [...allDayEntries, ...timedEntries, ...slotEntries];
+    const grouped = assignSchedulerLanes(laneItems, this.resourceList);
+    const lanes = grouped.map((group) => group.lane);
+    for (const group of grouped) {
+      for (const item of group.items) item.laneIndex = group.lane.index;
+    }
+    const hasResourceLanes = lanes.some((lane) => lane.resourceId !== null || lane.unassigned);
+    const laneCount = Math.max(1, lanes.length);
+
+    const allDayBoxes = layoutSchedulerAllDayRows(
+      allDayEntries.map((entry) => ({ item: entry, range: entry.range })),
+    );
+    let allDayRowCount = 0;
+    const allDayByDate = new Map<
+      string,
+      Array<{ entry: AllDayEventEntry; segment: SchedulerDaySegment; row: number }>
+    >();
+    for (const box of allDayBoxes) {
+      allDayRowCount = Math.max(allDayRowCount, box.row + 1);
+      for (const segment of box.item.segments) {
+        const list = allDayByDate.get(segment.date) ?? [];
+        list.push({ entry: box.item, segment, row: box.row });
+        allDayByDate.set(segment.date, list);
+      }
+    }
+
+    const timedByDayLane = new Map<string, TimedEventEntry[]>();
+    for (const entry of timedEntries) {
+      const key = `${entry.segment.date}|${entry.laneIndex ?? 0}`;
+      const list = timedByDayLane.get(key) ?? [];
+      list.push(entry);
+      timedByDayLane.set(key, list);
+    }
+    const slotByDayLane = new Map<string, SlotEntry[]>();
+    for (const entry of slotEntries) {
+      const key = `${entry.segment.date}|${entry.laneIndex ?? 0}`;
+      const list = slotByDayLane.get(key) ?? [];
+      list.push(entry);
+      slotByDayLane.set(key, list);
+    }
+    const layoutBoxesByDayLane = new Map<string, SchedulerOverlapBox<LayoutEvent>[]>();
+    for (const [key, entries] of timedByDayLane) {
+      const items: LayoutEvent[] = entries.map(({ event, segment }) => ({
+        id: event.id,
+        startMinutes: segment.startMinutes,
+        endMinutes: segment.endMinutes,
+        event,
+        continuesBefore: segment.continuesBefore,
+        continuesAfter: segment.continuesAfter,
+      }));
+      layoutBoxesByDayLane.set(
+        key,
+        layoutSchedulerOverlaps(items, { strategy: this.resolvedOverlapStrategy }),
+      );
+    }
+
+    const unassignedResource: SchedulerResource = {
+      id: '__unassigned__',
+      title: msg('Unassigned', { id: 'scheduler.unassigned' }),
+      tone: 'neutral',
+    };
+    const renderLaneBody = (
+      day: string,
+      laneIndex: number,
+      resource: SchedulerResource | null,
+      isLane: boolean,
+    ) => {
+      const key = `${day}|${laneIndex}`;
+      const boxes = layoutBoxesByDayLane.get(key) ?? [];
+      const daySlots = slotByDayLane.get(key) ?? [];
+      const dateLabel = formatCalendarDate(day, locale, {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+      });
+      const resourceTitle =
+        resource?.title?.trim() || msg('Resource', { id: 'scheduler.resource' });
+      const bodyLabel = isLane ? `${dateLabel} · ${resourceTitle}` : dateLabel;
+      return html`
+        <div
+          part=${isLane ? 'lane-body' : 'day-body'}
+          class="day-body${isLane ? ' lane-body' : ''}"
+          role="list"
+          aria-label=${bodyLabel}
+        >
+          ${daySlots.map(({ slot, segment }) => {
+            const top = (segment.startMinutes / 1440) * 100;
+            const height = Math.max(0, ((segment.endMinutes - segment.startMinutes) / 1440) * 100);
+            return this.renderSlotPiece(
+              slot,
+              day,
+              `inset-block-start: ${top}%; block-size: ${height}%; inset-inline: 0; z-index: 0`,
+            );
+          })}
+          ${boxes.map((box) => this.renderTimedEvent(box, day))}
+          ${day === today && this.showCurrentTime ? this.renderNowMarker() : nothing}
+        </div>
+      `;
+    };
+
+    const viewportStyle = hasResourceLanes
+      ? `--lm-scheduler-day-min-width: ${8 + (laneCount - 1) * 4}rem;`
+      : '';
+    const allDayRows = Math.max(1, allDayRowCount);
+
     return html`
-      <div part="viewport" class="viewport">
+      <div part="viewport" class="viewport" style=${viewportStyle}>
         <div class="scroll" data-scroll>
           <div class="grid-row day-headers" style=${`--lm-scheduler-day-count: ${days.length}`}>
             <div class="axis-spacer" aria-hidden="true"></div>
@@ -913,7 +1115,7 @@ export class LmScheduler extends LumbreElement {
           >
             <div class="all-day-label">${msg('All day', { id: 'scheduler.allDay' })}</div>
             ${days.map((day) => {
-              const events = allDayByDate.get(day) ?? [];
+              const entries = allDayByDate.get(day) ?? [];
               return html`
                 <div
                   class="all-day-cell"
@@ -926,7 +1128,17 @@ export class LmScheduler extends LumbreElement {
                     day: 'numeric',
                   })}
                 >
-                  ${events.map((event) => this.renderEventChip(event, day, 'all-day-chip'))}
+                  <div class="all-day-rows" style=${`--lm-scheduler-all-day-rows: ${allDayRows}`}>
+                    ${entries.map(({ entry, segment, row }) =>
+                      this.renderEventPiece(entry.event, {
+                        day,
+                        className: 'event event-chip all-day-chip',
+                        style: `grid-row: ${row + 1};`,
+                        continuesBefore: segment.continuesBefore,
+                        continuesAfter: segment.continuesAfter,
+                      }),
+                    )}
+                  </div>
                 </div>
               `;
             })}
@@ -934,29 +1146,43 @@ export class LmScheduler extends LumbreElement {
 
           <div
             class="time-layout"
-            style=${`--lm-scheduler-day-count: ${days.length}; --lm-scheduler-slot-count: ${slots.length}`}
+            style=${`--lm-scheduler-day-count: ${days.length}; --lm-scheduler-slot-count: ${slots.length};${hasResourceLanes ? ' --lm-scheduler-axis-header-offset: var(--lm-scheduler-lane-header-height, 2.25rem);' : ''}`}
           >
             <div part="time-axis" class="time-axis" aria-hidden="true">
               ${slots.map((slot) => this.renderAxisSlot(slot, slotMinutes))}
             </div>
             <div part="time-grid" class="time-grid">
               ${days.map((day) => {
-                const items = timedByDate.get(day) ?? [];
-                const boxes = layoutSchedulerOverlaps(items, {
-                  strategy: this.resolvedOverlapStrategy,
-                });
-                const dateLabel = formatCalendarDate(day, locale, {
-                  weekday: 'long',
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                });
                 return html`
                   <div part="day" class="day-column" data-date=${day}>
-                    <div part="day-body" class="day-body" role="list" aria-label=${dateLabel}>
-                      ${boxes.map((box) => this.renderTimedEvent(box.item.event, box, day))}
-                      ${day === today && this.showCurrentTime ? this.renderNowMarker() : nothing}
-                    </div>
+                    ${
+                      hasResourceLanes
+                        ? html`
+                            <div
+                              class="day-lanes"
+                              style=${`--lm-scheduler-lane-count: ${laneCount}`}
+                            >
+                              ${lanes.map((lane) => {
+                                const resource = lane.unassigned
+                                  ? unassignedResource
+                                  : lane.resource;
+                                return html`
+                                  <lm-scheduler-resource
+                                    part="resource"
+                                    class="lane"
+                                    data-resource-id=${lane.resourceId ?? ''}
+                                    ?data-unassigned=${lane.unassigned}
+                                    ?cues=${this.cues}
+                                    .resource=${resource}
+                                  >
+                                    ${renderLaneBody(day, lane.index, resource, true)}
+                                  </lm-scheduler-resource>
+                                `;
+                              })}
+                            </div>
+                          `
+                        : renderLaneBody(day, 0, null, false)
+                    }
                   </div>
                 `;
               })}
@@ -977,17 +1203,83 @@ export class LmScheduler extends LumbreElement {
     const weekdays = grid
       .slice(0, 7)
       .map((day) => formatCalendarDate(day, locale, { weekday: 'short' }));
-    const byDate = new Map<
+    const timedByDate = new Map<
       string,
       Array<{ event: SchedulerEvent; segment: SchedulerDaySegment }>
     >();
+    const allDayEntries: AllDayEventEntry[] = [];
     for (const event of this.eventList) {
-      for (const segment of eventDaySegments(event, { timeZone, range })) {
-        const list = byDate.get(segment.date) ?? [];
+      const segments = eventDaySegments(event, { timeZone, range });
+      if (segments.length === 0) continue;
+      if (event.allDay) {
+        const allDaySegments = segments.filter((segment) => segment.allDay);
+        if (allDaySegments.length === 0) continue;
+        const first = allDaySegments[0];
+        const last = allDaySegments[allDaySegments.length - 1];
+        if (!first || !last) continue;
+        allDayEntries.push({
+          event,
+          segments: allDaySegments,
+          range: { start: first.date, end: last.date },
+          resourceId: event.resourceId,
+        });
+        continue;
+      }
+      for (const segment of segments) {
+        if (segment.allDay) continue;
+        const list = timedByDate.get(segment.date) ?? [];
         list.push({ event, segment });
-        byDate.set(segment.date, list);
+        timedByDate.set(segment.date, list);
       }
     }
+
+    const allDayWeekInfo = new Map<
+      number,
+      {
+        rowCount: number;
+        byDate: Map<
+          string,
+          Array<{ entry: AllDayEventEntry; segment: SchedulerDaySegment; row: number }>
+        >;
+      }
+    >();
+    for (let week = 0; week * 7 < grid.length; week += 1) {
+      const weekDays = grid.slice(week * 7, week * 7 + 7);
+      if (weekDays.length === 0) continue;
+      const weekStart = weekDays[0];
+      const weekEnd = weekDays[weekDays.length - 1];
+      if (!weekStart || !weekEnd) continue;
+      const weekItems: Array<{ entry: AllDayEventEntry; range: SchedulerDateRange }> = [];
+      for (const entry of allDayEntries) {
+        const start = entry.range.start;
+        const end = entry.range.end;
+        const clipStart = start > weekStart ? start : weekStart;
+        const clipEnd = end < weekEnd ? end : weekEnd;
+        if (clipStart <= clipEnd) {
+          weekItems.push({ entry, range: { start: clipStart, end: clipEnd } });
+        }
+      }
+      if (weekItems.length === 0) continue;
+      const boxes = layoutSchedulerAllDayRows(
+        weekItems.map((item) => ({ item, range: item.range })),
+      );
+      let rowCount = 0;
+      const byDate = new Map<
+        string,
+        Array<{ entry: AllDayEventEntry; segment: SchedulerDaySegment; row: number }>
+      >();
+      for (const box of boxes) {
+        rowCount = Math.max(rowCount, box.row + 1);
+        for (const segment of box.item.entry.segments) {
+          if (segment.date < box.range.start || segment.date > box.range.end) continue;
+          const list = byDate.get(segment.date) ?? [];
+          list.push({ entry: box.item.entry, segment, row: box.row });
+          byDate.set(segment.date, list);
+        }
+      }
+      allDayWeekInfo.set(week, { rowCount, byDate });
+    }
+
     const currentMonth = current.slice(0, 7);
 
     return html`
@@ -997,7 +1289,8 @@ export class LmScheduler extends LumbreElement {
             ${weekdays.map((label) => html`<span class="month-weekday">${label}</span>`)}
           </div>
           <div part="month" class="month" role="list" aria-label=${this.rangeTitle}>
-            ${grid.map((day) => {
+            ${grid.map((day, index) => {
+              const week = Math.floor(index / 7);
               const outside =
                 day < range.start || day > range.end || day.slice(0, 7) !== currentMonth;
               const dayNumber = formatCalendarDate(day, locale, { day: 'numeric' });
@@ -1007,7 +1300,9 @@ export class LmScheduler extends LumbreElement {
                 month: 'long',
                 day: 'numeric',
               });
-              const events = byDate.get(day) ?? [];
+              const weekInfo = allDayWeekInfo.get(week);
+              const allDayRows = weekInfo?.byDate.get(day) ?? [];
+              const timedEvents = timedByDate.get(day) ?? [];
               return html`
                 <div
                   part="month-day"
@@ -1018,8 +1313,35 @@ export class LmScheduler extends LumbreElement {
                   aria-current=${day === today ? 'date' : nothing}
                 >
                   <div class="month-day-number" aria-hidden="true">${dayNumber}</div>
+                  ${
+                    weekInfo
+                      ? html`
+                          <div
+                            part="month-all-day-rows"
+                            class="month-all-day-rows"
+                            role="list"
+                            style=${`--lm-scheduler-all-day-rows: ${weekInfo.rowCount}`}
+                          >
+                            ${allDayRows.map(({ entry, segment, row }) =>
+                              this.renderEventPiece(entry.event, {
+                                day,
+                                className: 'event event-chip month-chip all-day-chip',
+                                style: `grid-row: ${row + 1};`,
+                                continuesBefore: segment.continuesBefore,
+                                continuesAfter: segment.continuesAfter,
+                              }),
+                            )}
+                          </div>
+                        `
+                      : nothing
+                  }
                   <div class="month-events" role="list">
-                    ${events.map(({ event }) => this.renderEventChip(event, day, 'month-chip'))}
+                    ${timedEvents.map(({ event }) =>
+                      this.renderEventPiece(event, {
+                        day,
+                        className: 'event event-chip month-chip',
+                      }),
+                    )}
                   </div>
                 </div>
               `;

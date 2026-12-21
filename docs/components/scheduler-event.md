@@ -2,11 +2,11 @@
 
 Status: **experimental**.
 
-> **Implementation status:** the `<lm-scheduler-event>` element and its
-> `@lumbre-ui/components/scheduler-event` entry are deferred to later phases.
-> The shared contract types are available now from
-> `@lumbre-ui/components/scheduler`; the markup and API below describe the
-> target element.
+> **Implementation status:** this phase publishes the
+> `<lm-scheduler-event>` element and its
+> `@lumbre-ui/components/scheduler-event` entry. The scheduler composes it for
+> timed, all-day and month events; the element is also available for custom
+> compositions.
 
 `<lm-scheduler-event>` is the presentational event piece of the
 [`lm-scheduler`](./scheduler.md) family. It renders one controlled
@@ -18,11 +18,13 @@ contract is needed.
 ## Installation
 
 ```ts
+import '@lumbre-ui/components/scheduler-event';
 import type { SchedulerEvent } from '@lumbre-ui/components/scheduler';
 ```
 
-The individual `@lumbre-ui/components/scheduler-event` element entry is not
-published yet and is deferred to later phases.
+Importing the element entry registers `<lm-scheduler-event>`; importing
+`@lumbre-ui/components/scheduler` also registers it together with the scheduler
+and the other pieces.
 
 ## Examples
 
@@ -57,14 +59,24 @@ Custom event content:
 
 ### Attributes and properties
 
-| Property   | Type                     | Default | Description                          |
-| ---------- | ------------------------ | ------- | ------------------------------------ |
-| `event`    | `SchedulerEvent \| null` | `null`  | Controlled event object to render    |
-| `selected` | `boolean`                | `false` | Reflects selection styling and state |
+| Property          | Attribute          | Type                     | Default | Description                                             |
+| ----------------- | ------------------ | ------------------------ | ------- | ------------------------------------------------------- |
+| `event`           | —                  | `SchedulerEvent \| null` | `null`  | Controlled event object to render                       |
+| `selected`        | `selected`         | `boolean`                | `false` | Reflects selection styling and state                    |
+| `locale`          | `locale`           | `string`                 | active  | BCP 47 locale override for the time and status summary  |
+| `timeZone`        | `time-zone`        | `string`                 | system  | IANA display time zone for the time summary             |
+| `cues`            | `cues`             | `boolean`                | `false` | Adds a non-color pattern cue paired with the event tone |
+| `continuesBefore` | `continues-before` | `boolean`                | `false` | Marks a segment continued from an earlier day           |
+| `continuesAfter`  | `continues-after`  | `boolean`                | `false` | Marks a segment that continues into a later day         |
 
 `event` is a JavaScript property, not a reflected attribute, because it is a
 structured `SchedulerEvent` object. The object is read-only to the element. The
 fields are documented in the [scheduler model contract](./scheduler.md#model-contract).
+The time summary uses `locale`/`timeZone` when provided and falls back to the
+active locale and system zone. An all-day event summarizes as the localized
+`All day` label. Status is always carried by a visible glyph, localized status
+text and the accessible name; `cues` adds an opt-in non-color tone pattern.
+Continuation flags mark segments of multi-day/all-day spans.
 
 ### Slots
 

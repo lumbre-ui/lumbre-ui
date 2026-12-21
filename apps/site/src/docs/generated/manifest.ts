@@ -12567,6 +12567,12 @@ export const components: ComponentDoc[] = [
         "description": ""
       },
       {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds non-color pattern cues to event, resource and slot tones."
+      },
+      {
         "name": "date",
         "type": "string",
         "default": "''",
@@ -12640,6 +12646,12 @@ export const components: ComponentDoc[] = [
       }
     ],
     "properties": [
+      {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds non-color pattern cues to event, resource and slot tones."
+      },
       {
         "name": "date",
         "type": "string",
@@ -12854,7 +12866,7 @@ export const components: ComponentDoc[] = [
         "name": "event",
         "type": "",
         "default": "",
-        "description": "Rendered event."
+        "description": "Rendered event piece."
       },
       {
         "name": "header",
@@ -12863,10 +12875,22 @@ export const components: ComponentDoc[] = [
         "description": "The header row."
       },
       {
+        "name": "lane-body",
+        "type": "",
+        "default": "",
+        "description": "A lane timed body inside a resource."
+      },
+      {
         "name": "month",
         "type": "",
         "default": "",
         "description": "Month day grid."
+      },
+      {
+        "name": "month-all-day-rows",
+        "type": "",
+        "default": "",
+        "description": "Row-packed all-day events in a month week."
       },
       {
         "name": "month-day",
@@ -12897,6 +12921,18 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "Previous span button."
+      },
+      {
+        "name": "resource",
+        "type": "",
+        "default": "",
+        "description": "A rendered resource lane."
+      },
+      {
+        "name": "slot",
+        "type": "",
+        "default": "",
+        "description": "Rendered availability slot piece."
       },
       {
         "name": "status",
@@ -12955,6 +12991,12 @@ export const components: ComponentDoc[] = [
     ],
     "cssProperties": [
       {
+        "name": "--lm-scheduler-all-day-row-height",
+        "type": "",
+        "default": "",
+        "description": "One all-day row height."
+      },
+      {
         "name": "--lm-scheduler-axis-width",
         "type": "",
         "default": "",
@@ -13009,6 +13051,12 @@ export const components: ComponentDoc[] = [
         "description": "Primary text color."
       },
       {
+        "name": "--lm-scheduler-lane-header-height",
+        "type": "",
+        "default": "",
+        "description": "Resource lane header row height."
+      },
+      {
         "name": "--lm-scheduler-muted",
         "type": "",
         "default": "",
@@ -13049,6 +13097,399 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "Height of one `slotMinutes` row."
+      },
+      {
+        "name": "--lm-scheduler-slot-pending",
+        "type": "",
+        "default": "",
+        "description": "Pending slot accent."
+      },
+      {
+        "name": "--lm-scheduler-slot-unavailable",
+        "type": "",
+        "default": "",
+        "description": "Unavailable slot accent."
+      }
+    ]
+  },
+  {
+    "tagName": "lm-scheduler-event",
+    "name": "LmSchedulerEvent",
+    "summary": "Presentational timed or all-day event with status and tone cues.",
+    "description": "Presentational event piece of the scheduler family.\n\nIt renders one controlled `SchedulerEvent` with its visible title, localized\ntime summary, non-color status cue and tone/color treatment. `lm-scheduler`\ncomposes it for timed, all-day and month events; use it directly in custom\ncompositions with the same contract.",
+    "attributes": [
+      {
+        "name": "continues-after",
+        "type": "boolean",
+        "default": "false",
+        "description": "Indicates the event continues into a later day."
+      },
+      {
+        "name": "continues-before",
+        "type": "boolean",
+        "default": "false",
+        "description": "Indicates the event continues from an earlier day."
+      },
+      {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds non-color pattern cues paired with the event tone."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "default": "''",
+        "description": "BCP 47 locale override for the time and status summary."
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "default": "false",
+        "description": "Reflects selection styling and state."
+      },
+      {
+        "name": "time-zone",
+        "type": "string",
+        "default": "''",
+        "description": "IANA display time zone used for the time summary."
+      }
+    ],
+    "properties": [
+      {
+        "name": "continuesAfter",
+        "type": "boolean",
+        "default": "false",
+        "description": "Indicates the event continues into a later day."
+      },
+      {
+        "name": "continuesBefore",
+        "type": "boolean",
+        "default": "false",
+        "description": "Indicates the event continues from an earlier day."
+      },
+      {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds non-color pattern cues paired with the event tone."
+      },
+      {
+        "name": "event",
+        "type": "SchedulerEvent | null",
+        "default": "null",
+        "description": "Controlled event object to render; treated as read-only."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "default": "''",
+        "description": "BCP 47 locale override for the time and status summary."
+      },
+      {
+        "name": "selected",
+        "type": "boolean",
+        "default": "false",
+        "description": "Reflects selection styling and state."
+      },
+      {
+        "name": "timeZone",
+        "type": "string",
+        "default": "''",
+        "description": "IANA display time zone used for the time summary."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "",
+        "type": "",
+        "default": "",
+        "description": "Custom event content; wins over `event.title` for visible copy."
+      }
+    ],
+    "parts": [
+      {
+        "name": "base",
+        "type": "",
+        "default": "",
+        "description": "The event surface."
+      },
+      {
+        "name": "meta",
+        "type": "",
+        "default": "",
+        "description": "The row containing time and status."
+      },
+      {
+        "name": "status",
+        "type": "",
+        "default": "",
+        "description": "The status cue and localized status text."
+      },
+      {
+        "name": "time",
+        "type": "",
+        "default": "",
+        "description": "The localized time or all-day summary."
+      },
+      {
+        "name": "title",
+        "type": "",
+        "default": "",
+        "description": "The visible event title."
+      }
+    ],
+    "cssProperties": [
+      {
+        "name": "--lm-scheduler-event-bg",
+        "type": "",
+        "default": "",
+        "description": "Event background."
+      },
+      {
+        "name": "--lm-scheduler-event-border",
+        "type": "",
+        "default": "",
+        "description": "Event border color."
+      },
+      {
+        "name": "--lm-scheduler-event-fg",
+        "type": "",
+        "default": "",
+        "description": "Event text color."
+      },
+      {
+        "name": "--lm-scheduler-event-radius",
+        "type": "",
+        "default": "",
+        "description": "Event corner radius."
+      },
+      {
+        "name": "--lm-scheduler-event-stack-offset",
+        "type": "",
+        "default": "",
+        "description": "Offset used by the stack overlap strategy."
+      }
+    ]
+  },
+  {
+    "tagName": "lm-scheduler-resource",
+    "name": "LmSchedulerResource",
+    "summary": "Presentational resource lane with heading and body slot.",
+    "description": "Presentational resource lane piece of the scheduler family.\n\nIt renders one controlled `SchedulerResource` heading and exposes the lane\nbody through the default slot. `lm-scheduler` composes it for declared and\nunassigned resource lanes; use it directly in custom compositions that share\nthe same contract.",
+    "attributes": [
+      {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds a non-color pattern cue paired with the resource tone."
+      }
+    ],
+    "properties": [
+      {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds a non-color pattern cue paired with the resource tone."
+      },
+      {
+        "name": "resource",
+        "type": "SchedulerResource | null",
+        "default": "null",
+        "description": "Controlled resource object to render; treated as read-only."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "",
+        "type": "",
+        "default": "",
+        "description": "Lane body content."
+      },
+      {
+        "name": "header",
+        "type": "",
+        "default": "",
+        "description": "Custom lane heading; wins over `resource.title` and subtitle."
+      }
+    ],
+    "parts": [
+      {
+        "name": "base",
+        "type": "",
+        "default": "",
+        "description": "The lane surface."
+      },
+      {
+        "name": "body",
+        "type": "",
+        "default": "",
+        "description": "The lane body wrapper around the default slot."
+      },
+      {
+        "name": "header",
+        "type": "",
+        "default": "",
+        "description": "The lane heading wrapper."
+      },
+      {
+        "name": "subtitle",
+        "type": "",
+        "default": "",
+        "description": "The optional resource subtitle."
+      },
+      {
+        "name": "title",
+        "type": "",
+        "default": "",
+        "description": "The resource heading."
+      }
+    ],
+    "cssProperties": [
+      {
+        "name": "--lm-scheduler-bg",
+        "type": "",
+        "default": "",
+        "description": "Lane background."
+      },
+      {
+        "name": "--lm-scheduler-border",
+        "type": "",
+        "default": "",
+        "description": "Lane border color."
+      },
+      {
+        "name": "--lm-scheduler-fg",
+        "type": "",
+        "default": "",
+        "description": "Primary text color."
+      },
+      {
+        "name": "--lm-scheduler-muted",
+        "type": "",
+        "default": "",
+        "description": "Subtitle and secondary text."
+      },
+      {
+        "name": "--lm-scheduler-resource-width",
+        "type": "",
+        "default": "",
+        "description": "Lane width in horizontal scheduler views."
+      }
+    ]
+  },
+  {
+    "tagName": "lm-scheduler-slot",
+    "name": "LmSchedulerSlot",
+    "summary": "Presentational availability or booking slot with a status cue.",
+    "description": "Presentational availability or booking slot piece of the scheduler family.\n\nIt renders one controlled `SchedulerSlot` range with its label, localized\ntime summary and non-color availability state. `lm-scheduler` composes it for\nbookable slots; use it directly in custom compositions with the same\ncontract.",
+    "attributes": [
+      {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds non-color pattern cues paired with the slot tone."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "default": "''",
+        "description": "BCP 47 locale override for the time and status summary."
+      },
+      {
+        "name": "time-zone",
+        "type": "string",
+        "default": "''",
+        "description": "IANA display time zone used for the time summary."
+      }
+    ],
+    "properties": [
+      {
+        "name": "cues",
+        "type": "boolean",
+        "default": "false",
+        "description": "Adds non-color pattern cues paired with the slot tone."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "default": "''",
+        "description": "BCP 47 locale override for the time and status summary."
+      },
+      {
+        "name": "slot",
+        "type": "SchedulerSlot | null",
+        "default": "null",
+        "description": "Controlled slot object to render; treated as read-only."
+      },
+      {
+        "name": "timeZone",
+        "type": "string",
+        "default": "''",
+        "description": "IANA display time zone used for the time summary."
+      }
+    ],
+    "events": [],
+    "slots": [
+      {
+        "name": "",
+        "type": "",
+        "default": "",
+        "description": "Custom slot label; wins over `slot.title` for visible copy."
+      }
+    ],
+    "parts": [
+      {
+        "name": "base",
+        "type": "",
+        "default": "",
+        "description": "The slot surface."
+      },
+      {
+        "name": "label",
+        "type": "",
+        "default": "",
+        "description": "The visible slot title when provided."
+      },
+      {
+        "name": "status",
+        "type": "",
+        "default": "",
+        "description": "The availability cue and localized status text."
+      }
+    ],
+    "cssProperties": [
+      {
+        "name": "--lm-scheduler-bg",
+        "type": "",
+        "default": "",
+        "description": "Slot background."
+      },
+      {
+        "name": "--lm-scheduler-border",
+        "type": "",
+        "default": "",
+        "description": "Slot border color."
+      },
+      {
+        "name": "--lm-scheduler-fg",
+        "type": "",
+        "default": "",
+        "description": "Slot text color."
+      },
+      {
+        "name": "--lm-scheduler-slot-available",
+        "type": "",
+        "default": "",
+        "description": "Available slot accent."
+      },
+      {
+        "name": "--lm-scheduler-slot-bg",
+        "type": "",
+        "default": "",
+        "description": "Slot surface background."
       },
       {
         "name": "--lm-scheduler-slot-pending",

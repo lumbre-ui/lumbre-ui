@@ -23,19 +23,24 @@ export const schedulerStyles = css`
     --lm-scheduler-resource-width: 12rem;
     --lm-scheduler-day-min-width: 7rem;
     --lm-scheduler-viewport-max-block: 32rem;
-    --lm-scheduler-event-bg: var(--lm-color-accent-soft, #e7ecff);
-    --lm-scheduler-event-fg: var(--lm-color-accent-text, #2a3f9e);
-    --lm-scheduler-event-border: var(--lm-color-accent, #4666e0);
-    --lm-scheduler-event-radius: var(--lm-radius-sm, 0.375rem);
     --lm-scheduler-event-stack-offset: 0.5rem;
     --lm-scheduler-slot-bg: var(--lm-color-surface, #ffffff);
-    --lm-scheduler-slot-available: var(--lm-color-success, #1f8a5b);
-    --lm-scheduler-slot-unavailable: var(--lm-color-danger, #c73737);
-    --lm-scheduler-slot-pending: var(--lm-color-warning, #b7791f);
+    --lm-scheduler-slot-available: var(--lm-color-success, #1f9d74);
+    --lm-scheduler-slot-unavailable: var(--lm-color-danger, #c92a3a);
+    --lm-scheduler-slot-pending: var(--lm-color-warning, #a86b00);
     --lm-scheduler-selection-bg: var(--lm-color-accent-soft, #e7ecff);
     --lm-scheduler-now-color: var(--lm-color-danger, #c73737);
     --lm-scheduler-radius: var(--lm-radius-md, 0.625rem);
     --lm-scheduler-hover: var(--lm-color-surface-sunken, #eceff4);
+    --lm-scheduler-lane-header-height: 2.25rem;
+    --lm-scheduler-all-day-row-height: 1.75rem;
+  }
+
+  lm-scheduler-event,
+  lm-scheduler-slot,
+  lm-scheduler-resource {
+    display: block;
+    min-inline-size: 0;
   }
 
   *,
@@ -272,6 +277,22 @@ export const schedulerStyles = css`
     border-inline-start: 0;
   }
 
+  .all-day-rows {
+    display: grid;
+    grid-template-rows: repeat(
+      var(--lm-scheduler-all-day-rows, 1),
+      var(--lm-scheduler-all-day-row-height, 1.75rem)
+    );
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .all-day-rows lm-scheduler-event {
+    grid-column: 1;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
   .time-layout {
     display: grid;
     grid-template-columns: var(--lm-scheduler-axis-width) 1fr;
@@ -287,6 +308,7 @@ export const schedulerStyles = css`
   .time-axis {
     display: grid;
     grid-template-rows: repeat(var(--lm-scheduler-slot-count, 48), var(--lm-scheduler-slot-height));
+    padding-block-start: var(--lm-scheduler-axis-header-offset, 0px);
     border-inline-end: 1px solid var(--lm-scheduler-border);
     background: var(--lm-scheduler-bg);
   }
@@ -321,6 +343,17 @@ export const schedulerStyles = css`
     border-inline-start: 0;
   }
 
+  .day-lanes {
+    display: grid;
+    grid-template-columns: repeat(var(--lm-scheduler-lane-count, 1), minmax(0, 1fr));
+    min-inline-size: 0;
+  }
+
+  .day-lanes .lane {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
   .day-body {
     position: relative;
     block-size: calc(var(--lm-scheduler-slot-height) * var(--lm-scheduler-slot-count, 48));
@@ -333,63 +366,25 @@ export const schedulerStyles = css`
     );
   }
 
-  .event {
+  lm-scheduler-event.event {
     min-inline-size: 0;
-    border: 1px solid var(--lm-scheduler-event-border);
-    border-inline-start-width: 3px;
-    border-radius: var(--lm-scheduler-event-radius);
-    background: var(--lm-scheduler-event-bg);
-    color: var(--lm-scheduler-event-fg);
-    font-size: var(--lm-text-xs-size, 0.75rem);
-    line-height: var(--lm-text-xs-line, 1rem);
     overflow: hidden;
   }
 
-  .event-block {
+  lm-scheduler-event.event-block {
     position: absolute;
     z-index: 1;
-    padding: 2px var(--lm-space-1, 0.25rem);
   }
 
-  .event-chip {
+  lm-scheduler-event.event-chip {
     display: block;
-    padding: 1px var(--lm-space-1, 0.25rem);
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    min-inline-size: 0;
   }
 
-  .event-title {
-    display: block;
+  lm-scheduler-slot.slot-block {
+    position: absolute;
+    z-index: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    font-weight: var(--lm-weight-medium, 500);
-  }
-
-  .event[data-tone='neutral'] {
-    --lm-scheduler-event-bg: var(--lm-color-surface-sunken, #eceff4);
-    --lm-scheduler-event-fg: var(--lm-color-text, #16181d);
-    --lm-scheduler-event-border: var(--lm-color-border-strong, #c9cfda);
-  }
-
-  .event[data-tone='success'] {
-    --lm-scheduler-event-border: var(--lm-color-success, #1f8a5b);
-    --lm-scheduler-event-fg: var(--lm-color-success-text, #14603f);
-  }
-
-  .event[data-tone='warning'] {
-    --lm-scheduler-event-border: var(--lm-color-warning, #b7791f);
-    --lm-scheduler-event-fg: var(--lm-color-warning-text, #7a4d0f);
-  }
-
-  .event[data-tone='danger'] {
-    --lm-scheduler-event-border: var(--lm-color-danger, #c73737);
-    --lm-scheduler-event-fg: var(--lm-color-danger-text, #8f2020);
-  }
-
-  .event[data-status='cancelled'] {
-    text-decoration: line-through;
-    opacity: 0.75;
   }
 
   .now {
@@ -471,6 +466,22 @@ export const schedulerStyles = css`
     flex-direction: column;
     gap: 2px;
     min-inline-size: 0;
+  }
+
+  .month-all-day-rows {
+    display: grid;
+    grid-template-rows: repeat(
+      var(--lm-scheduler-all-day-rows, 1),
+      var(--lm-scheduler-all-day-row-height, 1.75rem)
+    );
+    gap: 2px;
+    min-inline-size: 0;
+  }
+
+  .month-all-day-rows lm-scheduler-event {
+    grid-column: 1;
+    min-block-size: 0;
+    overflow: hidden;
   }
 
   .agenda-viewport {
@@ -591,16 +602,18 @@ export const schedulerStyles = css`
     .today-button,
     .view-button,
     .month-day,
+    .day-column,
+    .day-header,
+    .all-day,
+    .all-day-cell,
+    .time-axis,
     .agenda th,
     .agenda td {
       border-color: CanvasText;
     }
 
-    .event {
-      border-color: Highlight;
-      background: Canvas;
-      color: CanvasText;
-      forced-color-adjust: none;
+    .day-header[aria-current='date'] .day-number {
+      color: Highlight;
     }
 
     .view-button[aria-pressed='true'],

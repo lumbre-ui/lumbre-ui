@@ -160,6 +160,40 @@ const templates: Record<string, TemplateResult> = {
     time-zone="UTC"
     locale="en-US"
   ></lm-scheduler>`,
+  'scheduler-event': html`<lm-scheduler-event
+    locale="en-US"
+    time-zone="UTC"
+    .event=${{
+      id: 'consultation',
+      title: 'Consultation',
+      start: '2026-12-20T09:00:00Z',
+      end: '2026-12-20T10:00:00Z',
+      resourceId: 'room-a',
+      status: 'confirmed',
+      tone: 'primary',
+    }}
+  ></lm-scheduler-event>`,
+  'scheduler-resource': html`<lm-scheduler-resource
+    .resource=${{
+      id: 'room-a',
+      title: 'Room A',
+      subtitle: 'Second floor',
+      tone: 'neutral',
+    }}
+    ><p>Lane content</p></lm-scheduler-resource
+  >`,
+  'scheduler-slot': html`<lm-scheduler-slot
+    locale="en-US"
+    time-zone="UTC"
+    .slot=${{
+      id: 'booking-1',
+      start: '2026-12-20T09:00:00Z',
+      end: '2026-12-20T09:30:00Z',
+      resourceId: 'room-a',
+      status: 'available',
+      title: 'Open booking',
+    }}
+  ></lm-scheduler-slot>`,
   scrollbar: html`<lm-scrollbar label="Log"><p>Entry</p></lm-scrollbar>`,
   select: html`<lm-select label="Plan" name="plan"
     ><option value="a">A</option>
