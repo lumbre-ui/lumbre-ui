@@ -59,6 +59,9 @@ export default defineConfig({
         'chart/renderers/choropleth/index': fileURLToPath(
           new URL('./src/chart/renderers/choropleth/index.ts', import.meta.url),
         ),
+        'chart/renderers/finance/index': fileURLToPath(
+          new URL('./src/chart/renderers/finance/index.ts', import.meta.url),
+        ),
         'chart/renderers/bento/index': fileURLToPath(
           new URL('./src/chart/renderers/bento/index.ts', import.meta.url),
         ),
@@ -118,6 +121,9 @@ export default defineConfig({
         'empty-state/index': fileURLToPath(new URL('./src/empty-state/index.ts', import.meta.url)),
         'editor/index': fileURLToPath(new URL('./src/editor/index.ts', import.meta.url)),
         'field/index': fileURLToPath(new URL('./src/field/index.ts', import.meta.url)),
+        'financial-chart/index': fileURLToPath(
+          new URL('./src/financial-chart/index.ts', import.meta.url),
+        ),
         'file-icon/index': fileURLToPath(new URL('./src/file-icon/index.ts', import.meta.url)),
         'file-picker/index': fileURLToPath(new URL('./src/file-picker/index.ts', import.meta.url)),
         'file-preview/index': fileURLToPath(

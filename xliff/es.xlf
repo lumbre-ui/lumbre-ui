@@ -1086,6 +1086,58 @@
   <source>Exit fullscreen</source>
   <target state="translated">Salir de pantalla completa</target>
 </trans-unit>
+<trans-unit id="chart.error">
+  <source>Unable to load chart data</source>
+  <target state="translated">No se pudieron cargar los datos del gráfico</target>
+</trans-unit>
+<trans-unit id="chart.finance.open">
+  <source>Open</source>
+  <target state="translated">Apertura</target>
+</trans-unit>
+<trans-unit id="chart.finance.high">
+  <source>High</source>
+  <target state="translated">Máximo</target>
+</trans-unit>
+<trans-unit id="chart.finance.low">
+  <source>Low</source>
+  <target state="translated">Mínimo</target>
+</trans-unit>
+<trans-unit id="chart.finance.close">
+  <source>Close</source>
+  <target state="translated">Cierre</target>
+</trans-unit>
+<trans-unit id="chart.finance.change">
+  <source>Change</source>
+  <target state="translated">Variación</target>
+</trans-unit>
+<trans-unit id="chart.finance.volume">
+  <source>Volume</source>
+  <target state="translated">Volumen</target>
+</trans-unit>
+<trans-unit id="chart.finance.interval">
+  <source>Interval</source>
+  <target state="translated">Intervalo</target>
+</trans-unit>
+<trans-unit id="chart.finance.up">
+  <source>Up</source>
+  <target state="translated">Alcista</target>
+</trans-unit>
+<trans-unit id="chart.finance.down">
+  <source>Down</source>
+  <target state="translated">Bajista</target>
+</trans-unit>
+<trans-unit id="chart.finance.candlestick">
+  <source>Candlestick OHLC chart</source>
+  <target state="translated">Gráfico de velas OHLC</target>
+</trans-unit>
+<trans-unit id="chart.finance.ohlc">
+  <source>OHLC price chart</source>
+  <target state="translated">Gráfico de precios OHLC</target>
+</trans-unit>
+<trans-unit id="chart.finance.baseline">
+  <source>Baseline</source>
+  <target state="translated">Línea base</target>
+</trans-unit>
 <trans-unit id="kanban.column.label">
   <source>Column</source>
   <target state="translated">Columna</target>
@@ -1115,32 +1167,32 @@
   <target state="translated">Tablero Kanban</target>
 </trans-unit>
 <trans-unit id="kanban.wipLimit">
-  <source>WIP limit reached in</source>
-  <target state="translated">Límite WIP alcanzado en</target>
+  <source>WIP limit reached in <x id="0" equiv-text="${targetColumn.text}"/> (<x id="1" equiv-text="${limit}"/>)</source>
+  <target state="translated">Límite WIP alcanzado en <x id="0" equiv-text="${targetColumn.text}"/> (<x id="1" equiv-text="${limit}"/>)</target>
 </trans-unit>
 <trans-unit id="kanban.card.label">
   <source>Card</source>
   <target state="translated">Tarjeta</target>
 </trans-unit>
 <trans-unit id="kanban.cardMoved">
-  <source>Moved</source>
-  <target state="translated">Movido</target>
+  <source>Moved: <x id="0" equiv-text="${cardName}"/> → <x id="1" equiv-text="${columnName}"/> (<x id="2" equiv-text="${position}"/>/<x id="3" equiv-text="${total}"/>)</source>
+  <target state="translated">Movido: <x id="0" equiv-text="${cardName}"/> → <x id="1" equiv-text="${columnName}"/> (<x id="2" equiv-text="${position}"/>/<x id="3" equiv-text="${total}"/>)</target>
 </trans-unit>
 <trans-unit id="kanban.moveCanceled">
   <source>Move canceled</source>
   <target state="translated">Movimiento cancelado</target>
 </trans-unit>
 <trans-unit id="kanban.columnCollapsed">
-  <source>Column collapsed</source>
-  <target state="translated">Columna contraída</target>
+  <source>Column collapsed: <x id="0" equiv-text="${column.text}"/></source>
+  <target state="translated">Columna contraída: <x id="0" equiv-text="${column.text}"/></target>
 </trans-unit>
 <trans-unit id="kanban.columnMoved">
-  <source>Column moved</source>
-  <target state="translated">Columna movida</target>
+  <source>Column moved: <x id="0" equiv-text="${column.text}"/> (<x id="1" equiv-text="${position}"/>/<x id="2" equiv-text="${total}"/>)</source>
+  <target state="translated">Columna movida: <x id="0" equiv-text="${column.text}"/> (<x id="1" equiv-text="${position}"/>/<x id="2" equiv-text="${total}"/>)</target>
 </trans-unit>
 <trans-unit id="kanban.columnExpanded">
-  <source>Column expanded</source>
-  <target state="translated">Columna expandida</target>
+  <source>Column expanded: <x id="0" equiv-text="${column.text}"/></source>
+  <target state="translated">Columna expandida: <x id="0" equiv-text="${column.text}"/></target>
 </trans-unit>
 <trans-unit id="scheduler.day">
   <source>Day</source>

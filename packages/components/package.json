@@ -53,6 +53,7 @@
     "./dist/dropzone/index.js",
     "./dist/empty-state/index.js",
     "./dist/field/index.js",
+    "./dist/financial-chart/index.js",
     "./dist/file-icon/index.js",
     "./dist/file-picker/index.js",
     "./dist/file-preview/index.js",
@@ -171,6 +172,10 @@
       "types": "./dist/chart/renderers/choropleth/index.d.ts",
       "import": "./dist/chart/renderers/choropleth/index.js"
     },
+    "./chart/renderers/finance": {
+      "types": "./dist/chart/renderers/finance/index.d.ts",
+      "import": "./dist/chart/renderers/finance/index.js"
+    },
     "./chart/renderers/bento": {
       "types": "./dist/chart/renderers/bento/index.d.ts",
       "import": "./dist/chart/renderers/bento/index.js"
@@ -286,6 +291,10 @@
     "./field": {
       "types": "./dist/field/index.d.ts",
       "import": "./dist/field/index.js"
+    },
+    "./financial-chart": {
+      "types": "./dist/financial-chart/index.d.ts",
+      "import": "./dist/financial-chart/index.js"
     },
     "./file-icon": {
       "types": "./dist/file-icon/index.d.ts",

@@ -1610,6 +1610,12 @@ export const components: ComponentDoc[] = [
         "description": "Overrides the empty message."
       },
       {
+        "name": "error",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows an error message instead of interactive data."
+      },
+      {
         "name": "grid",
         "type": "boolean",
         "default": "true",
@@ -1632,6 +1638,12 @@ export const components: ComponentDoc[] = [
         "type": "boolean",
         "default": "false",
         "description": "Shows a loading state over the plot."
+      },
+      {
+        "name": "orientation",
+        "type": "ChartOrientation",
+        "default": "'vertical'",
+        "description": "Bar orientation: `vertical` (default) or `horizontal` for categorical bars."
       },
       {
         "name": "stack",
@@ -1702,10 +1714,28 @@ export const components: ComponentDoc[] = [
         "description": "Overrides the empty message."
       },
       {
+        "name": "error",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows an error message instead of interactive data."
+      },
+      {
         "name": "formatValue",
         "type": "(value: number) => string | undefined",
         "default": "",
         "description": "Formats axis ticks, legend values and table cells."
+      },
+      {
+        "name": "formatVolume",
+        "type": "(value: number) => string | undefined",
+        "default": "",
+        "description": "Formats volume values; defaults to a locale number formatter."
+      },
+      {
+        "name": "formatX",
+        "type": "(value: number) => string | undefined",
+        "default": "",
+        "description": "Formats numeric x values, for example dates, without changing value formatting."
       },
       {
         "name": "geo",
@@ -1736,6 +1766,18 @@ export const components: ComponentDoc[] = [
         "type": "boolean",
         "default": "false",
         "description": "Shows a loading state over the plot."
+      },
+      {
+        "name": "ohlc",
+        "type": "readonly ChartOhlcEntry[] | undefined",
+        "default": "",
+        "description": "OHLC intervals; used by opt-in financial renderers."
+      },
+      {
+        "name": "orientation",
+        "type": "ChartOrientation",
+        "default": "'vertical'",
+        "description": "Bar orientation: `vertical` (default) or `horizontal` for categorical bars."
       },
       {
         "name": "renderers",
@@ -1820,6 +1862,12 @@ export const components: ComponentDoc[] = [
         "description": "The figure."
       },
       {
+        "name": "description",
+        "type": "",
+        "default": "",
+        "description": "Visually hidden accessible description."
+      },
+      {
         "name": "label",
         "type": "",
         "default": "",
@@ -1847,7 +1895,7 @@ export const components: ComponentDoc[] = [
         "name": "message",
         "type": "",
         "default": "",
-        "description": "Empty, loading or unsupported message."
+        "description": "Empty, loading, error or unsupported message."
       },
       {
         "name": "plot",
@@ -6809,6 +6857,424 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "Preview surface radius."
+      }
+    ]
+  },
+  {
+    "tagName": "lm-financial-chart",
+    "name": "LmFinancialChart",
+    "summary": "Accessible financial OHLC chart.",
+    "description": "Focused financial OHLC chart with candlestick and OHLC bar variants built in.\n\nIt owns the financial data contract, localized OHLC table, accessible\ndescription, tooltip and loading/empty/error states while composing the\nshared `lm-chart` surface. No global renderer registration is required.",
+    "attributes": [
+      {
+        "name": "baseline",
+        "type": "number",
+        "default": "0",
+        "description": "Reference value for the baseline overlay. Defaults to `0`."
+      },
+      {
+        "name": "empty-text",
+        "type": "string",
+        "default": "''",
+        "description": "Overrides the empty message."
+      },
+      {
+        "name": "error",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows an error message instead of data."
+      },
+      {
+        "name": "grid",
+        "type": "boolean",
+        "default": "true",
+        "description": "Shows grid lines."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible name and table caption."
+      },
+      {
+        "name": "legend",
+        "type": "boolean",
+        "default": "true",
+        "description": "Shows the Up/Down legend."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows a loading state over the plot."
+      },
+      {
+        "name": "show-baseline",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the baseline comparison area and reference line overlay."
+      },
+      {
+        "name": "show-close-area",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the close area overlay."
+      },
+      {
+        "name": "show-close-line",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the close line overlay."
+      },
+      {
+        "name": "show-hlc",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the high, low and close lines overlay."
+      },
+      {
+        "name": "show-volume",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the volume bars overlay."
+      },
+      {
+        "name": "type",
+        "type": "FinancialChartType",
+        "default": "'candlestick'",
+        "description": "Financial mark variant: `candlestick` (default) or `ohlc`."
+      },
+      {
+        "name": "x-label",
+        "type": "string",
+        "default": "''",
+        "description": "Title of the interval x axis."
+      },
+      {
+        "name": "x-max",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Upper bound of the x domain."
+      },
+      {
+        "name": "x-min",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Lower bound of the x domain."
+      },
+      {
+        "name": "y-label",
+        "type": "string",
+        "default": "''",
+        "description": "Title of the price y axis."
+      },
+      {
+        "name": "y-max",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Upper bound of the price domain."
+      },
+      {
+        "name": "y-min",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Lower bound of the price domain."
+      }
+    ],
+    "properties": [
+      {
+        "name": "baseline",
+        "type": "number",
+        "default": "0",
+        "description": "Reference value for the baseline overlay. Defaults to `0`."
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "default": "''",
+        "description": "Overrides the empty message."
+      },
+      {
+        "name": "error",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows an error message instead of data."
+      },
+      {
+        "name": "formatValue",
+        "type": "(value: number) => string | undefined",
+        "default": "",
+        "description": "Formats prices, table cells and tooltip values."
+      },
+      {
+        "name": "formatVolume",
+        "type": "(value: number) => string | undefined",
+        "default": "",
+        "description": "Formats volume in table cells and tooltips."
+      },
+      {
+        "name": "formatX",
+        "type": "(value: number) => string | undefined",
+        "default": "",
+        "description": "Formats numeric or temporal x labels and tooltip headers."
+      },
+      {
+        "name": "grid",
+        "type": "boolean",
+        "default": "true",
+        "description": "Shows grid lines."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "default": "''",
+        "description": "Accessible name and table caption."
+      },
+      {
+        "name": "legend",
+        "type": "boolean",
+        "default": "true",
+        "description": "Shows the Up/Down legend."
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows a loading state over the plot."
+      },
+      {
+        "name": "ohlc",
+        "type": "readonly ChartOhlcEntry[]",
+        "default": "[]",
+        "description": "OHLC intervals to plot."
+      },
+      {
+        "name": "showBaseline",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the baseline comparison area and reference line overlay."
+      },
+      {
+        "name": "showCloseArea",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the close area overlay."
+      },
+      {
+        "name": "showCloseLine",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the close line overlay."
+      },
+      {
+        "name": "showHlc",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the high, low and close lines overlay."
+      },
+      {
+        "name": "showVolume",
+        "type": "boolean",
+        "default": "false",
+        "description": "Shows the volume bars overlay."
+      },
+      {
+        "name": "type",
+        "type": "FinancialChartType",
+        "default": "'candlestick'",
+        "description": "Financial mark variant: `candlestick` (default) or `ohlc`."
+      },
+      {
+        "name": "xLabel",
+        "type": "string",
+        "default": "''",
+        "description": "Title of the interval x axis."
+      },
+      {
+        "name": "xMax",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Upper bound of the x domain."
+      },
+      {
+        "name": "xMin",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Lower bound of the x domain."
+      },
+      {
+        "name": "yLabel",
+        "type": "string",
+        "default": "''",
+        "description": "Title of the price y axis."
+      },
+      {
+        "name": "yMax",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Upper bound of the price domain."
+      },
+      {
+        "name": "yMin",
+        "type": "number | undefined",
+        "default": "",
+        "description": "Lower bound of the price domain."
+      }
+    ],
+    "events": [],
+    "slots": [],
+    "parts": [
+      {
+        "name": "axis",
+        "type": "",
+        "default": "",
+        "description": "One axis tick label."
+      },
+      {
+        "name": "axis-title",
+        "type": "",
+        "default": "",
+        "description": "An axis title."
+      },
+      {
+        "name": "base",
+        "type": "",
+        "default": "",
+        "description": "The figure."
+      },
+      {
+        "name": "description",
+        "type": "",
+        "default": "",
+        "description": "Visually hidden accessible description."
+      },
+      {
+        "name": "legend",
+        "type": "",
+        "default": "",
+        "description": "The legend list."
+      },
+      {
+        "name": "legend-item",
+        "type": "",
+        "default": "",
+        "description": "One legend entry."
+      },
+      {
+        "name": "mark",
+        "type": "",
+        "default": "",
+        "description": "One data mark."
+      },
+      {
+        "name": "message",
+        "type": "",
+        "default": "",
+        "description": "Empty, loading, error or unsupported message."
+      },
+      {
+        "name": "plot",
+        "type": "",
+        "default": "",
+        "description": "The drawing surface."
+      },
+      {
+        "name": "table",
+        "type": "",
+        "default": "",
+        "description": "The visually hidden OHLC data table."
+      },
+      {
+        "name": "tooltip",
+        "type": "",
+        "default": "",
+        "description": "Pointer tooltip fed by the hit test."
+      }
+    ],
+    "cssProperties": [
+      {
+        "name": "--lm-chart-animation-ms",
+        "type": "",
+        "default": "",
+        "description": "Live-update animation duration."
+      },
+      {
+        "name": "--lm-chart-aspect-ratio",
+        "type": "",
+        "default": "",
+        "description": "Plot aspect ratio, default `2 / 1`."
+      },
+      {
+        "name": "--lm-chart-axis",
+        "type": "",
+        "default": "",
+        "description": "Axis label color."
+      },
+      {
+        "name": "--lm-chart-fg",
+        "type": "",
+        "default": "",
+        "description": "Foreground text color."
+      },
+      {
+        "name": "--lm-chart-font",
+        "type": "",
+        "default": "",
+        "description": "Font family."
+      },
+      {
+        "name": "--lm-chart-gap",
+        "type": "",
+        "default": "",
+        "description": "Space between plot and legend."
+      },
+      {
+        "name": "--lm-chart-grid",
+        "type": "",
+        "default": "",
+        "description": "Grid line color."
+      },
+      {
+        "name": "--lm-chart-surface",
+        "type": "",
+        "default": "",
+        "description": "Surface separator color."
+      },
+      {
+        "name": "--lm-chart-swatch-color",
+        "type": "",
+        "default": "",
+        "description": "Legend swatch color override."
+      },
+      {
+        "name": "--lm-financial-chart-baseline",
+        "type": "",
+        "default": "",
+        "description": "Baseline reference color."
+      },
+      {
+        "name": "--lm-financial-chart-close",
+        "type": "",
+        "default": "",
+        "description": "Close line/area overlay color."
+      },
+      {
+        "name": "--lm-financial-chart-high",
+        "type": "",
+        "default": "",
+        "description": "HLC high overlay color."
+      },
+      {
+        "name": "--lm-financial-chart-low",
+        "type": "",
+        "default": "",
+        "description": "HLC low overlay color."
+      },
+      {
+        "name": "--lm-financial-chart-volume",
+        "type": "",
+        "default": "",
+        "description": "Volume overlay bar color."
       }
     ]
   },

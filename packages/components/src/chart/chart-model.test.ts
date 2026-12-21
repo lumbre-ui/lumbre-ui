@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { stackPoints, valueDomain, type ChartSpec } from './chart-model.js';
+import {
+  isEmptySpec,
+  isValidOhlcPoint,
+  ohlcEntries,
+  positionCount,
+  stackPoints,
+  valueDomain,
+  type ChartOhlcEntry,
+  type ChartSpec,
+} from './chart-model.js';
 
 function spec(partial: Partial<ChartSpec> = {}): ChartSpec {
   return {
@@ -149,3 +158,48 @@ describe('valueDomain', () => {
     expect(valueDomain(spec({ series: [] }))).toEqual({ min: 0, max: 1, percent: false });
   });
 });
+
+describe('OHLC model', () => {
+  const valid = { x: 0, open: 10, high: 12, low: 9, close: 11, volume: 500 };
+
+  it('validates finite consistent points and ignores invalid volume', () => {
+    expect(isValidOhlcPoint(valid)).toBe(true);
+    expect(isValidOhlcPoint({ ...valid, high: 10.5 })).toBe(false);
+    expect(isValidOhlcPoint({ ...valid, low: 10.5 })).toBe(false);
+    expect(isValidOhlcPoint({ ...valid, close: Number.NaN })).toBe(false);
+    expect(isValidOhlcPoint(null)).toBe(false);
+    expect(isValidOhlcPoint(undefined)).toBe(false);
+  });
+
+  it('filters invalid points and drops negative or non-finite volume', () => {
+    const entries: ChartOhlcEntry[] = [
+      valid,
+      { ...valid, x: 1, high: 9 },
+      null,
+      { ...valid, x: 2, close: 13, high: 14, low: 8, volume: -3 },
+    ];
+    const specWithOhlc: ChartSpec = { type: 'candlestick', series: [], ohlc: entries };
+    const points = ohlcEntries(specWithOhlc);
+    expect(points).toHaveLength(2);
+    expect(points[0]).toMatchObject({ x: 0, index: 0, volume: 500 });
+    expect(points[1]).toMatchObject({ x: 2, index: 3 });
+    expect('volume' in pointAt(points, 1)).toBe(false);
+  });
+
+  it('counts OHLC data as non-empty and contributes x positions', () => {
+    const specWithOhlc: ChartSpec = {
+      type: 'candlestick',
+      series: [],
+      ohlc: [valid, null, { ...valid, x: 1 }],
+    };
+    expect(isEmptySpec(specWithOhlc)).toBe(false);
+    expect(isEmptySpec({ type: 'candlestick', series: [], ohlc: [null] })).toBe(true);
+    expect(positionCount(specWithOhlc)).toBe(2);
+  });
+});
+
+function pointAt<T>(values: readonly T[], index: number): T {
+  const value = values[index];
+  if (value === undefined) throw new Error(`Missing point ${index}`);
+  return value;
+}

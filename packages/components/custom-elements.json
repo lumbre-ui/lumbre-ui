@@ -4058,6 +4058,42 @@
         },
         {
           "kind": "function",
+          "name": "isValidOhlcPoint",
+          "return": {
+            "type": {
+              "text": "point is ChartOhlcPoint"
+            }
+          },
+          "parameters": [
+            {
+              "name": "point",
+              "type": {
+                "text": "ChartOhlcEntry"
+              }
+            }
+          ],
+          "description": "Whether an OHLC entry is finite and internally consistent:\n`high >= max(open, close)` and `low <= min(open, close)`."
+        },
+        {
+          "kind": "function",
+          "name": "ohlcEntries",
+          "return": {
+            "type": {
+              "text": "ChartOhlcEntryPoint[]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "spec",
+              "type": {
+                "text": "ChartSpec"
+              }
+            }
+          ],
+          "description": "Valid OHLC entries in source order, with normalized volume and source index."
+        },
+        {
+          "kind": "function",
           "name": "positionCount",
           "return": {
             "type": {
@@ -4072,7 +4108,7 @@
               }
             }
           ],
-          "description": "Number of x positions, taken from categories or from the longest series."
+          "description": "Number of x positions, taken from categories, the longest series or OHLC."
         },
         {
           "kind": "function",
@@ -4171,6 +4207,22 @@
           "name": "seriesId",
           "declaration": {
             "name": "seriesId",
+            "module": "packages/components/src/chart/chart-model.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "isValidOhlcPoint",
+          "declaration": {
+            "name": "isValidOhlcPoint",
+            "module": "packages/components/src/chart/chart-model.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ohlcEntries",
+          "declaration": {
+            "name": "ohlcEntries",
             "module": "packages/components/src/chart/chart-model.ts"
           }
         },
@@ -4647,11 +4699,15 @@
               "name": "tooltip"
             },
             {
+              "description": "Visually hidden accessible description.",
+              "name": "description"
+            },
+            {
               "description": "The visually hidden data table.",
               "name": "table"
             },
             {
-              "description": "Empty, loading or unsupported message.",
+              "description": "Empty, loading, error or unsupported message.",
               "name": "message"
             }
           ],
@@ -4695,6 +4751,26 @@
                 "text": "ChartGeo | undefined"
               },
               "description": "Geographic features and projection; used by the `choropleth` renderer."
+            },
+            {
+              "kind": "field",
+              "name": "ohlc",
+              "privacy": "public",
+              "type": {
+                "text": "readonly ChartOhlcEntry[] | undefined"
+              },
+              "description": "OHLC intervals; used by opt-in financial renderers."
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "privacy": "public",
+              "type": {
+                "text": "ChartOrientation"
+              },
+              "description": "Bar orientation: `vertical` (default) or `horizontal` for categorical bars.",
+              "default": "'vertical'",
+              "attribute": "orientation"
             },
             {
               "kind": "field",
@@ -4829,6 +4905,18 @@
             },
             {
               "kind": "field",
+              "name": "error",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows an error message instead of interactive data.",
+              "default": "false",
+              "attribute": "error",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "emptyText",
               "privacy": "public",
               "type": {
@@ -4846,6 +4934,24 @@
                 "text": "(value: number) => string | undefined"
               },
               "description": "Formats axis ticks, legend values and table cells."
+            },
+            {
+              "kind": "field",
+              "name": "formatX",
+              "privacy": "public",
+              "type": {
+                "text": "(value: number) => string | undefined"
+              },
+              "description": "Formats numeric x values, for example dates, without changing value formatting."
+            },
+            {
+              "kind": "field",
+              "name": "formatVolume",
+              "privacy": "public",
+              "type": {
+                "text": "(value: number) => string | undefined"
+              },
+              "description": "Formats volume values; defaults to a locale number formatter."
             },
             {
               "kind": "field",
@@ -5015,7 +5121,49 @@
             },
             {
               "kind": "method",
+              "name": "formatter",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Intl.NumberFormat"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "key",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "options",
+                  "type": {
+                    "text": "Intl.NumberFormatOptions"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "formatNumber",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "formatXNumber",
               "privacy": "private",
               "return": {
                 "type": {
@@ -5147,6 +5295,13 @@
                   "type": {
                     "text": "{ x: number; y: number; width: number; height: number }"
                   }
+                },
+                {
+                  "name": "renderer",
+                  "optional": true,
+                  "type": {
+                    "text": "ChartRenderer"
+                  }
                 }
               ]
             },
@@ -5218,7 +5373,7 @@
                 {
                   "name": "series",
                   "type": {
-                    "text": "ChartSeries"
+                    "text": "ChartSeries | undefined"
                   }
                 },
                 {
@@ -5231,7 +5386,7 @@
             },
             {
               "kind": "method",
-              "name": "stroke",
+              "name": "strokeSeries",
               "privacy": "private",
               "return": {
                 "type": {
@@ -5242,7 +5397,7 @@
                 {
                   "name": "series",
                   "type": {
-                    "text": "ChartSeries"
+                    "text": "ChartSeries | undefined"
                   }
                 },
                 {
@@ -5558,6 +5713,15 @@
               "fieldName": "type"
             },
             {
+              "name": "orientation",
+              "type": {
+                "text": "ChartOrientation"
+              },
+              "description": "Bar orientation: `vertical` (default) or `horizontal` for categorical bars.",
+              "default": "'vertical'",
+              "fieldName": "orientation"
+            },
+            {
               "name": "label",
               "type": {
                 "text": "string"
@@ -5660,6 +5824,15 @@
               "description": "Shows a loading state over the plot.",
               "default": "false",
               "fieldName": "loading"
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows an error message instead of interactive data.",
+              "default": "false",
+              "fieldName": "error"
             },
             {
               "name": "empty-text",
@@ -5818,6 +5991,22 @@
         },
         {
           "kind": "js",
+          "name": "ChartDomain",
+          "declaration": {
+            "name": "ChartDomain",
+            "module": "./chart-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ChartHitDetail",
+          "declaration": {
+            "name": "ChartHitDetail",
+            "module": "./chart-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "ChartTableCell",
           "declaration": {
             "name": "ChartTableCell",
@@ -5954,6 +6143,22 @@
         },
         {
           "kind": "js",
+          "name": "isValidOhlcPoint",
+          "declaration": {
+            "name": "isValidOhlcPoint",
+            "module": "./chart-model.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ohlcEntries",
+          "declaration": {
+            "name": "ohlcEntries",
+            "module": "./chart-model.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "positionCount",
           "declaration": {
             "name": "positionCount",
@@ -5994,6 +6199,14 @@
         },
         {
           "kind": "js",
+          "name": "ChartOrientation",
+          "declaration": {
+            "name": "ChartOrientation",
+            "module": "./chart-model.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "ChartPattern",
           "declaration": {
             "name": "ChartPattern",
@@ -6005,6 +6218,30 @@
           "name": "ChartPoint",
           "declaration": {
             "name": "ChartPoint",
+            "module": "./chart-model.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ChartOhlcPoint",
+          "declaration": {
+            "name": "ChartOhlcPoint",
+            "module": "./chart-model.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ChartOhlcEntry",
+          "declaration": {
+            "name": "ChartOhlcEntry",
+            "module": "./chart-model.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ChartOhlcEntryPoint",
+          "declaration": {
+            "name": "ChartOhlcEntryPoint",
             "module": "./chart-model.js"
           }
         },
@@ -6174,7 +6411,7 @@
           "type": {
             "text": "readonly ChartRenderer[]"
           },
-          "default": "[ lineChartRenderer, barChartRenderer, areaChartRenderer, pieChartRenderer, donutChartRenderer, heatmapChartRenderer, choroplethChartRenderer, bentoChartRenderer, radarChartRenderer, ]",
+          "default": "[ lineChartRenderer, barChartRenderer, areaChartRenderer, pieChartRenderer, donutChartRenderer, heatmapChartRenderer, choroplethChartRenderer, bentoChartRenderer, radarChartRenderer, candlestickChartRenderer, ohlcChartRenderer, ]",
           "description": "Every built-in renderer, for documentation and playgrounds only."
         }
       ],
@@ -6258,6 +6495,22 @@
             "name": "radarChartRenderer",
             "module": "packages/components/src/chart/renderers/all/index.ts"
           }
+        },
+        {
+          "kind": "js",
+          "name": "candlestickChartRenderer",
+          "declaration": {
+            "name": "candlestickChartRenderer",
+            "module": "packages/components/src/chart/renderers/all/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ohlcChartRenderer",
+          "declaration": {
+            "name": "ohlcChartRenderer",
+            "module": "packages/components/src/chart/renderers/all/index.ts"
+          }
         }
       ]
     },
@@ -6307,6 +6560,65 @@
           "declaration": {
             "name": "choroplethChartRenderer",
             "module": "packages/components/src/chart/renderers/choropleth/index.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/chart/renderers/finance/index.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "candlestickChartRenderer",
+          "type": {
+            "text": "ChartRenderer"
+          },
+          "default": "{ id: 'candlestick', axes: 'xy', test: hasOhlc, valueDomain: priceDomain, xDomain, layout: candlestickLayout, hitTest: (context, _geometry, x, y) => hitTestFor(context, x, y), legend: upDownLegend, description: () => msg('Candlestick OHLC chart', { id: 'chart.finance.candlestick' }), table: financeTable, }",
+          "description": "Candlestick renderer: filled up candles and outlined down candles."
+        },
+        {
+          "kind": "variable",
+          "name": "ohlcChartRenderer",
+          "type": {
+            "text": "ChartRenderer"
+          },
+          "default": "{ id: 'ohlc', axes: 'xy', test: hasOhlc, valueDomain: priceDomain, xDomain, layout: ohlcLayout, hitTest: (context, _geometry, x, y) => hitTestFor(context, x, y), legend: upDownLegend, description: () => msg('OHLC price chart', { id: 'chart.finance.ohlc' }), table: financeTable, }",
+          "description": "Classic OHLC bar renderer with solid up and dashed down bars."
+        },
+        {
+          "kind": "function",
+          "name": "xDomain",
+          "return": {
+            "type": {
+              "text": "ChartDomain | undefined"
+            }
+          },
+          "parameters": [
+            {
+              "name": "spec",
+              "type": {
+                "text": "ChartSpec"
+              }
+            }
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "candlestickChartRenderer",
+          "declaration": {
+            "name": "candlestickChartRenderer",
+            "module": "packages/components/src/chart/renderers/finance/index.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ohlcChartRenderer",
+          "declaration": {
+            "name": "ohlcChartRenderer",
+            "module": "packages/components/src/chart/renderers/finance/index.ts"
           }
         }
       ]
@@ -15849,6 +16161,14 @@
             "name": "LmColumn",
             "module": "./column.js"
           }
+        },
+        {
+          "kind": "js",
+          "name": "ColumnCollapseDetail",
+          "declaration": {
+            "name": "ColumnCollapseDetail",
+            "module": "./column.js"
+          }
         }
       ]
     },
@@ -23050,6 +23370,627 @@
     },
     {
       "kind": "javascript-module",
+      "path": "packages/components/src/financial-chart/financial-chart-renderer.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "createFinancialChartRenderer",
+          "return": {
+            "type": {
+              "text": "ChartRenderer"
+            }
+          },
+          "parameters": [
+            {
+              "name": "options",
+              "type": {
+                "text": "FinancialChartOverlayOptions"
+              }
+            }
+          ],
+          "description": "Builds a composite renderer that keeps the financial mark renderer contract\nand layers the optional close, HLC, volume and baseline overlays."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "createFinancialChartRenderer",
+          "declaration": {
+            "name": "createFinancialChartRenderer",
+            "module": "packages/components/src/financial-chart/financial-chart-renderer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/financial-chart/financial-chart.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Focused financial OHLC chart with candlestick and OHLC bar variants built in.\n\nIt owns the financial data contract, localized OHLC table, accessible\ndescription, tooltip and loading/empty/error states while composing the\nshared `lm-chart` surface. No global renderer registration is required.",
+          "name": "LmFinancialChart",
+          "cssProperties": [
+            {
+              "description": "Plot aspect ratio, default `2 / 1`.",
+              "name": "--lm-chart-aspect-ratio"
+            },
+            {
+              "description": "Live-update animation duration.",
+              "name": "--lm-chart-animation-ms"
+            },
+            {
+              "description": "Space between plot and legend.",
+              "name": "--lm-chart-gap"
+            },
+            {
+              "description": "Foreground text color.",
+              "name": "--lm-chart-fg"
+            },
+            {
+              "description": "Font family.",
+              "name": "--lm-chart-font"
+            },
+            {
+              "description": "Grid line color.",
+              "name": "--lm-chart-grid"
+            },
+            {
+              "description": "Axis label color.",
+              "name": "--lm-chart-axis"
+            },
+            {
+              "description": "Surface separator color.",
+              "name": "--lm-chart-surface"
+            },
+            {
+              "description": "Legend swatch color override.",
+              "name": "--lm-chart-swatch-color"
+            },
+            {
+              "description": "Close line/area overlay color.",
+              "name": "--lm-financial-chart-close"
+            },
+            {
+              "description": "HLC high overlay color.",
+              "name": "--lm-financial-chart-high"
+            },
+            {
+              "description": "HLC low overlay color.",
+              "name": "--lm-financial-chart-low"
+            },
+            {
+              "description": "Volume overlay bar color.",
+              "name": "--lm-financial-chart-volume"
+            },
+            {
+              "description": "Baseline reference color.",
+              "name": "--lm-financial-chart-baseline"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The figure.",
+              "name": "base"
+            },
+            {
+              "description": "The drawing surface.",
+              "name": "plot"
+            },
+            {
+              "description": "One axis tick label.",
+              "name": "axis"
+            },
+            {
+              "description": "An axis title.",
+              "name": "axis-title"
+            },
+            {
+              "description": "The legend list.",
+              "name": "legend"
+            },
+            {
+              "description": "One legend entry.",
+              "name": "legend-item"
+            },
+            {
+              "description": "One data mark.",
+              "name": "mark"
+            },
+            {
+              "description": "Pointer tooltip fed by the hit test.",
+              "name": "tooltip"
+            },
+            {
+              "description": "Visually hidden accessible description.",
+              "name": "description"
+            },
+            {
+              "description": "The visually hidden OHLC data table.",
+              "name": "table"
+            },
+            {
+              "description": "Empty, loading, error or unsupported message.",
+              "name": "message"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "type",
+              "privacy": "public",
+              "type": {
+                "text": "FinancialChartType"
+              },
+              "description": "Financial mark variant: `candlestick` (default) or `ohlc`.",
+              "default": "'candlestick'",
+              "attribute": "type"
+            },
+            {
+              "kind": "field",
+              "name": "ohlc",
+              "privacy": "public",
+              "type": {
+                "text": "readonly ChartOhlcEntry[]"
+              },
+              "description": "OHLC intervals to plot.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible name and table caption.",
+              "default": "''",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "xLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Title of the interval x axis.",
+              "default": "''",
+              "attribute": "x-label"
+            },
+            {
+              "kind": "field",
+              "name": "yLabel",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Title of the price y axis.",
+              "default": "''",
+              "attribute": "y-label"
+            },
+            {
+              "kind": "field",
+              "name": "xMin",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Lower bound of the x domain.",
+              "attribute": "x-min"
+            },
+            {
+              "kind": "field",
+              "name": "xMax",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Upper bound of the x domain.",
+              "attribute": "x-max"
+            },
+            {
+              "kind": "field",
+              "name": "yMin",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Lower bound of the price domain.",
+              "attribute": "y-min"
+            },
+            {
+              "kind": "field",
+              "name": "yMax",
+              "privacy": "public",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Upper bound of the price domain.",
+              "attribute": "y-max"
+            },
+            {
+              "kind": "field",
+              "name": "legend",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the Up/Down legend.",
+              "default": "true",
+              "attribute": "legend"
+            },
+            {
+              "kind": "field",
+              "name": "grid",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows grid lines.",
+              "default": "true",
+              "attribute": "grid"
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows a loading state over the plot.",
+              "default": "false",
+              "attribute": "loading",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows an error message instead of data.",
+              "default": "false",
+              "attribute": "error",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "emptyText",
+              "privacy": "public",
+              "type": {
+                "text": "string"
+              },
+              "description": "Overrides the empty message.",
+              "default": "''",
+              "attribute": "empty-text"
+            },
+            {
+              "kind": "field",
+              "name": "showVolume",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the volume bars overlay.",
+              "default": "false",
+              "attribute": "show-volume"
+            },
+            {
+              "kind": "field",
+              "name": "showCloseLine",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the close line overlay.",
+              "default": "false",
+              "attribute": "show-close-line"
+            },
+            {
+              "kind": "field",
+              "name": "showCloseArea",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the close area overlay.",
+              "default": "false",
+              "attribute": "show-close-area"
+            },
+            {
+              "kind": "field",
+              "name": "showHlc",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the high, low and close lines overlay.",
+              "default": "false",
+              "attribute": "show-hlc"
+            },
+            {
+              "kind": "field",
+              "name": "showBaseline",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the baseline comparison area and reference line overlay.",
+              "default": "false",
+              "attribute": "show-baseline"
+            },
+            {
+              "kind": "field",
+              "name": "baseline",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "description": "Reference value for the baseline overlay. Defaults to `0`.",
+              "default": "0",
+              "attribute": "baseline"
+            },
+            {
+              "kind": "field",
+              "name": "formatValue",
+              "privacy": "public",
+              "type": {
+                "text": "(value: number) => string | undefined"
+              },
+              "description": "Formats prices, table cells and tooltip values."
+            },
+            {
+              "kind": "field",
+              "name": "formatX",
+              "privacy": "public",
+              "type": {
+                "text": "(value: number) => string | undefined"
+              },
+              "description": "Formats numeric or temporal x labels and tooltip headers."
+            },
+            {
+              "kind": "field",
+              "name": "formatVolume",
+              "privacy": "public",
+              "type": {
+                "text": "(value: number) => string | undefined"
+              },
+              "description": "Formats volume in table cells and tooltips."
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "FinancialChartType"
+              },
+              "privacy": "private",
+              "readonly": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "type",
+              "type": {
+                "text": "FinancialChartType"
+              },
+              "description": "Financial mark variant: `candlestick` (default) or `ohlc`.",
+              "default": "'candlestick'",
+              "fieldName": "type"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Accessible name and table caption.",
+              "default": "''",
+              "fieldName": "label"
+            },
+            {
+              "name": "x-label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Title of the interval x axis.",
+              "default": "''",
+              "fieldName": "xLabel"
+            },
+            {
+              "name": "y-label",
+              "type": {
+                "text": "string"
+              },
+              "description": "Title of the price y axis.",
+              "default": "''",
+              "fieldName": "yLabel"
+            },
+            {
+              "name": "x-min",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Lower bound of the x domain.",
+              "fieldName": "xMin"
+            },
+            {
+              "name": "x-max",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Upper bound of the x domain.",
+              "fieldName": "xMax"
+            },
+            {
+              "name": "y-min",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Lower bound of the price domain.",
+              "fieldName": "yMin"
+            },
+            {
+              "name": "y-max",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Upper bound of the price domain.",
+              "fieldName": "yMax"
+            },
+            {
+              "name": "legend",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the Up/Down legend.",
+              "default": "true",
+              "fieldName": "legend"
+            },
+            {
+              "name": "grid",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows grid lines.",
+              "default": "true",
+              "fieldName": "grid"
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows a loading state over the plot.",
+              "default": "false",
+              "fieldName": "loading"
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows an error message instead of data.",
+              "default": "false",
+              "fieldName": "error"
+            },
+            {
+              "name": "empty-text",
+              "type": {
+                "text": "string"
+              },
+              "description": "Overrides the empty message.",
+              "default": "''",
+              "fieldName": "emptyText"
+            },
+            {
+              "name": "show-volume",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the volume bars overlay.",
+              "default": "false",
+              "fieldName": "showVolume"
+            },
+            {
+              "name": "show-close-line",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the close line overlay.",
+              "default": "false",
+              "fieldName": "showCloseLine"
+            },
+            {
+              "name": "show-close-area",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the close area overlay.",
+              "default": "false",
+              "fieldName": "showCloseArea"
+            },
+            {
+              "name": "show-hlc",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the high, low and close lines overlay.",
+              "default": "false",
+              "fieldName": "showHlc"
+            },
+            {
+              "name": "show-baseline",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows the baseline comparison area and reference line overlay.",
+              "default": "false",
+              "fieldName": "showBaseline"
+            },
+            {
+              "name": "baseline",
+              "type": {
+                "text": "number"
+              },
+              "description": "Reference value for the baseline overlay. Defaults to `0`.",
+              "default": "0",
+              "fieldName": "baseline"
+            }
+          ],
+          "superclass": {
+            "name": "LumbreElement",
+            "package": "@lumbre-ui/core"
+          },
+          "tagName": "lm-financial-chart",
+          "customElement": true,
+          "summary": "Accessible financial OHLC chart."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "FinancialChartType",
+          "declaration": {
+            "name": "FinancialChartType",
+            "module": "./financial-chart-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "LmFinancialChart",
+          "declaration": {
+            "name": "LmFinancialChart",
+            "module": "packages/components/src/financial-chart/financial-chart.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/financial-chart/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "LmFinancialChart",
+          "declaration": {
+            "name": "LmFinancialChart",
+            "module": "./financial-chart.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "FinancialChartType",
+          "declaration": {
+            "name": "FinancialChartType",
+            "module": "./financial-chart-renderer.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "packages/components/src/flag/flag-codes.generated.ts",
       "declarations": [
         {
@@ -26460,6 +27401,14 @@
           "name": "*",
           "declaration": {
             "name": "*",
+            "module": "packages/components/src/financial-chart/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "*",
+          "declaration": {
+            "name": "*",
             "module": "packages/components/src/file-icon/index.js"
           }
         },
@@ -28043,6 +28992,14 @@
           "name": "KanbanCardPosition",
           "declaration": {
             "name": "KanbanCardPosition",
+            "module": "./kanban.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanColumnMoveDetail",
+          "declaration": {
+            "name": "KanbanColumnMoveDetail",
             "module": "./kanban.js"
           }
         },
@@ -46150,6 +47107,10 @@
                   "type": {
                     "text": "HTMLElement"
                   }
+                },
+                {
+                  "name": "reveal",
+                  "default": "true"
                 }
               ]
             },

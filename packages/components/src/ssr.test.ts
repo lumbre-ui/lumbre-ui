@@ -9,6 +9,7 @@ import { stripHtmlComments } from '@test-utils/ssr';
 import { SSR_FIXTURES } from '@test-utils/ssr-fixtures';
 import { registerChartRenderer, unregisterChartRenderer } from './chart/chart-renderer.js';
 import { lineChartRenderer } from './chart/renderers/xy/index.js';
+import { candlestickChartRenderer } from './chart/renderers/finance/index.js';
 
 const cases: Array<[tag: string, template: TemplateResult]> = Object.values(SSR_FIXTURES).map(
   ({ tag, template }) => [tag, template],
@@ -61,6 +62,31 @@ describe('SSR smoke test', () => {
     expect(first).toContain('<path');
     expect(first).toContain('<table');
     expect(first).toContain('Alpha');
+  });
+
+  it('renders finance OHLC geometry deterministically on the server', () => {
+    registerChartRenderer(candlestickChartRenderer);
+    const template = html`<lm-chart
+      type="candlestick"
+      label="ACME daily"
+      .ohlc=${[
+        { x: 10, open: 100, high: 108, low: 98, close: 105, volume: 1200 },
+        { x: 20, open: 105, high: 106, low: 96, close: 99, volume: 900 },
+      ]}
+    ></lm-chart>`;
+    resetIdCounter();
+    const first = collectResultSync(render(template));
+    resetIdCounter();
+    const second = collectResultSync(render(template));
+    unregisterChartRenderer('candlestick');
+
+    expect(second).toBe(first);
+    expect(first).toContain('part="description"');
+    expect(first).toContain('Candlestick OHLC chart');
+    expect(first).toContain('<path');
+    expect(first).toContain('<table');
+    expect(first).toContain('Open');
+    expect(first).toContain('Volume');
   });
 
   it('renders the code editor value in the server markup', () => {
