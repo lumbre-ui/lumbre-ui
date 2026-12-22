@@ -27681,6 +27681,14 @@
           "name": "*",
           "declaration": {
             "name": "*",
+            "module": "packages/components/src/roadmap/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "*",
+          "declaration": {
+            "name": "*",
             "module": "packages/components/src/row/index.js"
           }
         },
@@ -41554,6 +41562,155 @@
           }
         }
       ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/roadmap/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "RoadmapActivateDetail",
+          "declaration": {
+            "name": "RoadmapActivateDetail",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapCell",
+          "declaration": {
+            "name": "RoadmapCell",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapEventMap",
+          "declaration": {
+            "name": "RoadmapEventMap",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapFilter",
+          "declaration": {
+            "name": "RoadmapFilter",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapHorizon",
+          "declaration": {
+            "name": "RoadmapHorizon",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapInteractionSource",
+          "declaration": {
+            "name": "RoadmapInteractionSource",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapItem",
+          "declaration": {
+            "name": "RoadmapItem",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapItemStatus",
+          "declaration": {
+            "name": "RoadmapItemStatus",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapLane",
+          "declaration": {
+            "name": "RoadmapLane",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapMetadata",
+          "declaration": {
+            "name": "RoadmapMetadata",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapMoveDetail",
+          "declaration": {
+            "name": "RoadmapMoveDetail",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapOwner",
+          "declaration": {
+            "name": "RoadmapOwner",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapReorderDetail",
+          "declaration": {
+            "name": "RoadmapReorderDetail",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapSort",
+          "declaration": {
+            "name": "RoadmapSort",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapSortDirection",
+          "declaration": {
+            "name": "RoadmapSortDirection",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapSortField",
+          "declaration": {
+            "name": "RoadmapSortField",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapTone",
+          "declaration": {
+            "name": "RoadmapTone",
+            "module": "./roadmap-types.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/roadmap/roadmap-types.ts",
+      "declarations": [],
+      "exports": []
     },
     {
       "kind": "javascript-module",

@@ -448,6 +448,10 @@
       "types": "./dist/relative-time/index.d.ts",
       "import": "./dist/relative-time/index.js"
     },
+    "./roadmap": {
+      "types": "./dist/roadmap/index.d.ts",
+      "import": "./dist/roadmap/index.js"
+    },
     "./row": {
       "types": "./dist/row/index.d.ts",
       "import": "./dist/row/index.js"

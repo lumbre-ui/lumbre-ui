@@ -178,6 +178,7 @@ export default defineConfig({
         'relative-time/index': fileURLToPath(
           new URL('./src/relative-time/index.ts', import.meta.url),
         ),
+        'roadmap/index': fileURLToPath(new URL('./src/roadmap/index.ts', import.meta.url)),
         'row/index': fileURLToPath(new URL('./src/row/index.ts', import.meta.url)),
         'scheduler/index': fileURLToPath(new URL('./src/scheduler/index.ts', import.meta.url)),
         'scheduler-event/index': fileURLToPath(
