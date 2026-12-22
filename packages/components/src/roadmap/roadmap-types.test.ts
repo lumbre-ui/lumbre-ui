@@ -59,7 +59,7 @@ const sort: RoadmapSort = { by: 'title', direction: 'asc' };
 describe('roadmap contract types', () => {
   it('accepts the controlled model fields', () => {
     expect(horizons[0]).toMatchObject({ id: 'now', start: '2026-10-01', end: '2026-12-31' });
-    expect(horizons[2].start).toBeUndefined();
+    expect(horizons[2]?.start).toBeUndefined();
     expect(lanes).toHaveLength(2);
     expect(item).toMatchObject({ horizonId: 'now', laneId: 'product', progress: 65 });
     expect(item.owner?.name).toBe('Ada Lovelace');

@@ -105,6 +105,16 @@ describe('hydrateCodeBlocks', () => {
     expect(container.querySelectorAll('lm-code')).toHaveLength(1);
   });
 
+  it('keeps deferred component examples as single HTML blocks', () => {
+    const container = renderInto('```html\n<lm-roadmap label="Product roadmap"></lm-roadmap>\n```');
+
+    hydrateCodeBlocks(container, { page: 'components/roadmap' });
+
+    expect(container.querySelector('.code-group')).toBeNull();
+    expect(container.querySelectorAll('lm-code')).toHaveLength(1);
+    expect(container.querySelector('lm-code')?.language).toBe('html');
+  });
+
   it('keeps usage fences with inline scripts as single blocks', () => {
     const container = renderInto(
       '```html\n<lm-dialog label="Confirm"></lm-dialog>\n<script>dialog.show();</script>\n```',
