@@ -24,8 +24,14 @@ const OPTIONAL_PEER_SUBPATHS = new Set([
 
 const temp = mkdtempSync(join(tmpdir(), 'lumbre-npm-check-'));
 
+/** Metadata problems are collected and reported together; never drop them on a hard failure. */
+const failures = [];
+
 function fail(message) {
-  throw new Error(message);
+  const accumulated = failures.length
+    ? `\nAccumulated metadata failures:\n${failures.join('\n')}`
+    : '';
+  throw new Error(`${message}${accumulated}`);
 }
 
 function run(command, args, options = {}) {
@@ -59,8 +65,6 @@ function publicSubpath(pkg, subpath) {
   return subpath === '.' ? `@lumbre-ui/${pkg}` : `@lumbre-ui/${pkg}/${subpath.slice(2)}`;
 }
 
-const failures = [];
-
 try {
   const packDir = join(temp, 'pack');
   mkdirSync(packDir, { recursive: true });
@@ -78,6 +82,9 @@ try {
   if (versions.size !== 1) {
     failures.push(`Packages are not in lockstep: ${[...versions].join(', ')}`);
   }
+  // A non-lockstep workspace has no single version to build tarball paths from,
+  // so stop here and surface the real cause instead of a later `Missing tarball`.
+  if (failures.length) fail('Package version checks failed.');
   const version = [...versions][0];
 
   const tarballs = [];
@@ -150,6 +157,22 @@ try {
     `${JSON.stringify({ name: 'lumbre-npm-consumer-check', private: true, type: 'module' }, null, 2)}\n`,
   );
 
+  // Pin to the exact versions resolved by the workspace lockfile. Floating
+  // ranges would let an upstream release turn this CI gate red without any
+  // change in the repo, and the failure would be hard to attribute.
+  const consumerDependencies = [
+    'lit',
+    'react',
+    'react-dom',
+    'vue',
+    'happy-dom',
+    '@types/react',
+    '@types/react-dom',
+  ].map((name) => {
+    const installed = readJson(join(root, 'node_modules', name, 'package.json'));
+    return `${name}@${installed.version}`;
+  });
+
   run(
     'npm',
     [
@@ -159,13 +182,7 @@ try {
       '--ignore-scripts',
       '--no-package-lock',
       ...tarballs,
-      'lit@^3.2.0',
-      'react@^19.0.0',
-      'react-dom@^19.0.0',
-      'vue@^3.5.0',
-      'happy-dom@^21.0.0',
-      '@types/react@^19.0.0',
-      '@types/react-dom@^19.0.0',
+      ...consumerDependencies,
     ],
     { cwd: consumerDir },
   );
@@ -299,7 +316,7 @@ globalThis.console.log('Consumer runtime check passed (' + imported + ' exports 
   }
   globalThis.console.log(`Consumer TypeScript checks passed (${importIndex} export subpaths).`);
 
-  if (failures.length) fail(failures.join('\n'));
+  if (failures.length) fail('Package metadata checks failed.');
   globalThis.console.log(`Package metadata checks passed for ${PACKAGES.join(', ')} (${version}).`);
 } finally {
   if (process.env.LUMBRE_KEEP_TEMP === '1') {
