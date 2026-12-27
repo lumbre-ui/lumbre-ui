@@ -20,12 +20,19 @@ const OPTIONAL_PEER_SUBPATHS = new Set([
   '@lumbre-ui/components/media-player/hls',
   '@lumbre-ui/components/media-player/dash',
   '@lumbre-ui/components/map/maplibre',
+  '@lumbre-ui/components/code/tree-sitter',
 ]);
 
 const temp = mkdtempSync(join(tmpdir(), 'lumbre-npm-check-'));
 
+/** Metadata problems are collected and reported together; never drop them on a hard failure. */
+const failures = [];
+
 function fail(message) {
-  throw new Error(message);
+  const accumulated = failures.length
+    ? `\nAccumulated metadata failures:\n${failures.join('\n')}`
+    : '';
+  throw new Error(`${message}${accumulated}`);
 }
 
 function run(command, args, options = {}) {
@@ -59,7 +66,121 @@ function publicSubpath(pkg, subpath) {
   return subpath === '.' ? `@lumbre-ui/${pkg}` : `@lumbre-ui/${pkg}/${subpath.slice(2)}`;
 }
 
-const failures = [];
+/** `bun.lock` is JSON with trailing commas, which `JSON.parse` rejects. */
+function parseBunLock() {
+  const source = readFileSync(join(root, 'bun.lock'), 'utf8');
+  let json = '';
+  let inString = false;
+  let escaped = false;
+  for (let index = 0; index < source.length; index += 1) {
+    const character = source[index];
+    if (inString) {
+      json += character;
+      if (escaped) escaped = false;
+      else if (character === '\\') escaped = true;
+      else if (character === '"') inString = false;
+      continue;
+    }
+    if (character === '"') {
+      inString = true;
+      json += character;
+      continue;
+    }
+    if (character === ',') {
+      let next = index + 1;
+      while (next < source.length && /\s/.test(source[next])) next += 1;
+      if (source[next] === '}' || source[next] === ']') continue;
+    }
+    json += character;
+  }
+  return JSON.parse(json);
+}
+
+/** Splits a lockfile package path into package segments, keeping scoped names intact. */
+function splitPackagePath(key) {
+  const segments = [];
+  let index = 0;
+  while (index < key.length) {
+    const slash = key.indexOf('/', index);
+    if (key[index] === '@') {
+      const next = key.indexOf('/', slash + 1);
+      if (next === -1) {
+        segments.push(key.slice(index));
+        break;
+      }
+      segments.push(key.slice(index, next));
+      index = next + 1;
+    } else if (slash === -1) {
+      segments.push(key.slice(index));
+      break;
+    } else {
+      segments.push(key.slice(index, slash));
+      index = slash + 1;
+    }
+  }
+  return segments;
+}
+
+function readLockEntries() {
+  const { packages = {} } = parseBunLock();
+  const entries = new Map();
+  for (const [key, value] of Object.entries(packages)) {
+    const resolution = value?.[0];
+    if (typeof resolution !== 'string' || resolution.includes('@workspace:')) continue;
+    const versionAt = resolution.lastIndexOf('@');
+    if (versionAt <= 0) fail(`Unexpected bun.lock resolution for ${key}: ${resolution}`);
+    entries.set(key, {
+      key,
+      name: resolution.slice(0, versionAt),
+      version: resolution.slice(versionAt + 1),
+      meta: value[2] ?? {},
+    });
+  }
+  return entries;
+}
+
+function resolveLockKey(entries, parentKey, dependency) {
+  let prefix = parentKey;
+  for (;;) {
+    const candidate = prefix ? `${prefix}/${dependency}` : dependency;
+    if (entries.has(candidate)) return candidate;
+    if (!prefix) return null;
+    const segments = splitPackagePath(prefix);
+    segments.pop();
+    prefix = segments.join('/');
+  }
+}
+
+function collectLockClosure(entries, rootNames) {
+  const closure = new Map();
+  const queue = [];
+  for (const name of [...rootNames].sort()) {
+    const key = resolveLockKey(entries, '', name);
+    if (!key) fail(`Published dependency ${name} is missing from bun.lock.`);
+    queue.push(key);
+  }
+  while (queue.length > 0) {
+    const key = queue.shift();
+    if (closure.has(key)) continue;
+    const entry = entries.get(key);
+    closure.set(key, entry);
+    const optionalPeers = new Set(entry.meta.optionalPeers ?? []);
+    for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
+      for (const dependency of Object.keys(entry.meta[field] ?? {})) {
+        if (field === 'peerDependencies' && optionalPeers.has(dependency)) continue;
+        const childKey = resolveLockKey(entries, key, dependency);
+        if (!childKey) {
+          if (field === 'optionalDependencies') continue;
+          fail(
+            `${entry.name}@${entry.version} depends on ${dependency}, which is missing from bun.lock.`,
+          );
+        }
+        if (!closure.has(childKey)) queue.push(childKey);
+      }
+    }
+  }
+  return closure;
+}
 
 try {
   const packDir = join(temp, 'pack');
@@ -78,6 +199,9 @@ try {
   if (versions.size !== 1) {
     failures.push(`Packages are not in lockstep: ${[...versions].join(', ')}`);
   }
+  // A non-lockstep workspace has no single version to build tarball paths from,
+  // so stop here and surface the real cause instead of a later `Missing tarball`.
+  if (failures.length) fail('Package version checks failed.');
   const version = [...versions][0];
 
   const tarballs = [];
@@ -142,33 +266,91 @@ try {
     extracted.set(pkg, { manifest, packageDir });
   }
 
+  // Pin every dependency in the consumer graph, including transitives, to the
+  // exact versions resolved by the workspace lockfile. Floating ranges would
+  // let an upstream release turn this CI gate red without any change in the
+  // repo, and the failure would be hard to attribute.
+  const directConsumerDependencies = [
+    'lit',
+    'react',
+    'react-dom',
+    'vue',
+    'happy-dom',
+    '@types/react',
+    '@types/react-dom',
+  ];
+  const rootDependencies = new Set(directConsumerDependencies);
+  for (const { manifest } of extracted.values()) {
+    for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
+      for (const dependency of Object.keys(manifest[field] ?? {})) {
+        if (dependency.startsWith('@lumbre-ui/')) continue;
+        if (field === 'peerDependencies' && manifest.peerDependenciesMeta?.[dependency]?.optional) {
+          continue;
+        }
+        rootDependencies.add(dependency);
+      }
+    }
+  }
+
+  const lockEntries = readLockEntries();
+  const closure = collectLockClosure(lockEntries, rootDependencies);
+  const versionsByName = new Map();
+  for (const entry of closure.values()) {
+    if (!versionsByName.has(entry.name)) versionsByName.set(entry.name, new Set());
+    versionsByName.get(entry.name).add(entry.version);
+  }
+
+  const directDependencyNames = new Set([
+    ...directConsumerDependencies,
+    ...PACKAGES.map((pkg) => `@lumbre-ui/${pkg}`),
+  ]);
+  const overrides = {};
+  for (const name of [...versionsByName.keys()].sort()) {
+    if (directDependencyNames.has(name)) continue;
+    const versions = versionsByName.get(name);
+    if (versions.size !== 1) {
+      fail(
+        `Cannot pin ${name} exactly: bun.lock resolves ${[...versions].sort().join(', ')} in the published dependency graph.`,
+      );
+    }
+    overrides[name] = [...versions][0];
+  }
+
+  const directVersions = new Map();
+  for (const name of directConsumerDependencies) {
+    const versions = versionsByName.get(name);
+    if (!versions || versions.size !== 1) {
+      fail(`Cannot resolve a unique ${name} version from bun.lock.`);
+    }
+    directVersions.set(name, [...versions][0]);
+  }
+
   // Install the tarballs into an isolated npm project outside the workspace.
   const consumerDir = join(temp, 'consumer');
   mkdirSync(consumerDir, { recursive: true });
+  const consumerDependencies = {};
+  for (let index = 0; index < PACKAGES.length; index += 1) {
+    consumerDependencies[`@lumbre-ui/${PACKAGES[index]}`] = `file:${tarballs[index]}`;
+  }
+  for (const [name, exactVersion] of directVersions) {
+    consumerDependencies[name] = exactVersion;
+  }
   writeFileSync(
     join(consumerDir, 'package.json'),
-    `${JSON.stringify({ name: 'lumbre-npm-consumer-check', private: true, type: 'module' }, null, 2)}\n`,
+    `${JSON.stringify(
+      {
+        name: 'lumbre-npm-consumer-check',
+        private: true,
+        type: 'module',
+        dependencies: consumerDependencies,
+        overrides,
+      },
+      null,
+      2,
+    )}\n`,
   );
 
-  run(
-    'npm',
-    [
-      'install',
-      '--no-audit',
-      '--no-fund',
-      '--ignore-scripts',
-      '--no-package-lock',
-      ...tarballs,
-      'lit@^3.2.0',
-      'react@^19.0.0',
-      'react-dom@^19.0.0',
-      'vue@^3.5.0',
-      'happy-dom@^21.0.0',
-      '@types/react@^19.0.0',
-      '@types/react-dom@^19.0.0',
-    ],
-    { cwd: consumerDir },
-  );
+  run('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts'], { cwd: consumerDir });
 
   const runtimeScript = `
 import { existsSync, readFileSync } from 'node:fs';
@@ -299,7 +481,7 @@ globalThis.console.log('Consumer runtime check passed (' + imported + ' exports 
   }
   globalThis.console.log(`Consumer TypeScript checks passed (${importIndex} export subpaths).`);
 
-  if (failures.length) fail(failures.join('\n'));
+  if (failures.length) fail('Package metadata checks failed.');
   globalThis.console.log(`Package metadata checks passed for ${PACKAGES.join(', ')} (${version}).`);
 } finally {
   if (process.env.LUMBRE_KEEP_TEMP === '1') {

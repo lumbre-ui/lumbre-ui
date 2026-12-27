@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { expectAxeClean } from '@test-utils/axe';
 import { configureLumbreLocalization } from '@lumbre-ui/core/i18n';
 import { resetViewport, setViewport } from '@test-utils/viewport';
@@ -22,6 +22,28 @@ function createWindow(x = 20, y = 20): LmWindow {
   windowElement.innerHTML = '<p>Window body</p>';
   document.body.append(windowElement);
   return windowElement;
+}
+
+function createOpenerWindow(): { opener: HTMLButtonElement; windowElement: LmWindow } {
+  const opener = document.createElement('button');
+  opener.textContent = 'Open';
+  const windowElement = document.createElement('lm-window') as LmWindow;
+  windowElement.heading = 'Inspector';
+  windowElement.x = 20;
+  windowElement.y = 20;
+  windowElement.width = 200;
+  windowElement.height = 120;
+  windowElement.minWidth = 100;
+  windowElement.minHeight = 80;
+  windowElement.innerHTML = '<p>Window body</p><input aria-label="Name" />';
+  document.body.append(opener, windowElement);
+  return { opener, windowElement };
+}
+
+function deepActive(): Element | null {
+  let active: Element | null = document.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  return active;
 }
 
 async function settledFrames(): Promise<void> {
@@ -210,6 +232,92 @@ describe('lm-window in the browser', () => {
     expect(windowElement.y).toBe(60);
     expect(windowElement.width).toBe(120);
     expect(windowElement.height).toBe(80);
+  });
+
+  it('keeps focus on the close control when canceled and restores the opener after keyboard close', async () => {
+    await page.viewport(900, 700);
+    const { opener, windowElement } = createOpenerWindow();
+    await windowElement.updateComplete;
+
+    opener.focus();
+    windowElement.open = true;
+    await windowElement.updateComplete;
+    const close = windowElement.shadowRoot?.querySelector<HTMLButtonElement>('[part~="close"]');
+    if (!close) throw new Error('Missing close button');
+    const onBeforeClose = vi.fn((event: Event) => event.preventDefault());
+    const onClose = vi.fn();
+    windowElement.addEventListener('lm-before-close', onBeforeClose);
+    windowElement.addEventListener('lm-close', onClose);
+
+    close.focus();
+    expect(deepActive()).toBe(close);
+    await userEvent.keyboard('{Enter}');
+    await windowElement.updateComplete;
+
+    expect(windowElement.open).toBe(true);
+    expect(windowElement.shadowRoot?.activeElement).toBe(close);
+    expect(deepActive()).toBe(close);
+    expect(onBeforeClose).toHaveBeenCalledOnce();
+    expect(onClose).not.toHaveBeenCalled();
+    await expectAxeClean();
+
+    windowElement.removeEventListener('lm-before-close', onBeforeClose);
+    await userEvent.keyboard(' ');
+    await windowElement.updateComplete;
+
+    expect(windowElement.open).toBe(false);
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('preserves an active control when close() is canceled and restores the opener after closing', async () => {
+    await page.viewport(900, 700);
+    const { opener, windowElement } = createOpenerWindow();
+    await windowElement.updateComplete;
+
+    opener.focus();
+    windowElement.open = true;
+    await windowElement.updateComplete;
+    const input = windowElement.querySelector<HTMLInputElement>('input');
+    if (!input) throw new Error('Missing input');
+    const onBeforeClose = vi.fn((event: Event) => event.preventDefault());
+    const onClose = vi.fn();
+    windowElement.addEventListener('lm-before-close', onBeforeClose);
+    windowElement.addEventListener('lm-close', onClose);
+
+    input.focus();
+    expect(deepActive()).toBe(input);
+    windowElement.close();
+    await windowElement.updateComplete;
+
+    expect(windowElement.open).toBe(true);
+    expect(deepActive()).toBe(input);
+    expect(onBeforeClose).toHaveBeenCalledOnce();
+    expect(onClose).not.toHaveBeenCalled();
+
+    windowElement.removeEventListener('lm-before-close', onBeforeClose);
+    windowElement.close();
+    await windowElement.updateComplete;
+
+    expect(windowElement.open).toBe(false);
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it('does not restore focus when the opener is disconnected', async () => {
+    await page.viewport(900, 700);
+    const { opener, windowElement } = createOpenerWindow();
+    await windowElement.updateComplete;
+
+    opener.focus();
+    windowElement.open = true;
+    await windowElement.updateComplete;
+    opener.remove();
+    windowElement.close();
+    await windowElement.updateComplete;
+
+    expect(windowElement.open).toBe(false);
+    expect(document.activeElement).not.toBe(opener);
   });
 
   it('has no axe violations', async () => {

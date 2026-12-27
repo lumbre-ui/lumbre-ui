@@ -65,6 +65,7 @@
         "@xterm/xterm": "6.0.0",
         "flag-icons": "^7.8.0",
         "lit": "^3.0.0",
+        "web-tree-sitter": "0.27.3",
       },
       "peerDependencies": {
         "@xterm/addon-fit": "^0.11.0",
@@ -73,6 +74,7 @@
         "hls.js": "^1.5.0",
         "lit": "^3.2.0",
         "maplibre-gl": "^5.0.0",
+        "web-tree-sitter": "^0.27.3",
       },
       "optionalPeers": [
         "@xterm/addon-fit",
@@ -80,6 +82,7 @@
         "dashjs",
         "hls.js",
         "maplibre-gl",
+        "web-tree-sitter",
       ],
     },
     "packages/core": {
@@ -1071,6 +1074,8 @@
     "vue": ["vue@3.5.47", "", { "dependencies": { "@vue/compiler-dom": "3.5.47", "@vue/compiler-sfc": "3.5.47", "@vue/runtime-dom": "3.5.47", "@vue/server-renderer": "3.5.47", "@vue/shared": "3.5.47" }, "peerDependencies": { "typescript": "*" }, "optionalPeers": ["typescript"] }, "sha512-eb2WX28Y895u9wSVVDXr5pvipHb3U8wSvYqoT5UUqG5idmNjT169BDnhigOfkEP+zI6nDVnhHqZgrERpJ90M0w=="],
 
     "web-streams-polyfill": ["web-streams-polyfill@3.3.3", "", {}, "sha512-d2JWLCivmZYTSIoge9MsgFCZrt571BikcWGYkjC1khllbTeDlGqZ2D8vD8E/lJa8WGWbb7Plm8/XJYV7IJHZZw=="],
+
+    "web-tree-sitter": ["web-tree-sitter@0.27.3", "", {}, "sha512-SBd9kag4k16bwomKQ/vMEEAZGsgJkIGaDErvOrCPgRM9W1pPe5C3YOnmQnvEWovAEGEVccm+qgdt3rWkD8Q0pA=="],
 
     "webpack-virtual-modules": ["webpack-virtual-modules@0.6.2", "", {}, "sha512-66/V2i5hQanC51vBQKPH4aI8NMAcBW59FVBs+rC7eGHupMyfn34q7rZIE+ETlJ+XTevqfUhVVBgSUNSW2flEUQ=="],
 

@@ -87,6 +87,7 @@ const ALLOWED_ATTRS = new Set([
   'font-style',
   'text-anchor',
   'dominant-baseline',
+  'role',
   'dx',
   'dy',
   'preserveaspectratio',
@@ -111,6 +112,10 @@ function escapeAttr(value: string): string {
     .replace(/"/g, '&#34;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
+}
+
+function escapeText(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function safeValue(name: string, value: string): boolean {
@@ -156,6 +161,7 @@ function scanAttributes(raw: string): Array<[string, string | null]> {
 function sanitizeAttributes(raw: string): string {
   const parts: string[] = [];
   for (const [rawName, rawValue] of scanAttributes(raw)) {
+    if (!/^[a-zA-Z_:][a-zA-Z0-9_.:-]*$/.test(rawName)) continue;
     const name = rawName.toLowerCase();
     const value = rawValue ?? '';
     if (name.startsWith('on')) continue;
@@ -198,7 +204,9 @@ export function sanitizeSvgMarkup(source: string): string {
     }
     if (source.startsWith('<![CDATA[', nextTag)) {
       const end = source.indexOf(']]>', nextTag + 9);
-      if (dropped.length === 0 && end > 0) output += source.slice(nextTag + 9, end);
+      if (dropped.length === 0 && end > 0) {
+        output += escapeText(source.slice(nextTag + 9, end));
+      }
       index = end < 0 ? source.length : end + 3;
       continue;
     }

@@ -10,6 +10,8 @@ import { SSR_FIXTURES } from '@test-utils/ssr-fixtures';
 import { registerChartRenderer, unregisterChartRenderer } from './chart/chart-renderer.js';
 import { lineChartRenderer } from './chart/renderers/xy/index.js';
 import { candlestickChartRenderer } from './chart/renderers/finance/index.js';
+import { registerMarkdownDiagramRenderer } from './markdown/diagram-renderer.js';
+import { mermaidRenderer } from './markdown/mermaid.js';
 
 const cases: Array<[tag: string, template: TemplateResult]> = Object.values(SSR_FIXTURES).map(
   ({ tag, template }) => [tag, template],
@@ -88,6 +90,32 @@ describe('SSR smoke test', () => {
     expect(output).toContain('Markdown');
     expect(output).toContain('<strong');
     expect(output).toContain('world');
+  });
+
+  it('renders Mermaid diagrams deterministically on the server and keeps the code fallback', () => {
+    const template = html`<lm-markdown
+      .markdown=${'```mermaid\nflowchart TD\n  A[Start] --> B[Done]\n```'}
+    ></lm-markdown>`;
+    const dispose = registerMarkdownDiagramRenderer(mermaidRenderer);
+    try {
+      resetIdCounter();
+      const first = collectResultSync(render(template));
+      resetIdCounter();
+      const second = collectResultSync(render(template));
+
+      expect(second).toBe(first);
+      expect(first).toContain('<svg');
+      expect(first).toContain('role="img"');
+      expect(first).toContain('<title');
+      expect(first).toContain('Start');
+      expect(first).not.toContain('<script');
+    } finally {
+      dispose();
+    }
+
+    const fallback = collectResultSync(render(template));
+    expect(fallback).toContain('<lm-code');
+    expect(fallback).not.toContain('role="img"');
   });
 
   it('renders chart geometry deterministically on the server', () => {

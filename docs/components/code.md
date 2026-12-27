@@ -166,6 +166,7 @@ Highlighters are opt-in. The default entry ships the web and data formats:
 - `@lumbre-ui/components/code/highlighters/scripting`: Python, Ruby, PHP and Lua.
 - `@lumbre-ui/components/code/highlighters/structured`: YAML, TOML, INI, HTTP, GraphQL, Dockerfile, Makefile and Markdown.
 - `@lumbre-ui/components/code/highlighters/jsx`: JSX and TSX, with tags, attributes and nested expressions.
+- `@lumbre-ui/components/code/highlighters/mermaid`: Mermaid diagrams, with diagram keywords, arrows, labels, comments and directives.
 - `@lumbre-ui/components/code/highlighters/all`: every built-in highlighter, intended for documentation and playgrounds.
 
 ```ts
@@ -187,6 +188,30 @@ not a separate grammar.
 JSX and TSX have their own canonical ids and highlighter. Tags and attributes
 use the markup token types, `{...}` expressions are highlighted as JavaScript or
 TypeScript, and nested JSX inside an expression recurses into the same dialect.
+
+Mermaid diagrams keep their own opt-in subpath so the default catalog and the
+aggregate entry stay within budget:
+
+```ts
+import { registerCodeHighlighter } from '@lumbre-ui/components/code';
+import { mermaidHighlighter } from '@lumbre-ui/components/code/highlighters/mermaid';
+
+registerCodeHighlighter(mermaidHighlighter);
+```
+
+`lm-code` recognizes `mermaid`, `.mmd` and `.mermaid` files and Mermaid MIME
+types. The highlighter colors diagram headers and structural keywords,
+directions, link and arrow operators, node identifiers, quoted and edge labels,
+comments, directives, frontmatter, numbers and hash colors.
+
+```html
+<lm-code language="mermaid" copy></lm-code>
+<script type="module">
+  document.querySelector('lm-code').code = `flowchart TD
+  A[Start] --> B{Decision}
+  B -->|Yes| C[Done]`;
+</script>
+```
 
 String literals with interpolation are split by `interpolationRegions()` into
 `CodeRegion`s: literal segments carry a `token` (`string`, `punctuation` or
@@ -235,6 +260,60 @@ reuse those boundaries instead of duplicating the literal scan.
   document.querySelector('lm-code').code = `const view = html\`<p>\${name}</p>\`;`;
 </script>
 ```
+
+### Parser runtime (`web-tree-sitter`)
+
+The opt-in `@lumbre-ui/components/code/tree-sitter` subpath provides lazy,
+DOM-free loading for the `web-tree-sitter` runtime and its WASM grammars. It is
+not imported by the aggregate entry, by `lm-code`, by `lm-code-editor` or by
+the highlighter/diagnostic entries, and importing it neither initializes WASM
+nor registers highlighters or editor adapters. `web-tree-sitter` is an optional
+peer dependency; runtime and grammar assets stay under host control.
+
+```ts
+import { createTreeSitterParser } from '@lumbre-ui/components/code/tree-sitter';
+
+const bytesFrom = async (url: string): Promise<Uint8Array> =>
+  new Uint8Array(await (await fetch(url)).arrayBuffer());
+
+const parser = createTreeSitterParser({
+  runtime: {
+    wasm: {
+      load: () => bytesFrom('/assets/web-tree-sitter.wasm').then((bytes) => ({ bytes })),
+    },
+  },
+  grammars: {
+    typescript: {
+      load: () =>
+        bytesFrom('/assets/tree-sitter-typescript.wasm').then((bytes) => ({ bytes })),
+    },
+  },
+});
+
+const tree = await parser.parse('typescript', 'const answer = 42;');
+tree.delete();
+```
+
+- `runtime.wasm` and each grammar accept `{ url }`, `{ bytes }` or a `{ load }`
+  callback returning one of those forms. `{ load }` lets the app fetch with its
+  own credentials or CSP policy; `{ url }` uses the runtime loader directly.
+- `runtime.locateFile` and `runtime.moduleOptions` are forwarded to
+  `Parser.init()`, so the WASM location and Emscripten options are configurable.
+- The runtime initializes on the first `init()`, `loadLanguage()` or `parse()`
+  call. Grammars load per requested language and are cached; failed loads can be
+  retried. `dispose()` deletes cached parser instances and clears grammar
+  caches.
+- `parse()` returns the `Tree`; the caller owns it and calls `tree.delete()` when
+  finished. This runtime does not change the existing highlighter, adapter,
+  diagnostic or symbol contracts and does not require the parser for the
+  components' lexical fallback.
+
+CSP requirements: WASM compilation needs `script-src 'wasm-unsafe-eval'` (or
+`'unsafe-eval'` in browsers without `wasm-unsafe-eval`). Loading runtime or
+grammar URLs also requires `connect-src` for those origins; passing bytes
+through `{ bytes }` or a host `{ load }` avoids that network requirement. The
+module is SSR-safe and does not access `window`, `document` or a shadow root.
+It does not execute `Parser.init()` at import time.
 
 ### Events
 

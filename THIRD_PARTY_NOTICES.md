@@ -58,3 +58,4 @@ These packages are not bundled; applications install them only when using the ma
 - `@xterm/xterm` and `@xterm/addon-fit` (MIT) — terminal adapter.
 - `hls.js` (Apache-2.0) and `dashjs` (BSD-3-Clause) — streaming media adapters.
 - `maplibre-gl` (BSD-3-Clause) — map adapter.
+- `web-tree-sitter` (MIT) and its optional WASM grammars — opt-in code parser runtime under `@lumbre-ui/components/code/tree-sitter`.

@@ -77,8 +77,10 @@ registered by the application. See [Code editor](./components/code-editor.md).
 
 A neutral AST plus a parser contract. The built-in L1 parser covers a documented
 subset; a custom parser targets the same AST. Raw HTML is escaped and links and
-images use an allowlist. See [Markdown](./components/markdown.md) and
-[Markdown conformance](./markdown-conformance.md).
+images use an allowlist. Diagram renderers are opt-in and resolved by fence
+language, so unsupported fences and missing engines stay `lm-code`. Diagram SVG
+is sanitized at the render boundary. See [Markdown](./components/markdown.md)
+and [Markdown conformance](./markdown-conformance.md).
 
 ## Dependency layout
 
@@ -110,9 +112,10 @@ registerCodeHighlighter(typescriptHighlighter);
 ```
 
 The site does this per playground section in
-`apps/site/src/playground/sections/chart.ts`, `editors.ts` and `code.ts`, plus
-`apps/site/src/docs/code-blocks.ts`. That is the only place where a catalog is
-registered wholesale, and it is application code, not library code.
+`apps/site/src/playground/sections/chart.ts`, `markdown.ts`, `editors.ts` and
+`code.ts`, plus `apps/site/src/docs/code-blocks.ts`. That is the only place
+where a catalog is registered wholesale, and it is application code, not library
+code.
 
 Why not self-register: a self-registering module cannot be tree-shaken, so a
 consumer that imports the aggregate would pay for every engine; and the same

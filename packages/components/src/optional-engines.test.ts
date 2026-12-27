@@ -30,7 +30,15 @@ const SURFACES = [
       'code/highlighters/structured',
       'code/highlighters/all',
       'code/highlighters/jsx',
+      'code/highlighters/mermaid',
     ],
+  },
+  {
+    name: 'code tree-sitter runtime',
+    entry: 'code/index.ts',
+    module: 'code/tree-sitter.ts',
+    forbidden: ['tree-sitter'],
+    subpaths: ['code/tree-sitter'],
   },
   {
     name: 'code editor diagnostics',
@@ -79,6 +87,13 @@ const SURFACES = [
       'chart/renderers/finance',
     ],
   },
+  {
+    name: 'markdown diagram renderers',
+    entry: 'markdown/index.ts',
+    module: 'markdown/mermaid/index.ts',
+    forbidden: ['/mermaid/'],
+    subpaths: ['markdown/mermaid'],
+  },
 ] as const;
 
 describe('optional engine packaging', () => {
@@ -86,6 +101,7 @@ describe('optional engine packaging', () => {
     const aggregate = read('index.ts');
     for (const fragment of [
       'code/highlighters',
+      'code/tree-sitter',
       'code-editor/diagnostics',
       'code-editor/symbols',
       'terminal/xterm',
@@ -93,6 +109,7 @@ describe('optional engine packaging', () => {
       'media-player/dash',
       'map/maplibre',
       'chart/renderers',
+      'markdown/mermaid',
     ]) {
       expect(aggregate, `${fragment} must not be imported by src/index.ts`).not.toContain(fragment);
     }
@@ -109,7 +126,7 @@ describe('optional engine packaging', () => {
     const source = read(module);
     expect(source).not.toMatch(/^register[A-Z]\w*\(/m);
     expect(source).not.toMatch(
-      /^\s*register(?:CodeHighlighter|ChartRenderer|FilePreviewRenderer)\(/m,
+      /^\s*register(?:CodeHighlighter|ChartRenderer|FilePreviewRenderer|MarkdownDiagramRenderer)\(/m,
     );
   });
 
@@ -136,12 +153,14 @@ describe('optional engine packaging', () => {
 
   it('never marks a pure opt-in module as side effectful', () => {
     for (const subpath of [
+      'code/tree-sitter',
       'code-editor/diagnostics',
       'code-editor/symbols',
       'terminal/xterm',
       'media-player/hls',
       'media-player/dash',
       'map/maplibre',
+      'markdown/mermaid',
     ]) {
       expect(pkg.sideEffects.some((entry) => entry.includes(subpath))).toBe(false);
     }
