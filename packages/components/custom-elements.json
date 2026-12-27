@@ -62760,6 +62760,14 @@
         },
         {
           "kind": "js",
+          "name": "WindowCloseReason",
+          "declaration": {
+            "name": "WindowCloseReason",
+            "module": "./window.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "WindowResizeDirection",
           "declaration": {
             "name": "WindowResizeDirection",
@@ -63132,7 +63140,7 @@
                   "text": "void"
                 }
               },
-              "description": "Closes the window and emits `lm-close`."
+              "description": "Requests closing the window and emits `lm-before-close` before closing."
             },
             {
               "kind": "field",
@@ -63248,6 +63256,24 @@
               "readonly": true
             },
             {
+              "kind": "method",
+              "name": "requestClose",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "reason",
+                  "type": {
+                    "text": "WindowCloseReason"
+                  }
+                }
+              ]
+            },
+            {
               "kind": "field",
               "name": "handleClose",
               "privacy": "private",
@@ -63276,7 +63302,11 @@
           ],
           "events": [
             {
-              "description": "Emitted when the close button is used.",
+              "description": "Cancelable before closing. `detail.reason` is `close` (button) or `api` (`close()`).",
+              "name": "lm-before-close"
+            },
+            {
+              "description": "Emitted when the window closes after `lm-before-close` is not canceled.",
               "name": "lm-close"
             },
             {
