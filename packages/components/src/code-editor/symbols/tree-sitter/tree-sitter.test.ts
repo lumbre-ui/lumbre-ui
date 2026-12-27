@@ -145,19 +145,19 @@ describe('createTreeSitterDocumentSymbols', () => {
     });
     const second = fakeNode({
       type: 'identifier',
-      text: 'alpine',
+      text: 'alphabet',
       startIndex: 20,
-      endIndex: 26,
+      endIndex: 28,
     });
     const { tree } = fakeTree(fakeNode({ children: [first, second] }));
     const { parser } = fakeParser(() => tree);
     const provider = createTreeSitterDocumentSymbols(parser);
 
-    const items = await provider(context('alpha beta alpine', 'typescript', 'al', 10));
-    expect(items.map((item) => item.label)).toEqual(['alpha', 'alpine']);
+    const items = await provider(context('alpha beta alphabet', 'typescript', 'al', 10));
+    expect(items.map((item) => item.label)).toEqual(['alpha', 'alphabet']);
 
-    const exact = await provider(context('alpha beta alpine', 'typescript', 'alpha', 10));
-    expect(exact.map((item) => item.label)).toEqual(['alpine']);
+    const exact = await provider(context('alpha beta alphabet', 'typescript', 'alpha', 10));
+    expect(exact.map((item) => item.label)).toEqual(['alphabet']);
   });
 
   it('supports markup tags, attributes and CSS-like selectors', async () => {
