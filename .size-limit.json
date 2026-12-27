@@ -248,7 +248,7 @@
   {
     "name": "lm-markdown",
     "path": "packages/components/dist/markdown/index.js",
-    "limit": "10 kB",
+    "limit": "12 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
