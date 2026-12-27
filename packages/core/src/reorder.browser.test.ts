@@ -185,4 +185,50 @@ describe('ReorderGesture in the browser', () => {
     expect(onReorder).toHaveBeenLastCalledWith(expect.objectContaining({ from: 0, to: 2 }));
     controller.destroy();
   });
+  it('restores the initial order and skips onReorder when pointercancel ends a drag', () => {
+    const host = document.createElement('div');
+    host.style.cssText = 'display:flex;inline-size:12rem;overflow:hidden';
+    const items = ['a', 'b', 'c'].map((name) => {
+      const item = document.createElement('div');
+      item.dataset.name = name;
+      item.style.cssText = 'flex:none;inline-size:6rem;block-size:2rem';
+      item.textContent = name;
+      host.append(item);
+      return item;
+    });
+    document.body.append(host);
+    const onReorder = vi.fn();
+    const onDragEnd = vi.fn();
+    const controller = new ReorderGesture(host, {
+      items: () => [...host.querySelectorAll<HTMLElement>('[data-name]')],
+      axis: 'x',
+      onReorder,
+      onDragEnd,
+    });
+    const first = items[0]!.getBoundingClientRect();
+    const second = items[1]!.getBoundingClientRect();
+    items[0]!.dispatchEvent(
+      new PointerEvent('pointerdown', {
+        bubbles: true,
+        composed: true,
+        button: 0,
+        clientX: first.left + 10,
+        clientY: first.top + 10,
+      }),
+    );
+    document.dispatchEvent(
+      new PointerEvent('pointermove', {
+        bubbles: true,
+        clientX: second.right - 5,
+        clientY: second.top + 10,
+      }),
+    );
+    expect([...host.children].map((item) => item.textContent)).toEqual(['b', 'a', 'c']);
+    document.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }));
+    expect([...host.children].map((item) => item.textContent)).toEqual(['a', 'b', 'c']);
+    expect(onReorder).not.toHaveBeenCalled();
+    expect(onDragEnd).toHaveBeenCalledTimes(1);
+    expect(controller.dragging).toBe(false);
+    controller.destroy();
+  });
 });

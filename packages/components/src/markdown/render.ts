@@ -1,5 +1,11 @@
 import { html, nothing, type TemplateResult } from 'lit';
+import { unsafeSVG } from 'lit/directives/unsafe-svg.js';
+import { sanitizeSvgMarkup } from '../svg-editor/svg-sanitizer.js';
 import type { MarkdownBlock, MarkdownInline } from './ast.js';
+import {
+  resolveMarkdownDiagramRenderer,
+  type MarkdownDiagramRenderer,
+} from './diagram-renderer.js';
 
 function isSafeUrl(url: string, image: boolean): boolean {
   const normalized = [...url.trim()].filter((character) => character.charCodeAt(0) > 0x20).join('');
@@ -60,17 +66,56 @@ function renderInline(node: MarkdownInline): TemplateResult | string | typeof no
   }
 }
 
-function renderListItem(item: MarkdownBlock[], tight: boolean): TemplateResult {
+function renderListItem(
+  item: MarkdownBlock[],
+  tight: boolean,
+  diagramRenderers: readonly MarkdownDiagramRenderer[],
+): TemplateResult {
   const [first, ...rest] = item;
 
   if (tight && first?.type === 'paragraph') {
-    return html`<li>${first.children.map(renderInline)}${rest.map(renderBlock)}</li>`;
+    return html`<li>${first.children.map(renderInline)}${rest.map((block) =>
+      renderBlock(block, diagramRenderers),
+    )}</li>`;
   }
 
-  return html`<li>${item.map(renderBlock)}</li>`;
+  return html`<li>${item.map((block) => renderBlock(block, diagramRenderers))}</li>`;
 }
 
-function renderBlock(block: MarkdownBlock): TemplateResult | typeof nothing {
+function renderCodeBlock(
+  block: Extract<MarkdownBlock, { type: 'code' }>,
+  diagramRenderers: readonly MarkdownDiagramRenderer[],
+): TemplateResult {
+  const renderer = resolveMarkdownDiagramRenderer(block.language, diagramRenderers);
+  if (renderer) {
+    let diagram: { svg: string } | null;
+    try {
+      diagram = renderer.render(block.value, block.language);
+    } catch {
+      diagram = null;
+    }
+    if (diagram && typeof diagram.svg === 'string') {
+      const sanitized = sanitizeSvgMarkup(diagram.svg);
+      if (sanitized) {
+        return html`<figure part="diagram" class="diagram" data-diagram=${renderer.id}>
+          ${unsafeSVG(sanitized)}
+        </figure>`;
+      }
+    }
+  }
+
+  return html`<lm-code
+    part="code"
+    .code=${block.value}
+    language=${block.language}
+    copy
+  ></lm-code>`;
+}
+
+function renderBlock(
+  block: MarkdownBlock,
+  diagramRenderers: readonly MarkdownDiagramRenderer[],
+): TemplateResult | typeof nothing {
   switch (block.type) {
     case 'paragraph':
       return html`<p>${block.children.map(renderInline)}</p>`;
@@ -92,16 +137,15 @@ function renderBlock(block: MarkdownBlock): TemplateResult | typeof nothing {
       }
     }
     case 'code':
-      return html`<lm-code
-        part="code"
-        .code=${block.value}
-        language=${block.language}
-        copy
-      ></lm-code>`;
+      return renderCodeBlock(block, diagramRenderers);
     case 'blockquote':
-      return html`<blockquote>${block.children.map(renderBlock)}</blockquote>`;
+      return html`<blockquote>${block.children.map((child) =>
+        renderBlock(child, diagramRenderers),
+      )}</blockquote>`;
     case 'list': {
-      const items = block.items.map((item) => renderListItem(item, block.tight));
+      const items = block.items.map((item) =>
+        renderListItem(item, block.tight, diagramRenderers),
+      );
       return block.ordered
         ? html`<ol start=${block.start === 1 ? nothing : block.start}>
             ${items}
@@ -121,6 +165,9 @@ function renderBlock(block: MarkdownBlock): TemplateResult | typeof nothing {
 }
 
 /** Renders the neutral AST to semantic Lit templates. */
-export function renderMarkdown(blocks: readonly MarkdownBlock[]): TemplateResult {
-  return html`${blocks.map(renderBlock)}`;
+export function renderMarkdown(
+  blocks: readonly MarkdownBlock[],
+  diagramRenderers: readonly MarkdownDiagramRenderer[] = [],
+): TemplateResult {
+  return html`${blocks.map((block) => renderBlock(block, diagramRenderers))}`;
 }

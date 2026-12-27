@@ -58,6 +58,7 @@ Custom label content:
 | Property   | Attribute   | Type                    | Default | Description                                            |
 | ---------- | ----------- | ----------------------- | ------- | ------------------------------------------------------ |
 | `slot`     | —           | `SchedulerSlot \| null` | `null`  | Controlled slot object to render                       |
+| `selected` | `selected`  | `boolean`               | `false` | Reflects selection styling and `aria-current` state    |
 | `locale`   | `locale`    | `string`                | active  | BCP 47 locale override for the time and status summary |
 | `timeZone` | `time-zone` | `string`                | system  | IANA display time zone for the time summary            |
 | `cues`     | `cues`      | `boolean`               | `false` | Adds a non-color pattern cue paired with the slot tone |
@@ -103,8 +104,13 @@ None. Selection and booking are requested through
   and view time zone.
 - Availability status is conveyed by text and an accessible state, not by color
   alone. `tone`/`color` are visual sorting hints only.
-- In interactive schedulers, slots participate in the roving keyboard model and
-  emit the same cancelable details as pointer/touch interaction.
+- In interactive schedulers, slots participate in the roving keyboard model:
+  `Space` selects, `Enter` requests the editor and pointer/touch click or tap
+  selects. The slot host reflects selection through `selected`,
+  `data-selected="true"` and `aria-current="true"` inside the piece; selection
+  is local state and never changes the controlled slot object.
+- Interactive scheduler grid and slot regions use `touch-action: none` so touch
+  taps and drags remain controllable; taps still select slots.
 - Slots use logical properties, wrap within narrow containers, respect
   `prefers-reduced-motion` (no required animation) and remain distinguishable
   under `forced-colors` through borders and labels.

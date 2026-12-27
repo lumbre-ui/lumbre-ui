@@ -1,1 +1,1 @@
-export { LmWindow, type WindowResizeDirection } from './window.js';
+export { LmWindow, type WindowCloseReason, type WindowResizeDirection } from './window.js';

@@ -55,6 +55,13 @@ Decision values:
 | `lm-card`      | Surface with header, actions, body and footer regions                                | Grids, lists, panels, `lm-kanban`   | Review              |
 | `lm-kanban`    | Accessible Kanban board over `lm-column` and `lm-card` with opt-in column reordering | Column, card, menu, dialog          | Keep (experimental) |
 
+## Roadmapping
+
+| Tag               | Use                                                                  | Composes with                                         | Decision            |
+| ----------------- | -------------------------------------------------------------------- | ----------------------------------------------------- | ------------------- |
+| `lm-roadmap`      | Controlled roadmap with horizons, lanes, today marker and filters    | Roadmap item, toolbar controls, overlays, menu        | Keep (experimental) |
+| `lm-roadmap-item` | Presentational initiative card with status, progress, tags, actions  | Roadmap, card, badge, progress, dialog/drawer/popover | Keep (experimental) |
+
 ## Scheduling
 
 | Tag                     | Use                                                                 | Composes with                                      | Decision            |

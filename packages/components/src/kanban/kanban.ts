@@ -7,7 +7,7 @@ import {
   ReorderGesture,
 } from '@lumbre-ui/core';
 import { DndController, type DndPoint, type DndTarget } from '@lumbre-ui/core/dnd';
-import { enableLocaleUpdates, msg } from '@lumbre-ui/core/i18n';
+import { enableLocaleUpdates, msg, str } from '@lumbre-ui/core/i18n';
 import '../scrollbar/scrollbar.js';
 import type { LmScrollbar } from '../scrollbar/scrollbar.js';
 import { kanbanStyles } from './kanban.styles.js';
@@ -220,10 +220,7 @@ export class LmKanban extends LumbreElement {
     if (!column) return false;
     const focused = this.deepActiveElement();
     const focus =
-      focused instanceof HTMLElement &&
-      (column.contains(focused) || focused.getRootNode() === column.shadowRoot)
-        ? focused
-        : null;
+      focused instanceof HTMLElement && this.elementInside(column, focused) ? focused : null;
     return this.moveColumnTo(column, index, 'api', focus);
   }
 
@@ -512,7 +509,7 @@ export class LmKanban extends LumbreElement {
     if (!column || column.collapsed) return;
 
     if (event.altKey) {
-      if (!this.readonly) this.handleMoveKey(event, card, column);
+      if (!event.shiftKey && !this.readonly) this.handleMoveKey(event, card, column);
       return;
     }
 
@@ -573,11 +570,16 @@ export class LmKanban extends LumbreElement {
   }
 
   private elementInside(host: HTMLElement, element: HTMLElement): boolean {
-    if (host.contains(element)) return true;
-    let node: Node | null = element.getRootNode();
-    while (node instanceof ShadowRoot) {
-      if (node.host === host) return true;
-      node = node.host.getRootNode();
+    let node: Node | null = element;
+    while (node) {
+      if (node === host) return true;
+      if (node.parentNode) {
+        node = node.parentNode;
+      } else if (node instanceof ShadowRoot) {
+        node = node.host;
+      } else {
+        break;
+      }
     }
     return false;
   }
@@ -598,7 +600,7 @@ export class LmKanban extends LumbreElement {
     if (handle && path.includes(handle)) return true;
     const collapse = column.shadowRoot?.querySelector('[part~="collapse"]');
     if (collapse && path.includes(collapse)) return true;
-    return column.contains(target);
+    return this.elementInside(column, target);
   }
 
   private deepActiveElement(): Element | null {
@@ -656,6 +658,7 @@ export class LmKanban extends LumbreElement {
   }
 
   private handleMoveKey(event: KeyboardEvent, card: LmCard, column: LmColumn): void {
+    if (event.shiftKey) return;
     if (
       event.key !== 'ArrowUp' &&
       event.key !== 'ArrowDown' &&
@@ -722,7 +725,9 @@ export class LmKanban extends LumbreElement {
       const limit = Number(targetColumn.wipLimit);
       if (Number.isFinite(limit) && limit > 0 && targetColumn.cards.length >= limit) {
         this.announce(
-          `${msg('WIP limit reached in', { id: 'kanban.wipLimit' })} ${targetColumn.text} (${limit})`,
+          msg(str`WIP limit reached in ${targetColumn.text} (${limit})`, {
+            id: 'kanban.wipLimit',
+          }),
         );
         return false;
       }
@@ -762,7 +767,9 @@ export class LmKanban extends LumbreElement {
     const columnName = targetColumn.text;
     this.emit('lm-card-move', detail);
     this.announce(
-      `${msg('Moved', { id: 'kanban.cardMoved' })}: ${cardName} → ${columnName} (${position}/${total})`,
+      msg(str`Moved: ${cardName} → ${columnName} (${position}/${total})`, {
+        id: 'kanban.cardMoved',
+      }),
     );
     return true;
   }
@@ -815,7 +822,9 @@ export class LmKanban extends LumbreElement {
     const position =
       this.columns.indexOf(column) >= 0 ? this.columns.indexOf(column) + 1 : index + 1;
     this.announce(
-      `${msg('Column moved', { id: 'kanban.columnMoved' })}: ${column.text} (${position}/${total})`,
+      msg(str`Column moved: ${column.text} (${position}/${total})`, {
+        id: 'kanban.columnMoved',
+      }),
     );
   }
 
@@ -952,8 +961,8 @@ export class LmKanban extends LumbreElement {
     this.sync();
     this.announce(
       detail.collapsed
-        ? `${msg('Column collapsed', { id: 'kanban.columnCollapsed' })}: ${column.text}`
-        : `${msg('Column expanded', { id: 'kanban.columnExpanded' })}: ${column.text}`,
+        ? msg(str`Column collapsed: ${column.text}`, { id: 'kanban.columnCollapsed' })
+        : msg(str`Column expanded: ${column.text}`, { id: 'kanban.columnExpanded' }),
     );
   };
 }

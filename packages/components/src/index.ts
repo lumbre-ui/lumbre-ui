@@ -59,6 +59,7 @@ export * from './prompt/index.js';
 export * from './radio/index.js';
 export * from './radio-group/index.js';
 export * from './relative-time/index.js';
+export * from './roadmap/index.js';
 export * from './row/index.js';
 export * from './scheduler/index.js';
 export * from './scheduler-event/index.js';

@@ -49,7 +49,8 @@
     "build:flags": "cd packages/components && bun run build:flags",
     "check:flags": "bun run build:flags && git diff --exit-code -- packages/components/src/flag/flags packages/components/src/flag/flag-codes.generated.ts",
     "check:icons": "bun run build:icons && git diff --exit-code -- packages/components/src/icon/icons.generated.ts",
-    "build:site": "cd apps/site && bun run build"
+    "build:site": "cd apps/site && bun run build",
+    "bench:code-parser": "node --experimental-vm-modules scripts/bench-code-parser.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^3.2.0",
@@ -86,6 +87,20 @@
   },
   "overrides": {
     "parse5@^7.1.1": "^8.1.1"
+  },
+  "overrides": {
+    "@lit-labs/ssr": {
+      "parse5": "8.1.1"
+    },
+    "@lit/localize-tools": {
+      "parse5": "8.1.1"
+    },
+    "@parse5/tools": {
+      "parse5": "8.1.1"
+    },
+    "eslint-plugin-lit-a11y": {
+      "parse5": "8.1.1"
+    }
   },
   "customElements": "packages/components/custom-elements.json"
 }

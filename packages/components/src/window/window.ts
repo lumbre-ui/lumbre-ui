@@ -5,6 +5,7 @@ import '../scrollbar/scrollbar.js';
 import { windowStyles } from './window.styles.js';
 
 export type WindowResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+export type WindowCloseReason = 'close' | 'api';
 
 interface WindowDragState {
   mode: 'move' | WindowResizeDirection;
@@ -23,6 +24,26 @@ const FALLBACK_MINIMIZED_HEIGHT = 40;
 
 const stackMembers = new Set<LmWindow>();
 let stackScheduled = false;
+
+function deepActiveElement(): Element | null {
+  let active = typeof document === 'undefined' ? null : document.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  return active;
+}
+
+function composedContains(root: Node, target: Node | null): boolean {
+  let node: Node | null = target;
+  while (node) {
+    if (node === root) return true;
+    const slot = (node as Element).assignedSlot;
+    if (slot) {
+      node = slot;
+      continue;
+    }
+    node = node.parentNode ?? (node instanceof ShadowRoot ? node.host : null);
+  }
+  return false;
+}
 
 function scheduleWindowStack(): void {
   if (typeof window === 'undefined' || stackScheduled) return;
@@ -111,7 +132,8 @@ if (typeof window !== 'undefined') window.addEventListener('resize', scheduleWin
  * @cssprop --lm-window-min-inline - CSS minimum width.
  * @cssprop --lm-window-min-block - CSS minimum height.
  *
- * @fires lm-close - Emitted when the close button is used.
+ * @fires lm-before-close - Cancelable before closing. `detail.reason` is `close` (button) or `api` (`close()`).
+ * @fires lm-close - Emitted when the window closes after `lm-before-close` is not canceled.
  * @fires lm-drag - Emitted while dragging a window. `detail` has `x`, `y`, `clientX` and `clientY`.
  * @fires lm-move - Emitted after dragging. `detail` has `x` and `y`.
  * @fires lm-resize - Emitted after resizing. `detail` has `x`, `y`, `width` and `height`.
@@ -183,6 +205,8 @@ export class LmWindow extends LumbreElement {
   private stackInline = Number.NaN;
   private stackBlock = Number.NaN;
   private stackWidth = 0;
+  /** @internal Element that opened the window and receives focus after closing. */
+  private trigger: HTMLElement | null = null;
 
   constructor() {
     super();
@@ -214,6 +238,7 @@ export class LmWindow extends LumbreElement {
 
   override disconnectedCallback(): void {
     stackMembers.delete(this);
+    this.trigger = null;
     scheduleWindowStack();
     super.disconnectedCallback();
   }
@@ -232,11 +257,9 @@ export class LmWindow extends LumbreElement {
     this.y = Math.max(8, Math.round((viewport.height - this.height) / 2));
   }
 
-  /** Closes the window and emits `lm-close`. */
+  /** Requests closing the window and emits `lm-before-close` before closing. */
   close(): void {
-    if (!this.open) return;
-    this.open = false;
-    this.emit('lm-close');
+    this.requestClose('api');
   }
 
   /** Whether the effective layout is maximized (explicit or mobile). */
@@ -268,6 +291,20 @@ export class LmWindow extends LumbreElement {
 
   protected override updated(changed: PropertyValues<this>): void {
     super.updated(changed);
+    if (changed.has('open')) {
+      this.trigger = null;
+      if (this.open && typeof document !== 'undefined' && typeof HTMLElement !== 'undefined') {
+        const active = deepActiveElement();
+        if (
+          active instanceof HTMLElement &&
+          active !== document.body &&
+          active !== document.documentElement &&
+          !composedContains(this, active)
+        ) {
+          this.trigger = active;
+        }
+      }
+    }
     this.toggleAttribute('data-maximized', this.maximizedEffective);
     this.toggleAttribute('data-minimized', this.minimized);
     if (this.minimized || changed.has('minimized')) scheduleWindowStack();
@@ -426,8 +463,19 @@ export class LmWindow extends LumbreElement {
     this.beginInteraction(event, direction);
   };
 
+  private requestClose(reason: WindowCloseReason): void {
+    if (!this.open) return;
+    const allowed = this.emit('lm-before-close', { reason }, { cancelable: true });
+    if (allowed.defaultPrevented) return;
+    const trigger = this.trigger;
+    this.trigger = null;
+    this.open = false;
+    this.emit('lm-close');
+    if (trigger?.isConnected) trigger.focus();
+  }
+
   private readonly handleClose = (): void => {
-    this.close();
+    this.requestClose('close');
   };
 
   private surfaceStyle(): string {

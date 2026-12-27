@@ -117,13 +117,13 @@ reordering. Docking and detaching remain host-composed behaviors.
 
 ### Methods
 
-| Method       | Description                                  |
-| ------------ | -------------------------------------------- |
-| `center()`   | Centers the window in the current viewport   |
-| `close()`    | Closes the window and emits `lm-close`       |
-| `maximize()` | Maximizes the window and emits `lm-maximize` |
-| `minimize()` | Collapses the window to its header           |
-| `restore()`  | Restores a maximized or minimized window     |
+| Method       | Description                                              |
+| ------------ | -------------------------------------------------------- |
+| `center()`   | Centers the window in the current viewport               |
+| `close()`    | Requests closing; emits `lm-before-close` and `lm-close` |
+| `maximize()` | Maximizes the window and emits `lm-maximize`             |
+| `minimize()` | Collapses the window to its header                       |
+| `restore()`  | Restores a maximized or minimized window                 |
 
 ### Slots
 
@@ -152,15 +152,16 @@ reordering. Docking and detaching remain host-composed behaviors.
 
 ### Events
 
-| Event         | Detail                       | Description                  |
-| ------------- | ---------------------------- | ---------------------------- |
-| `lm-close`    | —                            | Close button used            |
-| `lm-drag`     | `{ x, y, clientX, clientY }` | Continuous while dragging    |
-| `lm-move`     | `{ x, y }`                   | Emitted after dragging       |
-| `lm-resize`   | `{ x, y, width, height }`    | Emitted after resizing       |
-| `lm-maximize` | —                            | Window maximized             |
-| `lm-minimize` | —                            | Window minimized             |
-| `lm-restore`  | —                            | Window restored from max/min |
+| Event             | Detail                       | Description                                          |
+| ----------------- | ---------------------------- | ---------------------------------------------------- |
+| `lm-before-close` | `{ reason }`; cancelable     | Before the button (`close`) or API (`api`) closes it |
+| `lm-close`        | —                            | Emitted after a non-canceled close                   |
+| `lm-drag`         | `{ x, y, clientX, clientY }` | Continuous while dragging                            |
+| `lm-move`         | `{ x, y }`                   | Emitted after dragging                               |
+| `lm-resize`       | `{ x, y, width, height }`    | Emitted after resizing                               |
+| `lm-maximize`     | —                            | Window maximized                                     |
+| `lm-minimize`     | —                            | Window minimized                                     |
+| `lm-restore`      | —                            | Window restored from max/min                         |
 
 ### CSS custom properties
 
@@ -204,8 +205,12 @@ reordering. Docking and detaching remain host-composed behaviors.
 - Without a header, a thin `drag-region` at the top remains draggable.
 - A minimized window without a header renders nothing; use the `minimized`
   property to restore it.
-- The close button closes the window; listen to `lm-close` to sync application
-  state. Other buttons stay application-owned.
+- The close button and `close()` emit a cancelable `lm-before-close` with
+  `detail.reason` (`close` from the button, `api` from `close()`). Calling
+  `preventDefault()` keeps `open` true and suppresses `lm-close`. Without a
+  listener the close completes unchanged. Maximized and minimized windows close
+  normally; `closable=false` only hides the built-in button and custom actions
+  remain application-owned. Listen to `lm-close` to sync application state.
 
 ## Accessibility
 
@@ -213,7 +218,12 @@ reordering. Docking and detaching remain host-composed behaviors.
   focus or add a backdrop.
 - The header is focusable; Alt+Arrow moves the window by 8 px (Shift: 32 px)
   while it is neither maximized nor minimized.
-- The window controls have accessible labels.
+- The window controls have accessible labels. The close button is a native button
+  and activates with Enter or Space.
+- Canceling `lm-before-close` keeps focus where it is inside the window, such as
+  the close button or the active form control.
+- When a close completes, focus returns to the element that opened the window if
+  it is still connected. If that opener was removed, focus is not redirected.
 - Provide `heading` or `aria-label` so the dialog has a name.
 - Resize handles are pointer affordances with `aria-hidden`; keyboard users
   resize through the application or preset sizes.

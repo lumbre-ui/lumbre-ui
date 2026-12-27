@@ -9,6 +9,7 @@ export const Window = createComponent({
   elementClass: LmWindow,
   displayName: 'Window',
   events: {
+    onLmBeforeClose: 'lm-before-close',
     onLmClose: 'lm-close',
     onLmDrag: 'lm-drag',
     onLmMove: 'lm-move',

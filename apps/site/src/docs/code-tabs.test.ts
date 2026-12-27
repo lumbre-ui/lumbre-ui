@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  DEFERRED_PAGE_SLUGS,
   createCodeGroup,
   createInstallGroup,
   isInstallCommand,
@@ -134,7 +135,18 @@ describe('tabbed page rollout', () => {
       if (!usage) continue;
 
       const slug = `components/${file.replace(/\.md$/, '')}`;
+      if (DEFERRED_PAGE_SLUGS.has(slug)) {
+        expect(isTabbedPage(slug), slug).toBe(false);
+        continue;
+      }
+
       expect(isTabbedPage(slug), slug).toBe(true);
+    }
+  });
+
+  it('keeps deferred component pages HTML-only', () => {
+    for (const slug of DEFERRED_PAGE_SLUGS) {
+      expect(isTabbedPage(slug), slug).toBe(false);
     }
   });
 

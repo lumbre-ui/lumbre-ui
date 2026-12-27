@@ -11347,9 +11347,9 @@
           "kind": "variable",
           "name": "allHighlighters",
           "type": {
-            "text": "[\n  javascriptHighlighter,\n  typescriptHighlighter,\n  jsxHighlighter,\n  tsxHighlighter,\n  jsonHighlighter,\n  cssHighlighter,\n  scssHighlighter,\n  htmlHighlighter,\n  vueHighlighter,\n  astroHighlighter,\n  xmlHighlighter,\n  litHighlighter,\n  shellHighlighter,\n  sqlHighlighter,\n  diffHighlighter,\n  ...systemsHighlighters,\n  ...scriptingHighlighters,\n  ...structuredHighlighters,\n  markdownHighlighter,\n]"
+            "text": "[\n  javascriptHighlighter,\n  typescriptHighlighter,\n  jsxHighlighter,\n  tsxHighlighter,\n  jsonHighlighter,\n  cssHighlighter,\n  scssHighlighter,\n  htmlHighlighter,\n  vueHighlighter,\n  astroHighlighter,\n  xmlHighlighter,\n  litHighlighter,\n  shellHighlighter,\n  sqlHighlighter,\n  diffHighlighter,\n  ...systemsHighlighters,\n  ...scriptingHighlighters,\n  ...structuredHighlighters,\n  markdownHighlighter,\n  mermaidHighlighter,\n]"
           },
-          "default": "[ javascriptHighlighter, typescriptHighlighter, jsxHighlighter, tsxHighlighter, jsonHighlighter, cssHighlighter, scssHighlighter, htmlHighlighter, vueHighlighter, astroHighlighter, xmlHighlighter, litHighlighter, shellHighlighter, sqlHighlighter, diffHighlighter, ...systemsHighlighters, ...scriptingHighlighters, ...structuredHighlighters, markdownHighlighter, ]",
+          "default": "[ javascriptHighlighter, typescriptHighlighter, jsxHighlighter, tsxHighlighter, jsonHighlighter, cssHighlighter, scssHighlighter, htmlHighlighter, vueHighlighter, astroHighlighter, xmlHighlighter, litHighlighter, shellHighlighter, sqlHighlighter, diffHighlighter, ...systemsHighlighters, ...scriptingHighlighters, ...structuredHighlighters, markdownHighlighter, mermaidHighlighter, ]",
           "description": "Every built-in highlighter, for documentation and playgrounds only."
         }
       ],
@@ -11696,6 +11696,14 @@
           "declaration": {
             "name": "markdownHighlighter",
             "module": "./markdown.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "mermaidHighlighter",
+          "declaration": {
+            "name": "mermaidHighlighter",
+            "module": "./mermaid.js"
           }
         },
         {
@@ -12421,6 +12429,46 @@
           "declaration": {
             "name": "markdownHighlighter",
             "module": "packages/components/src/code/highlighters/markdown.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/code/highlighters/mermaid.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "mermaidHighlighter",
+          "type": {
+            "text": "CodeHighlighter"
+          },
+          "default": "{ id: 'mermaid', languages: ['mermaid'], tokenize: tokenizeMermaid, }",
+          "description": "Mermaid diagram highlighter."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "mermaidHighlighter",
+          "declaration": {
+            "name": "mermaidHighlighter",
+            "module": "packages/components/src/code/highlighters/mermaid.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/code/highlighters/mermaid/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "mermaidHighlighter",
+          "declaration": {
+            "name": "mermaidHighlighter",
+            "module": "../mermaid.js"
           }
         }
       ]
@@ -13737,6 +13785,95 @@
           "declaration": {
             "name": "resolveCodeHighlighter",
             "module": "packages/components/src/code/tokens.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/code/tree-sitter.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "createTreeSitterParser",
+          "return": {
+            "type": {
+              "text": "TreeSitterParser"
+            }
+          },
+          "parameters": [
+            {
+              "name": "options",
+              "type": {
+                "text": "TreeSitterParserOptions"
+              }
+            }
+          ],
+          "description": "Creates a lazy web-tree-sitter loader for the opt-in\n`@lumbre-ui/components/code/tree-sitter` entry.\n\nImporting the module has no side effects: it does not initialize WASM,\nregister highlighters or adapters, access the DOM or fetch assets. The\nruntime is imported and initialized on the first `init()`, `loadLanguage()`\nor `parse()` call. Grammars are loaded only for the requested language, then\ncached; failed loads are cleared so a transient failure can be retried.\n\nApps using a strict CSP need `script-src 'wasm-unsafe-eval'` (or the legacy\n`'unsafe-eval'`). Prefer passing WASM bytes via a `load` asset to avoid\n`connect-src` requirements and keep asset URLs under host control."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "createTreeSitterParser",
+          "declaration": {
+            "name": "createTreeSitterParser",
+            "module": "packages/components/src/code/tree-sitter.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/code/tree-sitter/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "createTreeSitterParser",
+          "declaration": {
+            "name": "createTreeSitterParser",
+            "module": "../tree-sitter.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TreeSitterAsset",
+          "declaration": {
+            "name": "TreeSitterAsset",
+            "module": "../tree-sitter.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TreeSitterParser",
+          "declaration": {
+            "name": "TreeSitterParser",
+            "module": "../tree-sitter.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TreeSitterParserOptions",
+          "declaration": {
+            "name": "TreeSitterParserOptions",
+            "module": "../tree-sitter.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TreeSitterRuntimeModule",
+          "declaration": {
+            "name": "TreeSitterRuntimeModule",
+            "module": "../tree-sitter.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TreeSitterRuntimeOptions",
+          "declaration": {
+            "name": "TreeSitterRuntimeOptions",
+            "module": "../tree-sitter.js"
           }
         }
       ]
@@ -16159,6 +16296,14 @@
           "name": "LmColumn",
           "declaration": {
             "name": "LmColumn",
+            "module": "./column.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ColumnCollapseDetail",
+          "declaration": {
+            "name": "ColumnCollapseDetail",
             "module": "./column.js"
           }
         }
@@ -27673,6 +27818,14 @@
           "name": "*",
           "declaration": {
             "name": "*",
+            "module": "packages/components/src/roadmap/index.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "*",
+          "declaration": {
+            "name": "*",
             "module": "packages/components/src/row/index.js"
           }
         },
@@ -28984,6 +29137,14 @@
           "name": "KanbanCardPosition",
           "declaration": {
             "name": "KanbanCardPosition",
+            "module": "./kanban.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "KanbanColumnMoveDetail",
+          "declaration": {
+            "name": "KanbanColumnMoveDetail",
             "module": "./kanban.js"
           }
         },
@@ -31803,6 +31964,143 @@
     },
     {
       "kind": "javascript-module",
+      "path": "packages/components/src/markdown/diagram-renderer.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "getMarkdownDiagramRenderers",
+          "return": {
+            "type": {
+              "text": "readonly MarkdownDiagramRenderer[]"
+            }
+          },
+          "description": "Globally registered diagram renderers, highest priority and most recent first."
+        },
+        {
+          "kind": "function",
+          "name": "registerMarkdownDiagramRenderer",
+          "return": {
+            "type": {
+              "text": "() => void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "renderer",
+              "type": {
+                "text": "MarkdownDiagramRenderer"
+              }
+            }
+          ],
+          "description": "Registers a diagram renderer for every `lm-markdown` instance.\n\nImporting a renderer module never registers it: the application calls this\nfunction during startup. A later registration with the same id replaces the\nprevious one. Returns a disposer that removes this exact renderer."
+        },
+        {
+          "kind": "function",
+          "name": "resolveMarkdownDiagramRenderer",
+          "return": {
+            "type": {
+              "text": "MarkdownDiagramRenderer | undefined"
+            }
+          },
+          "parameters": [
+            {
+              "name": "language",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "instanceRenderers",
+              "default": "[]",
+              "type": {
+                "text": "readonly MarkdownDiagramRenderer[]"
+              }
+            }
+          ],
+          "description": "Finds the diagram renderer for a fence language.\n\nInstance renderers are searched before the global registry."
+        },
+        {
+          "kind": "function",
+          "name": "subscribeMarkdownDiagramRenderers",
+          "return": {
+            "type": {
+              "text": "() => void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "listener",
+              "type": {
+                "text": "() => void"
+              }
+            }
+          ],
+          "description": "Subscribes to registry changes so an element can re-render when a diagram\nrenderer is registered or removed after it has rendered. Returns a disposer."
+        },
+        {
+          "kind": "function",
+          "name": "unregisterMarkdownDiagramRenderer",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "id",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Removes a globally registered diagram renderer by id."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "subscribeMarkdownDiagramRenderers",
+          "declaration": {
+            "name": "subscribeMarkdownDiagramRenderers",
+            "module": "packages/components/src/markdown/diagram-renderer.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "registerMarkdownDiagramRenderer",
+          "declaration": {
+            "name": "registerMarkdownDiagramRenderer",
+            "module": "packages/components/src/markdown/diagram-renderer.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "unregisterMarkdownDiagramRenderer",
+          "declaration": {
+            "name": "unregisterMarkdownDiagramRenderer",
+            "module": "packages/components/src/markdown/diagram-renderer.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "getMarkdownDiagramRenderers",
+          "declaration": {
+            "name": "getMarkdownDiagramRenderers",
+            "module": "packages/components/src/markdown/diagram-renderer.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resolveMarkdownDiagramRenderer",
+          "declaration": {
+            "name": "resolveMarkdownDiagramRenderer",
+            "module": "packages/components/src/markdown/diagram-renderer.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "packages/components/src/markdown/file-preview.ts",
       "declarations": [
         {
@@ -31858,6 +32156,62 @@
         },
         {
           "kind": "js",
+          "name": "getMarkdownDiagramRenderers",
+          "declaration": {
+            "name": "getMarkdownDiagramRenderers",
+            "module": "./diagram-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "registerMarkdownDiagramRenderer",
+          "declaration": {
+            "name": "registerMarkdownDiagramRenderer",
+            "module": "./diagram-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "resolveMarkdownDiagramRenderer",
+          "declaration": {
+            "name": "resolveMarkdownDiagramRenderer",
+            "module": "./diagram-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "subscribeMarkdownDiagramRenderers",
+          "declaration": {
+            "name": "subscribeMarkdownDiagramRenderers",
+            "module": "./diagram-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "unregisterMarkdownDiagramRenderer",
+          "declaration": {
+            "name": "unregisterMarkdownDiagramRenderer",
+            "module": "./diagram-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "MarkdownDiagram",
+          "declaration": {
+            "name": "MarkdownDiagram",
+            "module": "./diagram-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "MarkdownDiagramRenderer",
+          "declaration": {
+            "name": "MarkdownDiagramRenderer",
+            "module": "./diagram-renderer.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "LmMarkdown",
           "declaration": {
             "name": "LmMarkdown",
@@ -31896,7 +32250,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A safe Markdown preview rendered from a neutral AST.\n\nL1 supports paragraphs, ATX headings, fenced code, nested blockquotes,\nordered and unordered lists, thematic breaks, inline code, emphasis, links,\nimages, autolinks, entities and hard/soft breaks. Raw HTML is rendered as\ntext; links and images use a protocol allowlist. Fenced code uses `lm-code`.\nSet `parser` to replace the built-in L1 parser with another AST producer.",
+          "description": "A safe Markdown preview rendered from a neutral AST.\n\nL1 supports paragraphs, ATX headings, fenced code, nested blockquotes,\nordered and unordered lists, thematic breaks, inline code, emphasis, links,\nimages, autolinks, entities and hard/soft breaks. Raw HTML is rendered as\ntext; links and images use a protocol allowlist. Fenced code uses `lm-code`\nunless a registered diagram renderer handles its language. Set `parser` to\nreplace the built-in L1 parser with another AST producer.",
           "name": "LmMarkdown",
           "cssProperties": [
             {
@@ -31914,6 +32268,22 @@
             {
               "description": "Blockquote accent border.",
               "name": "--lm-markdown-quote-border"
+            },
+            {
+              "description": "Diagram surface background.",
+              "name": "--lm-markdown-diagram-bg"
+            },
+            {
+              "description": "Diagram border color.",
+              "name": "--lm-markdown-diagram-border"
+            },
+            {
+              "description": "Diagram label color.",
+              "name": "--lm-markdown-diagram-fg"
+            },
+            {
+              "description": "Diagram node outline color.",
+              "name": "--lm-markdown-diagram-accent"
             }
           ],
           "cssParts": [
@@ -31928,6 +32298,10 @@
             {
               "description": "A fenced code block rendered with `lm-code`.",
               "name": "code"
+            },
+            {
+              "description": "A fenced diagram rendered by a registered diagram renderer.",
+              "name": "diagram"
             },
             {
               "description": "An inline code span.",
@@ -31973,6 +32347,16 @@
             },
             {
               "kind": "field",
+              "name": "diagramRenderers",
+              "privacy": "public",
+              "type": {
+                "text": "readonly MarkdownDiagramRenderer[]"
+              },
+              "description": "Diagram renderers for fenced diagram languages; tried before the global registry.",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
               "name": "blocks",
               "type": {
                 "text": "MarkdownBlock[]"
@@ -31988,6 +32372,16 @@
               },
               "privacy": "private",
               "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "disposers",
+              "type": {
+                "text": "Array<() => void>"
+              },
+              "privacy": "private",
+              "readonly": true,
+              "default": "[]"
             }
           ],
           "events": [
@@ -32022,7 +32416,7 @@
           },
           "tagName": "lm-markdown",
           "customElement": true,
-          "summary": "Safe Markdown preview with a pluggable parser."
+          "summary": "Safe Markdown preview with a pluggable parser and diagram renderers."
         }
       ],
       "exports": [
@@ -32032,6 +32426,46 @@
           "declaration": {
             "name": "LmMarkdown",
             "module": "packages/components/src/markdown/markdown.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/markdown/mermaid.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "mermaidRenderer",
+          "type": {
+            "text": "MarkdownDiagramRenderer"
+          },
+          "default": "{ id: 'mermaid', languages: ['mermaid'], render: renderMermaid, }",
+          "description": "Opt-in Mermaid flowchart renderer."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "mermaidRenderer",
+          "declaration": {
+            "name": "mermaidRenderer",
+            "module": "packages/components/src/markdown/mermaid.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/markdown/mermaid/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "mermaidRenderer",
+          "declaration": {
+            "name": "mermaidRenderer",
+            "module": "../mermaid.js"
           }
         }
       ]
@@ -32104,6 +32538,13 @@
               "name": "blocks",
               "type": {
                 "text": "readonly MarkdownBlock[]"
+              }
+            },
+            {
+              "name": "diagramRenderers",
+              "default": "[]",
+              "type": {
+                "text": "readonly MarkdownDiagramRenderer[]"
               }
             }
           ],
@@ -41541,6 +41982,155 @@
     },
     {
       "kind": "javascript-module",
+      "path": "packages/components/src/roadmap/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "RoadmapActivateDetail",
+          "declaration": {
+            "name": "RoadmapActivateDetail",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapCell",
+          "declaration": {
+            "name": "RoadmapCell",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapEventMap",
+          "declaration": {
+            "name": "RoadmapEventMap",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapFilter",
+          "declaration": {
+            "name": "RoadmapFilter",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapHorizon",
+          "declaration": {
+            "name": "RoadmapHorizon",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapInteractionSource",
+          "declaration": {
+            "name": "RoadmapInteractionSource",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapItem",
+          "declaration": {
+            "name": "RoadmapItem",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapItemStatus",
+          "declaration": {
+            "name": "RoadmapItemStatus",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapLane",
+          "declaration": {
+            "name": "RoadmapLane",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapMetadata",
+          "declaration": {
+            "name": "RoadmapMetadata",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapMoveDetail",
+          "declaration": {
+            "name": "RoadmapMoveDetail",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapOwner",
+          "declaration": {
+            "name": "RoadmapOwner",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapReorderDetail",
+          "declaration": {
+            "name": "RoadmapReorderDetail",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapSort",
+          "declaration": {
+            "name": "RoadmapSort",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapSortDirection",
+          "declaration": {
+            "name": "RoadmapSortDirection",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapSortField",
+          "declaration": {
+            "name": "RoadmapSortField",
+            "module": "./roadmap-types.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "RoadmapTone",
+          "declaration": {
+            "name": "RoadmapTone",
+            "module": "./roadmap-types.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/roadmap/roadmap-types.ts",
+      "declarations": [],
+      "exports": []
+    },
+    {
+      "kind": "javascript-module",
       "path": "packages/components/src/row/index.ts",
       "declarations": [],
       "exports": [
@@ -41747,6 +42337,14 @@
             {
               "description": "The row containing time and status.",
               "name": "meta"
+            },
+            {
+              "description": "Optional top resize handle when `interactive` is set.",
+              "name": "handle-start"
+            },
+            {
+              "description": "Optional bottom resize handle when `interactive` is set.",
+              "name": "handle-end"
             }
           ],
           "slots": [
@@ -41776,6 +42374,18 @@
               "description": "Reflects selection styling and state.",
               "default": "false",
               "attribute": "selected",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "interactive",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows optional resize handles used by interactive schedulers.",
+              "default": "false",
+              "attribute": "interactive",
               "reflects": true
             },
             {
@@ -41865,6 +42475,15 @@
               "description": "Reflects selection styling and state.",
               "default": "false",
               "fieldName": "selected"
+            },
+            {
+              "name": "interactive",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Shows optional resize handles used by interactive schedulers.",
+              "default": "false",
+              "fieldName": "interactive"
             },
             {
               "name": "locale",
@@ -42200,6 +42819,18 @@
             },
             {
               "kind": "field",
+              "name": "selected",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Reflects selection styling and state.",
+              "default": "false",
+              "attribute": "selected",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "resolvedLocale",
               "type": {
                 "text": "string"
@@ -42253,6 +42884,15 @@
               "description": "Adds non-color pattern cues paired with the slot tone.",
               "default": "false",
               "fieldName": "cues"
+            },
+            {
+              "name": "selected",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Reflects selection styling and state.",
+              "default": "false",
+              "fieldName": "selected"
             }
           ],
           "superclass": {
@@ -45836,6 +46476,10 @@
               "name": "slot"
             },
             {
+              "description": "Selection, create, move and resize preview overlay.",
+              "name": "selection"
+            },
+            {
               "description": "Current-time marker.",
               "name": "now"
             },
@@ -46065,7 +46709,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Enables optional interaction gestures in later phases.",
+              "description": "Enables optional pointer, touch and keyboard interactions.",
               "default": "false",
               "attribute": "interactive",
               "reflects": true
@@ -46101,7 +46745,7 @@
               "kind": "field",
               "name": "now",
               "privacy": "private",
-              "default": "new Date()"
+              "default": "new Date(0)"
             },
             {
               "kind": "field",
@@ -46127,6 +46771,77 @@
               },
               "privacy": "private",
               "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "focusKey",
+              "type": {
+                "text": "string | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "selectedTarget",
+              "type": {
+                "text": "SchedulerTarget | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "selectedRangeOverlay",
+              "type": {
+                "text": "RangeOverlay | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "preview",
+              "type": {
+                "text": "InteractionPreview | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "pointerInteraction",
+              "type": {
+                "text": "PointerInteraction | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "pendingFocus",
+              "type": {
+                "text": "{ eventId?: string; slotId?: string; focusKey?: string } | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "suppressNextClick",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "suppressTimer",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "private"
             },
             {
               "kind": "field",
@@ -46203,6 +46918,15 @@
             {
               "kind": "field",
               "name": "resolvedScrollHour",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "resolvedSnapMinutes",
               "type": {
                 "text": "number"
               },
@@ -46675,6 +47399,1098 @@
             },
             {
               "kind": "method",
+              "name": "canonicalInstant",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "eventById",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "SchedulerEvent | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string | undefined"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "slotById",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "SchedulerSlot | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string | undefined"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "bodyFocusKey",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "day",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "laneIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "eventFocusKey",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "day",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "laneIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "slotFocusKey",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "slot",
+                  "type": {
+                    "text": "SchedulerSlot"
+                  }
+                },
+                {
+                  "name": "day",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "laneIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "rowFocusKey",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "isEventSelected",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "isSlotSelected",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "slot",
+                  "type": {
+                    "text": "SchedulerSlot"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "renderSelectionOverlay",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "overlay",
+                  "type": {
+                    "text": "RangeOverlay"
+                  }
+                },
+                {
+                  "name": "active",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "isRtl",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "announce",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "message",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "clearInteractionState",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "focusableItems",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLElement[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "syncRovingTabStops",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "focusElement",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "node",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "reveal",
+                  "default": "true"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "flushPendingFocus",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "pathElements",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLElement[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "resolveTargetFromPath",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{\n    kind: 'event' | 'slot' | 'body';\n    eventHost?: HTMLElement;\n    slotHost?: HTMLElement;\n    body?: HTMLElement;\n    handle?: 'start' | 'end';\n  } | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "path",
+                  "type": {
+                    "text": "readonly HTMLElement[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "pointerSource",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "'pointer' | 'touch'"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "capturePointer",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "pointerId",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "releasePointer",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "pointerId",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "suppressClick",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "pointerMinute",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "clientY",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "body",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "mode",
+                  "default": "'round'",
+                  "type": {
+                    "text": "'floor' | 'round'"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "bodyAtPoint",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLElement | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "clientX",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "clientY",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "eventTimeMetrics",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{\n    startMs: number;\n    endMs: number;\n    durationMs: number;\n    durationMinutes: number;\n    startDate: string;\n    startMinutes: number;\n  } | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "makeRangeTarget",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "SchedulerRangeTarget | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "day",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "startMinutes",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "endMinutes",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "resourceId",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "rangeOverlayFromTarget",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "RangeOverlay | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "SchedulerRangeTarget"
+                  }
+                },
+                {
+                  "name": "fallbackDay",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "fallbackLaneIndex",
+                  "optional": true,
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "fallbackMinutes",
+                  "optional": true,
+                  "type": {
+                    "text": "{ start: number; end: number }"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "selectionLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "selection",
+                  "type": {
+                    "text": "SchedulerSelection"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "targetLabel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "SchedulerTarget"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "emitSelection",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "SchedulerTarget"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "SchedulerInteractionSource"
+                  }
+                },
+                {
+                  "name": "focusTarget",
+                  "optional": true,
+                  "type": {
+                    "text": "HTMLElement | null"
+                  }
+                },
+                {
+                  "name": "overlay",
+                  "optional": true,
+                  "type": {
+                    "text": "RangeOverlay | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "emitOpen",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "SchedulerTarget"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "SchedulerInteractionSource"
+                  }
+                },
+                {
+                  "name": "focusTarget",
+                  "optional": true,
+                  "type": {
+                    "text": "HTMLElement | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "changeAnnouncement",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "preview",
+                  "type": {
+                    "text": "InteractionPreview"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "emitChangePreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "preview",
+                  "type": {
+                    "text": "InteractionPreview"
+                  }
+                },
+                {
+                  "name": "focusTarget",
+                  "optional": true,
+                  "type": {
+                    "text": "HTMLElement | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "createMovePreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "InteractionPreview | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "interaction",
+                  "type": {
+                    "text": "PointerInteraction"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "clientX",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "clientY",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "createResizePreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "InteractionPreview | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "interaction",
+                  "type": {
+                    "text": "PointerInteraction"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "edge",
+                  "type": {
+                    "text": "'start' | 'end'"
+                  }
+                },
+                {
+                  "name": "clientY",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "buildResizePreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "InteractionPreview | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "metrics",
+                  "type": {
+                    "text": "NonNullable<ReturnType<LmScheduler['eventTimeMetrics']>>"
+                  }
+                },
+                {
+                  "name": "edge",
+                  "type": {
+                    "text": "'start' | 'end'"
+                  }
+                },
+                {
+                  "name": "deltaMinutes",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "{\n      source: SchedulerInteractionSource;\n      day: string;\n      laneIndex: number;\n    }"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "createCreatePreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "InteractionPreview | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "day",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "laneIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "resourceId",
+                  "type": {
+                    "text": "string | undefined"
+                  }
+                },
+                {
+                  "name": "start",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "end",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "SchedulerInteractionSource"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "createKeyboardMovePreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "InteractionPreview | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "deltaMinutes",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "{\n      day: string;\n      laneIndex: number;\n      deltaDays?: number;\n      resourceId?: string;\n      changeResource?: boolean;\n    }"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "createKeyboardResizePreview",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "InteractionPreview | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "edge",
+                  "type": {
+                    "text": "'start' | 'end'"
+                  }
+                },
+                {
+                  "name": "deltaMinutes",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "source",
+                  "type": {
+                    "text": "{ day: string; laneIndex: number }"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "keyboardRangeTarget",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{\n    target: SchedulerRangeTarget;\n    overlay: RangeOverlay;\n  } | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "body",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "pointerRangeTarget",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{\n    target: SchedulerRangeTarget;\n    overlay: RangeOverlay;\n    laneIndex: number;\n  } | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "body",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "clientY",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "handlePointerDown",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handlePointerMove",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handlePointerUp",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handlePointerCancel",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleLostPointerCapture",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "cancelPointerInteraction",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "handleClick",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleDoubleClick",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleFocusIn",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "moveFocus",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "current",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "handleKeyDown",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "handleEventAltArrow",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                },
+                {
+                  "name": "controlled",
+                  "type": {
+                    "text": "SchedulerEvent"
+                  }
+                },
+                {
+                  "name": "item",
+                  "type": {
+                    "text": "HTMLElement"
+                  }
+                },
+                {
+                  "name": "path",
+                  "type": {
+                    "text": "readonly HTMLElement[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "renderHeader",
               "privacy": "private"
             },
@@ -46702,7 +48518,7 @@
                 {
                   "name": "options",
                   "type": {
-                    "text": "{\n      day: string;\n      className: string;\n      style?: string;\n      continuesBefore?: boolean;\n      continuesAfter?: boolean;\n    }"
+                    "text": "{\n      day: string;\n      className: string;\n      style?: string;\n      laneIndex?: number;\n      timed?: boolean;\n      startMinutes?: number;\n      continuesBefore?: boolean;\n      continuesAfter?: boolean;\n    }"
                   }
                 }
               ]
@@ -46729,6 +48545,14 @@
                   "type": {
                     "text": "string"
                   }
+                },
+                {
+                  "name": "laneIndex",
+                  "default": "0"
+                },
+                {
+                  "name": "startMinutes",
+                  "default": "0"
                 }
               ]
             },
@@ -46748,6 +48572,10 @@
                   "type": {
                     "text": "string"
                   }
+                },
+                {
+                  "name": "laneIndex",
+                  "default": "0"
                 }
               ]
             },
@@ -46804,6 +48632,18 @@
             {
               "description": "Emitted when internal navigation changes the date/range.",
               "name": "lm-scheduler-date-change"
+            },
+            {
+              "description": "Cancelable selection of an event, slot or range.",
+              "name": "lm-schedule-select"
+            },
+            {
+              "description": "Cancelable request to open an event, slot or range in an editor.",
+              "name": "lm-schedule-open"
+            },
+            {
+              "description": "Cancelable create, move, resize or resource proposal.",
+              "name": "lm-schedule-change"
             }
           ],
           "attributes": [
@@ -46911,7 +48751,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Enables optional interaction gestures in later phases.",
+              "description": "Enables optional pointer, touch and keyboard interactions.",
               "default": "false",
               "fieldName": "interactive"
             },
@@ -61009,6 +62849,14 @@
         },
         {
           "kind": "js",
+          "name": "WindowCloseReason",
+          "declaration": {
+            "name": "WindowCloseReason",
+            "module": "./window.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "WindowResizeDirection",
           "declaration": {
             "name": "WindowResizeDirection",
@@ -61381,7 +63229,7 @@
                   "text": "void"
                 }
               },
-              "description": "Closes the window and emits `lm-close`."
+              "description": "Requests closing the window and emits `lm-before-close` before closing."
             },
             {
               "kind": "field",
@@ -61497,6 +63345,24 @@
               "readonly": true
             },
             {
+              "kind": "method",
+              "name": "requestClose",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "reason",
+                  "type": {
+                    "text": "WindowCloseReason"
+                  }
+                }
+              ]
+            },
+            {
               "kind": "field",
               "name": "handleClose",
               "privacy": "private",
@@ -61525,7 +63391,11 @@
           ],
           "events": [
             {
-              "description": "Emitted when the close button is used.",
+              "description": "Cancelable before closing. `detail.reason` is `close` (button) or `api` (`close()`).",
+              "name": "lm-before-close"
+            },
+            {
+              "description": "Emitted when the window closes after `lm-before-close` is not canceled.",
               "name": "lm-close"
             },
             {

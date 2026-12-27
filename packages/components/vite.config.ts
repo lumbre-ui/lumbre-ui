@@ -94,6 +94,12 @@ export default defineConfig({
         'code/highlighters/jsx/index': fileURLToPath(
           new URL('./src/code/highlighters/jsx/index.ts', import.meta.url),
         ),
+        'code/highlighters/mermaid/index': fileURLToPath(
+          new URL('./src/code/highlighters/mermaid/index.ts', import.meta.url),
+        ),
+        'code/tree-sitter/index': fileURLToPath(
+          new URL('./src/code/tree-sitter/index.ts', import.meta.url),
+        ),
         'code-editor/index': fileURLToPath(new URL('./src/code-editor/index.ts', import.meta.url)),
         'code-editor/diagnostics/index': fileURLToPath(
           new URL('./src/code-editor/diagnostics/index.ts', import.meta.url),
@@ -154,6 +160,9 @@ export default defineConfig({
         'keyboard/index': fileURLToPath(new URL('./src/keyboard/index.ts', import.meta.url)),
         'list/index': fileURLToPath(new URL('./src/list/index.ts', import.meta.url)),
         'markdown/index': fileURLToPath(new URL('./src/markdown/index.ts', import.meta.url)),
+        'markdown/mermaid/index': fileURLToPath(
+          new URL('./src/markdown/mermaid/index.ts', import.meta.url),
+        ),
         'media-player/index': fileURLToPath(
           new URL('./src/media-player/index.ts', import.meta.url),
         ),
@@ -178,6 +187,7 @@ export default defineConfig({
         'relative-time/index': fileURLToPath(
           new URL('./src/relative-time/index.ts', import.meta.url),
         ),
+        'roadmap/index': fileURLToPath(new URL('./src/roadmap/index.ts', import.meta.url)),
         'row/index': fileURLToPath(new URL('./src/row/index.ts', import.meta.url)),
         'scheduler/index': fileURLToPath(new URL('./src/scheduler/index.ts', import.meta.url)),
         'scheduler-event/index': fileURLToPath(
@@ -239,6 +249,7 @@ export default defineConfig({
         'hls.js',
         'dashjs',
         'maplibre-gl',
+        'web-tree-sitter',
       ],
     },
     sourcemap: true,

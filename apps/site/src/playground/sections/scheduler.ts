@@ -1,17 +1,34 @@
-// Generated from the playground demo sections. Each module owns its imports.
+import '@lumbre-ui/components/button';
+import '@lumbre-ui/components/date-picker';
+import '@lumbre-ui/components/dialog';
+import '@lumbre-ui/components/input';
 import '@lumbre-ui/components/scheduler';
 import '@lumbre-ui/components/select';
-import type { LmScheduler, LmSelect } from '@lumbre-ui/components';
-import type {
-  SchedulerEvent,
-  SchedulerResource,
-  SchedulerSlot,
-  SchedulerView,
+import '@lumbre-ui/components/switch';
+import '@lumbre-ui/components/time-picker';
+import '@lumbre-ui/components/timezone-picker';
+import {
+  addSchedulerDays,
+  instantToZonedParts,
+  isSchedulerDate,
+  localDateTimeToInstant,
+  parseSchedulerInstant,
 } from '@lumbre-ui/components/scheduler';
+import type { LmScheduler } from '@lumbre-ui/components/scheduler';
+import type { LmSelect } from '@lumbre-ui/components/select';
+import type { LmSwitch } from '@lumbre-ui/components/switch';
+import type { SchedulerView } from '@lumbre-ui/components/scheduler';
+import { schedulerEditorMarkup, setupSchedulerDemo } from '../scheduler-demo.js';
 
 const markup = `
     <section class="section" data-page="scheduler">
       <h2>Scheduler</h2>
+      <p class="muted">
+        Week and agenda views with resource lanes, overlapping events and booking slots. Double-click
+        an event, slot or empty cell (or press Enter on a focused item) to edit it in the composed
+        dialog; drag to move, resize, switch resource or create a range. Use the header controls or
+        configuration to navigate, switch views and change the display time zone.
+      </p>
       <lm-scheduler
         id="scheduler-demo"
         label="Team schedule"
@@ -19,8 +36,11 @@ const markup = `
         date="2026-12-20"
         time-zone="UTC"
         locale="en-US"
-        style="max-inline-size: 56rem"
+        interactive
+        cues
+        style="margin-block-start: var(--lm-space-4); max-inline-size: 56rem"
       ></lm-scheduler>
+      <p id="scheduler-notice" class="muted" role="status"></p>
     </section>
 
     <section class="section" data-page="scheduler">
@@ -46,61 +66,14 @@ const markup = `
           <option value="columns">Columns</option>
           <option value="stack">Stack</option>
         </lm-select>
+        <lm-switch id="scheduler-interactive" label="Interactive gestures" checked></lm-switch>
+        <lm-switch id="scheduler-cues" label="Non-color pattern cues" checked></lm-switch>
       </div>
-      <p id="scheduler-status" class="muted"></p>
+      <p id="scheduler-status" class="muted" style="margin-block-start: var(--lm-space-3)"></p>
+      ${schedulerEditorMarkup('scheduler-editor')}
     </section>
 
 `;
-
-const resources: SchedulerResource[] = [
-  { id: 'room-a', title: 'Room A' },
-  { id: 'room-b', title: 'Room B' },
-];
-
-const slots: SchedulerSlot[] = [
-  {
-    id: 'booking-1',
-    start: '2026-12-20T10:00:00Z',
-    end: '2026-12-20T10:30:00Z',
-    resourceId: 'room-a',
-    status: 'available',
-  },
-  {
-    id: 'booking-2',
-    start: '2026-12-20T16:00:00Z',
-    end: '2026-12-20T16:30:00Z',
-    resourceId: 'room-b',
-    status: 'pending',
-  },
-];
-
-const events: SchedulerEvent[] = [
-  {
-    id: 'consultation',
-    title: 'Morning consultation',
-    start: '2026-12-20T09:00:00Z',
-    end: '2026-12-20T10:00:00Z',
-    resourceId: 'room-a',
-    status: 'confirmed',
-    tone: 'success',
-  },
-  {
-    id: 'review',
-    title: 'Afternoon review',
-    start: '2026-12-20T15:00:00Z',
-    end: '2026-12-20T16:00:00Z',
-    resourceId: 'room-b',
-    status: 'tentative',
-  },
-  {
-    id: 'conference',
-    title: 'Conference',
-    start: '2026-12-21',
-    end: '2026-12-23',
-    allDay: true,
-    resourceId: 'room-a',
-  },
-];
 
 export function render(): string {
   return markup;
@@ -112,17 +85,32 @@ export function setup(): void {
   const dateSelect = document.querySelector<LmSelect>('#scheduler-date');
   const zoneSelect = document.querySelector<LmSelect>('#scheduler-time-zone');
   const overlapSelect = document.querySelector<LmSelect>('#scheduler-overlap');
+  const interactiveSwitch = document.querySelector<LmSwitch>('#scheduler-interactive');
+  const cuesSwitch = document.querySelector<LmSwitch>('#scheduler-cues');
   const status = document.querySelector<HTMLElement>('#scheduler-status');
   if (!scheduler) return;
   const target = scheduler;
+  target.interactive = true;
+  target.cues = true;
 
-  target.resources = resources;
-  target.events = events;
-  target.slots = slots;
+  setupSchedulerDemo({
+    root: target.closest('[data-playground-body]') ?? document,
+    prefix: 'scheduler',
+    editorPrefix: 'scheduler-editor',
+    utils: {
+      addSchedulerDays,
+      instantToZonedParts: (value, zone) => instantToZonedParts(value, zone),
+      localDateTimeToInstant: (date, time, zone) => localDateTimeToInstant(date, time, zone),
+      parseSchedulerInstant,
+      isSchedulerDate,
+    },
+  });
 
   function updateStatus(): void {
     if (!status) return;
-    status.textContent = `${target.resolvedView} · ${target.date} · ${target.resolvedTimeZone} · ${target.overlapStrategy}`;
+    status.textContent = `${target.resolvedView} · ${target.date} · ${target.resolvedTimeZone} · ${target.overlapStrategy} · ${
+      target.interactive ? 'interactive' : 'read-only'
+    }${target.cues ? ' · cues' : ''}`;
   }
 
   viewSelect?.addEventListener('lm-change', () => {
@@ -141,6 +129,20 @@ export function setup(): void {
     target.overlapStrategy = overlapSelect?.value === 'stack' ? 'stack' : 'columns';
     updateStatus();
   });
+  if (interactiveSwitch) {
+    interactiveSwitch.checked = target.interactive;
+    interactiveSwitch.addEventListener('lm-change', () => {
+      target.interactive = interactiveSwitch.checked;
+      updateStatus();
+    });
+  }
+  if (cuesSwitch) {
+    cuesSwitch.checked = target.cues;
+    cuesSwitch.addEventListener('lm-change', () => {
+      target.cues = cuesSwitch.checked;
+      updateStatus();
+    });
+  }
   target.addEventListener('lm-scheduler-date-change', updateStatus);
   target.addEventListener('lm-scheduler-view-change', () => {
     if (viewSelect) viewSelect.value = target.resolvedView;

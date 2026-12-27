@@ -1167,32 +1167,32 @@
   <target state="translated">Tablero Kanban</target>
 </trans-unit>
 <trans-unit id="kanban.wipLimit">
-  <source>WIP limit reached in</source>
-  <target state="translated">Límite WIP alcanzado en</target>
+  <source>WIP limit reached in <x id="0" equiv-text="${targetColumn.text}"/> (<x id="1" equiv-text="${limit}"/>)</source>
+  <target state="translated">Límite WIP alcanzado en <x id="0" equiv-text="${targetColumn.text}"/> (<x id="1" equiv-text="${limit}"/>)</target>
 </trans-unit>
 <trans-unit id="kanban.card.label">
   <source>Card</source>
   <target state="translated">Tarjeta</target>
 </trans-unit>
 <trans-unit id="kanban.cardMoved">
-  <source>Moved</source>
-  <target state="translated">Movido</target>
+  <source>Moved: <x id="0" equiv-text="${cardName}"/> → <x id="1" equiv-text="${columnName}"/> (<x id="2" equiv-text="${position}"/>/<x id="3" equiv-text="${total}"/>)</source>
+  <target state="translated">Movido: <x id="0" equiv-text="${cardName}"/> → <x id="1" equiv-text="${columnName}"/> (<x id="2" equiv-text="${position}"/>/<x id="3" equiv-text="${total}"/>)</target>
 </trans-unit>
 <trans-unit id="kanban.moveCanceled">
   <source>Move canceled</source>
   <target state="translated">Movimiento cancelado</target>
 </trans-unit>
 <trans-unit id="kanban.columnCollapsed">
-  <source>Column collapsed</source>
-  <target state="translated">Columna contraída</target>
+  <source>Column collapsed: <x id="0" equiv-text="${column.text}"/></source>
+  <target state="translated">Columna contraída: <x id="0" equiv-text="${column.text}"/></target>
 </trans-unit>
 <trans-unit id="kanban.columnMoved">
-  <source>Column moved</source>
-  <target state="translated">Columna movida</target>
+  <source>Column moved: <x id="0" equiv-text="${column.text}"/> (<x id="1" equiv-text="${position}"/>/<x id="2" equiv-text="${total}"/>)</source>
+  <target state="translated">Columna movida: <x id="0" equiv-text="${column.text}"/> (<x id="1" equiv-text="${position}"/>/<x id="2" equiv-text="${total}"/>)</target>
 </trans-unit>
 <trans-unit id="kanban.columnExpanded">
-  <source>Column expanded</source>
-  <target state="translated">Columna expandida</target>
+  <source>Column expanded: <x id="0" equiv-text="${column.text}"/></source>
+  <target state="translated">Columna expandida: <x id="0" equiv-text="${column.text}"/></target>
 </trans-unit>
 <trans-unit id="scheduler.day">
   <source>Day</source>
@@ -1289,6 +1289,70 @@
 <trans-unit id="scheduler.available">
   <source>Available</source>
   <target state="translated">Disponible</target>
+</trans-unit>
+<trans-unit id="scheduler.selectionRejected">
+  <source>Selection rejected</source>
+  <target state="translated">Selección rechazada</target>
+</trans-unit>
+<trans-unit id="scheduler.selected">
+  <source>Selected</source>
+  <target state="translated">Seleccionado</target>
+</trans-unit>
+<trans-unit id="scheduler.openRejected">
+  <source>Open request rejected</source>
+  <target state="translated">Apertura rechazada</target>
+</trans-unit>
+<trans-unit id="scheduler.openRequested">
+  <source>Editor requested</source>
+  <target state="translated">Editor solicitado</target>
+</trans-unit>
+<trans-unit id="scheduler.created">
+  <source>Created</source>
+  <target state="translated">Creado</target>
+</trans-unit>
+<trans-unit id="scheduler.resized">
+  <source>Resized</source>
+  <target state="translated">Redimensionado</target>
+</trans-unit>
+<trans-unit id="scheduler.resourceChanged">
+  <source>Resource changed</source>
+  <target state="translated">Recurso cambiado</target>
+</trans-unit>
+<trans-unit id="scheduler.moved">
+  <source>Moved</source>
+  <target state="translated">Movido</target>
+</trans-unit>
+<trans-unit id="scheduler.changeRejected">
+  <source>Change rejected</source>
+  <target state="translated">Cambio rechazado</target>
+</trans-unit>
+<trans-unit id="scheduler.interactionCanceled">
+  <source>Interaction canceled</source>
+  <target state="translated">Interacción cancelada</target>
+</trans-unit>
+<trans-unit id="markdown.mermaid.title">
+  <source>Mermaid flowchart</source>
+  <target state="translated">Diagrama de flujo Mermaid</target>
+</trans-unit>
+<trans-unit id="code.treeSitter.asset">
+  <source>The configured Tree-sitter asset is invalid.</source>
+  <target state="translated">El recurso de Tree-sitter configurado no es válido.</target>
+</trans-unit>
+<trans-unit id="code.treeSitter.missing">
+  <source>Install web-tree-sitter to use the Tree-sitter parser.</source>
+  <target state="translated">Instala web-tree-sitter para usar el parser Tree-sitter.</target>
+</trans-unit>
+<trans-unit id="code.treeSitter.invalid">
+  <source>The configured Tree-sitter runtime is invalid.</source>
+  <target state="translated">El runtime de Tree-sitter configurado no es válido.</target>
+</trans-unit>
+<trans-unit id="code.treeSitter.missingGrammar">
+  <source>No Tree-sitter grammar is configured for this language.</source>
+  <target state="translated">No hay una gramática de Tree-sitter configurada para este lenguaje.</target>
+</trans-unit>
+<trans-unit id="code.treeSitter.parseFailed">
+  <source>Tree-sitter could not parse this document.</source>
+  <target state="translated">Tree-sitter no pudo analizar este documento.</target>
 </trans-unit>
 </body>
 </file>

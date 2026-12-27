@@ -54,16 +54,21 @@ variant:
   installations.
 - Markup that shows rendered output rather than component usage.
 - Examples with no custom element.
+- Guides for deferred elements whose React and Vue wrappers do not exist yet.
+  Those pages are listed in `DEFERRED_PAGE_SLUGS` in
+  `apps/site/src/docs/code-tabs.ts` and stay HTML-only until the wrappers ship.
 
 This is intentional. The HTML tab is always the source of truth, so keeping a
-scripted example HTML-only is safer than showing variants that do not run.
+scripted example HTML-only is safer than showing variants that do not run, and
+deferred elements must not appear as imports that cannot be resolved.
 
 ## Adding a page
 
 Component pages opt in through `TABBED_PAGE_SLUGS` in
 `apps/site/src/docs/code-tabs.ts`. The unit suite scans every component guide
-and fails when one has HTML usage fences but is missing from the list, so the
-rollout cannot silently skip a new page.
+and fails when one has HTML usage fences but is missing from the list, except
+for pages explicitly listed in `DEFERRED_PAGE_SLUGS`, so the rollout cannot
+silently skip a new page.
 
 Review the generated variants before adding a page: imports, camelCase props,
 boolean/number bindings, slots and layout. Pages whose examples mostly rely on

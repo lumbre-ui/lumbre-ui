@@ -124,6 +124,13 @@ const LANGUAGE_DEFINITIONS: readonly CodeLanguageDefinition[] = [
     mimeTypes: ['text/markdown', 'text/x-markdown'],
   },
   {
+    id: 'mermaid',
+    label: 'Mermaid',
+    aliases: ['mmd'],
+    extensions: ['mmd', 'mermaid'],
+    mimeTypes: ['text/mermaid', 'text/x-mermaid', 'text/vnd.mermaid'],
+  },
+  {
     id: 'shell',
     label: 'Shell',
     aliases: ['sh', 'bash', 'zsh', 'fish', 'shellscript'],

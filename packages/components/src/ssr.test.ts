@@ -10,6 +10,8 @@ import { SSR_FIXTURES } from '@test-utils/ssr-fixtures';
 import { registerChartRenderer, unregisterChartRenderer } from './chart/chart-renderer.js';
 import { lineChartRenderer } from './chart/renderers/xy/index.js';
 import { candlestickChartRenderer } from './chart/renderers/finance/index.js';
+import { registerMarkdownDiagramRenderer } from './markdown/diagram-renderer.js';
+import { mermaidRenderer } from './markdown/mermaid.js';
 
 const cases: Array<[tag: string, template: TemplateResult]> = Object.values(SSR_FIXTURES).map(
   ({ tag, template }) => [tag, template],
@@ -37,6 +39,48 @@ describe('SSR smoke test', () => {
     expect(second).toBe(first);
   });
 
+  it('renders scheduler resources, overlapping events, all-day rows and slots on the server', () => {
+    const fixture = SSR_FIXTURES.scheduler;
+    if (!fixture) throw new Error('Missing scheduler fixture');
+    const output = collectResultSync(render(fixture.template));
+    const text = stripHtmlComments(output);
+
+    expect(text).toContain('Morning consultation');
+    expect(text).toContain('Team stand-up');
+    expect(text).toContain('Conference');
+    expect(text).toContain('Room A');
+    expect(text).toContain('Room B');
+    expect(text).toContain('Available');
+    expect(text).toContain('data-event-id="consultation"');
+    expect(text).toContain('data-event-id="standup"');
+    expect(text).toContain('data-slot-id="booking-1"');
+    expect(text).toContain('part="resource"');
+    expect(text).toContain('data-lane-index="0"');
+    expect(text).not.toContain('undefined');
+  });
+
+  it('omits the current-time marker deterministically on the server until hydration', () => {
+    const today = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'UTC',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+    const template = html`<lm-scheduler
+      view="day"
+      date=${today}
+      time-zone="UTC"
+      show-current-time
+    ></lm-scheduler>`;
+    resetIdCounter();
+    const first = collectResultSync(render(template));
+    resetIdCounter();
+    const second = collectResultSync(render(template));
+
+    expect(second).toBe(first);
+    expect(first).not.toContain('part="now"');
+  });
+
   it('renders Markdown on the server', () => {
     const fixture = SSR_FIXTURES.markdown;
     if (!fixture) throw new Error('Missing markdown fixture');
@@ -46,6 +90,32 @@ describe('SSR smoke test', () => {
     expect(output).toContain('Markdown');
     expect(output).toContain('<strong');
     expect(output).toContain('world');
+  });
+
+  it('renders Mermaid diagrams deterministically on the server and keeps the code fallback', () => {
+    const template = html`<lm-markdown
+      .markdown=${'```mermaid\nflowchart TD\n  A[Start] --> B[Done]\n```'}
+    ></lm-markdown>`;
+    const dispose = registerMarkdownDiagramRenderer(mermaidRenderer);
+    try {
+      resetIdCounter();
+      const first = collectResultSync(render(template));
+      resetIdCounter();
+      const second = collectResultSync(render(template));
+
+      expect(second).toBe(first);
+      expect(first).toContain('<svg');
+      expect(first).toContain('role="img"');
+      expect(first).toContain('<title');
+      expect(first).toContain('Start');
+      expect(first).not.toContain('<script');
+    } finally {
+      dispose();
+    }
+
+    const fallback = collectResultSync(render(template));
+    expect(fallback).toContain('<lm-code');
+    expect(fallback).not.toContain('role="img"');
   });
 
   it('renders chart geometry deterministically on the server', () => {
