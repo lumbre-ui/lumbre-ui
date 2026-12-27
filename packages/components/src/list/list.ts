@@ -29,6 +29,9 @@ function searchText(text: string): string {
  * @part base - The list container.
  *
  * @fires lm-change - Emitted when the selection changes. `detail` has `value` and `values`.
+ * @fires lm-edit-start - Inline editing started. `detail` has `item`, `value` and `label`.
+ * @fires lm-edit-commit - Inline editing committed. `detail` has `item`, `value` and `label`.
+ * @fires lm-edit-cancel - Inline editing cancelled. `detail` has `item`, `value` and `label`.
  */
 export class LmList extends LumbreElement {
   static styles = listStyles;
@@ -37,6 +40,7 @@ export class LmList extends LumbreElement {
     selectionMode: { attribute: 'selection-mode', type: String, reflect: true },
     value: { type: String },
     label: { type: String },
+    editable: { type: Boolean, reflect: true },
   };
 
   /** Selection behavior. */
@@ -45,21 +49,32 @@ export class LmList extends LumbreElement {
   declare value: string;
   /** Accessible name for the list. */
   declare label: string;
+  /** Enables inline editing with F2. */
+  declare editable: boolean;
 
   private readonly collection = new ItemCollectionController(this);
   private typeahead = '';
   private typeaheadTimer: number | undefined;
+  private activeValue = '';
 
   constructor() {
     super();
     this.selectionMode = 'none';
     this.value = '';
     this.label = '';
+    this.editable = false;
   }
 
   /** Selected values, in DOM order. */
   get selectedValues(): string[] {
     return this.collection.items.filter((item) => item.selected).map((item) => item.value);
+  }
+
+  /** Value of the item currently being edited, or `null`. */
+  get editingValue(): string | null {
+    return (
+      this.collection.items.find((item) => (item.element as LmOption).editing)?.value ?? null
+    );
   }
 
   /** Selects or deselects an item by value. */
@@ -71,14 +86,49 @@ export class LmList extends LumbreElement {
     if (this.selectionMode === 'single') {
       for (const item of items) this.setItemSelected(item.element, item.value === value);
       this.value = value;
+      this.activeValue = value;
     } else if (this.selectionMode === 'multiple') {
       this.setItemSelected(target.element, selected);
+      if (selected) this.activeValue = value;
     } else {
       return;
     }
 
     this.syncItems();
     if (emit) this.emitChange();
+  }
+
+  /** Starts inline editing for the item with the given value. */
+  startEdit(value: string): boolean {
+    const item = this.collection.findByValue(value);
+    const element = item?.element as LmOption | undefined;
+    if (!item || item.disabled || !element) return false;
+
+    const editing = this.editingValue;
+    if (editing && editing !== value) {
+      (this.collection.findByValue(editing)?.element as LmOption | undefined)?.cancelEdit();
+    }
+
+    this.activeValue = value;
+    this.syncItems();
+    this.focusItem(value);
+    return element.startEdit();
+  }
+
+  /** Commits the active inline edit, optionally with an explicit label. */
+  commitEdit(label?: string): boolean {
+    const editing = this.editingValue;
+    if (!editing) return false;
+    const element = this.collection.findByValue(editing)?.element as LmOption | undefined;
+    return element?.commitEdit(label) ?? false;
+  }
+
+  /** Cancels the active inline edit. */
+  cancelEdit(): boolean {
+    const editing = this.editingValue;
+    if (!editing) return false;
+    const element = this.collection.findByValue(editing)?.element as LmOption | undefined;
+    return element?.cancelEdit() ?? false;
   }
 
   protected override updated(changed: PropertyValues<this>): void {
@@ -128,14 +178,25 @@ export class LmList extends LumbreElement {
   };
 
   private readonly handleClick = (event: Event): void => {
+    if (this.isNestedControlEvent(event)) return;
     const item = this.itemFromEvent(event);
     if (!item || item.disabled) return;
+    this.activeValue = item.value;
     this.select(item.value, !item.selected);
+    this.focusItem(item.value);
   };
 
   private readonly handleKeydown = (event: KeyboardEvent): void => {
+    if (this.isNestedControlEvent(event)) return;
     const item = this.itemFromEvent(event);
     if (!item) return;
+
+    if (event.key === 'F2' && this.editable) {
+      if (item.disabled) return;
+      event.preventDefault();
+      this.startEdit(item.value);
+      return;
+    }
 
     if (this.isTypeaheadKey(event)) {
       event.preventDefault();
@@ -169,6 +230,16 @@ export class LmList extends LumbreElement {
       this.select(item.value, !item.selected);
     }
   };
+
+  private isNestedControlEvent(event: Event): boolean {
+    return event.composedPath().some((node) => {
+      if (!(node instanceof HTMLElement)) return false;
+      if (node.getAttribute('slot') === 'actions') return true;
+      return node.matches(
+        'button, a, input, select, textarea, [contenteditable=""], [contenteditable="true"]',
+      );
+    });
+  }
 
   private isTypeaheadKey(event: KeyboardEvent): boolean {
     return (
@@ -222,23 +293,32 @@ export class LmList extends LumbreElement {
   private syncItems(): void {
     const selectable = this.selectionMode !== 'none';
     const items = this.collection.items;
-    let active = items.find((item) => item.selected && !item.disabled)?.value;
-    if (!active) active = items.find((item) => !item.disabled)?.value;
+    let active = this.activeValue;
+    if (!items.some((item) => item.value === active && !item.disabled)) {
+      active =
+        items.find((item) => item.selected && !item.disabled)?.value ??
+        items.find((item) => !item.disabled)?.value ??
+        '';
+    }
+    this.activeValue = active;
 
     for (const item of items) {
       const element = item.element as LmOption;
-      element.setAttribute('role', selectable ? 'option' : 'listitem');
-      element.tabIndex = item.value === active ? 0 : -1;
-      if (selectable) element.setAttribute('aria-selected', item.selected ? 'true' : 'false');
-      else element.removeAttribute('aria-selected');
-      if (item.disabled) element.setAttribute('aria-disabled', 'true');
-      else element.removeAttribute('aria-disabled');
+      element.syncSemantics({
+        role: selectable ? 'option' : 'listitem',
+        tabindex: item.value === active && !item.disabled ? '0' : '-1',
+        'aria-selected': selectable ? (item.selected ? 'true' : 'false') : null,
+        'aria-disabled': item.disabled ? 'true' : null,
+      });
     }
   }
 
   private focusItem(value: string): void {
     const item = this.collection.findByValue(value);
-    item?.element.focus();
+    if (!item) return;
+    this.activeValue = value;
+    item.element.focus();
+    this.syncItems();
   }
 
   private setItemSelected(element: HTMLElement, selected: boolean): void {

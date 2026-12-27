@@ -404,7 +404,7 @@
   {
     "name": "lm-list",
     "path": "packages/components/dist/list/index.js",
-    "limit": "4 kB",
+    "limit": "6 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
@@ -452,7 +452,7 @@
   {
     "name": "lm-option",
     "path": "packages/components/dist/option/index.js",
-    "limit": "2 kB",
+    "limit": "4 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
@@ -608,7 +608,7 @@
   {
     "name": "lm-tree",
     "path": "packages/components/dist/tree/index.js",
-    "limit": "4 kB",
+    "limit": "6 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {

@@ -72,6 +72,8 @@ describe('ItemCollectionController', () => {
     expect(item.text).toBe('value');
     item.textContent = 'Visible';
     expect(item.text).toBe('Visible');
+    item.innerHTML = 'Visible <button slot="actions">Delete</button>';
+    expect(item.text).toBe('Visible');
     item.label = 'Label';
     expect(item.text).toBe('Label');
   });

@@ -30,6 +30,9 @@ interface TreeEntry {
  *
  * @fires lm-change - Selection changed. `detail` has `value` and `values`.
  * @fires lm-expand - A lazy node needs children. `detail` has `item` and `value`.
+ * @fires lm-edit-start - Inline editing started. `detail` has `item`, `value` and `label`.
+ * @fires lm-edit-commit - Inline editing committed. `detail` has `item`, `value` and `label`.
+ * @fires lm-edit-cancel - Inline editing cancelled. `detail` has `item`, `value` and `label`.
  */
 export class LmTree extends LumbreElement {
   static styles = treeStyles;
@@ -38,6 +41,7 @@ export class LmTree extends LumbreElement {
     selectionMode: { attribute: 'selection-mode', type: String, reflect: true },
     value: { type: String },
     label: { type: String },
+    editable: { type: Boolean, reflect: true },
   };
 
   /** Selection behavior. */
@@ -46,6 +50,8 @@ export class LmTree extends LumbreElement {
   declare value: string;
   /** Accessible name for the tree. */
   declare label: string;
+  /** Enables inline editing with F2. */
+  declare editable: boolean;
 
   private activeValue = '';
   private observer: MutationObserver | null = null;
@@ -55,6 +61,7 @@ export class LmTree extends LumbreElement {
     this.selectionMode = 'single';
     this.value = '';
     this.label = '';
+    this.editable = false;
   }
 
   /** Selected values, in DOM order. */
@@ -62,6 +69,11 @@ export class LmTree extends LumbreElement {
     return this.items()
       .filter((item) => item.selected)
       .map((item) => item.value);
+  }
+
+  /** Value of the item currently being edited, or `null`. */
+  get editingValue(): string | null {
+    return this.items().find((item) => item.editing)?.value ?? null;
   }
 
   /** Selects or deselects a node by value. */
@@ -72,11 +84,42 @@ export class LmTree extends LumbreElement {
     if (this.selectionMode === 'single') {
       for (const item of this.items()) item.selected = item === target;
       this.value = value;
+      this.activeValue = value;
     } else {
       target.selected = selected;
+      if (selected) this.activeValue = value;
     }
     this.syncItems();
     if (emit) this.emitChange();
+  }
+
+  /** Starts inline editing for the node with the given value. */
+  startEdit(value: string): boolean {
+    const item = this.itemByValue(value);
+    if (!item || item.disabled) return false;
+
+    const editing = this.editingValue;
+    if (editing && editing !== value) {
+      this.itemByValue(editing)?.cancelEdit();
+    }
+
+    this.activeValue = value;
+    this.focusItem(value);
+    return item.startEdit();
+  }
+
+  /** Commits the active inline edit, optionally with an explicit label. */
+  commitEdit(label?: string): boolean {
+    const editing = this.editingValue;
+    if (!editing) return false;
+    return this.itemByValue(editing)?.commitEdit(label) ?? false;
+  }
+
+  /** Cancels the active inline edit. */
+  cancelEdit(): boolean {
+    const editing = this.editingValue;
+    if (!editing) return false;
+    return this.itemByValue(editing)?.cancelEdit() ?? false;
   }
 
   override connectedCallback(): void {
@@ -130,9 +173,12 @@ export class LmTree extends LumbreElement {
   };
 
   private readonly handleClick = (event: Event): void => {
+    if (this.isNestedControlEvent(event)) return;
     const item = this.itemFromEvent(event);
-    if (!item || item.disabled || this.selectionMode === 'none') return;
-    this.select(item.value, !item.selected);
+    if (!item || item.disabled) return;
+    this.activeValue = item.value;
+    if (this.selectionMode !== 'none') this.select(item.value, !item.selected);
+    this.focusItem(item.value);
   };
 
   private readonly handleToggle = (event: Event): void => {
@@ -146,11 +192,19 @@ export class LmTree extends LumbreElement {
   };
 
   private readonly handleKeydown = (event: KeyboardEvent): void => {
+    if (this.isNestedControlEvent(event)) return;
     const item = this.itemFromEvent(event);
     if (!item) return;
     const entries = this.visibleEntries();
     const index = entries.findIndex((entry) => entry.item === item);
     if (index < 0) return;
+
+    if (event.key === 'F2' && this.editable) {
+      if (item.disabled) return;
+      event.preventDefault();
+      this.startEdit(item.value);
+      return;
+    }
 
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       const step = event.key === 'ArrowDown' ? 1 : -1;
@@ -209,6 +263,16 @@ export class LmTree extends LumbreElement {
       this.select(item.value, !item.selected);
     }
   };
+
+  private isNestedControlEvent(event: Event): boolean {
+    return event.composedPath().some((node) => {
+      if (!(node instanceof HTMLElement)) return false;
+      if (node.getAttribute('slot') === 'actions') return true;
+      return node.matches(
+        'button, a, input, select, textarea, [contenteditable=""], [contenteditable="true"]',
+      );
+    });
+  }
 
   private setExpanded(item: LmTreeItem, expanded: boolean): void {
     item.expanded = expanded;
@@ -287,15 +351,14 @@ export class LmTree extends LumbreElement {
 
     for (const entry of entries) {
       const { item, depth } = entry;
-      item.setAttribute('role', 'treeitem');
-      item.setAttribute('aria-level', String(depth));
-      item.tabIndex = item.value === active && !item.disabled ? 0 : -1;
-      if (item.hasNestedItems) item.setAttribute('aria-expanded', item.expanded ? 'true' : 'false');
-      else item.removeAttribute('aria-expanded');
-      if (selectable) item.setAttribute('aria-selected', item.selected ? 'true' : 'false');
-      else item.removeAttribute('aria-selected');
-      if (item.disabled) item.setAttribute('aria-disabled', 'true');
-      else item.removeAttribute('aria-disabled');
+      item.syncSemantics({
+        role: 'treeitem',
+        tabindex: item.value === active && !item.disabled ? '0' : '-1',
+        'aria-level': String(depth),
+        'aria-expanded': item.hasNestedItems ? (item.expanded ? 'true' : 'false') : null,
+        'aria-selected': selectable ? (item.selected ? 'true' : 'false') : null,
+        'aria-disabled': item.disabled ? 'true' : null,
+      });
     }
   }
 

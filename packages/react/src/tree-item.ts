@@ -10,5 +10,8 @@ export const TreeItem = createComponent({
   displayName: 'TreeItem',
   events: {
     onLmToggle: 'lm-toggle',
+    onLmEditStart: 'lm-edit-start',
+    onLmEditCommit: 'lm-edit-commit',
+    onLmEditCancel: 'lm-edit-cancel',
   },
 });

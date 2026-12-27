@@ -9177,6 +9177,12 @@ export const components: ComponentDoc[] = [
     "description": "A vertical list of `lm-option` elements with optional selection and roving\nfocus.",
     "attributes": [
       {
+        "name": "editable",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables inline editing with F2."
+      },
+      {
         "name": "label",
         "type": "string",
         "default": "''",
@@ -9196,6 +9202,18 @@ export const components: ComponentDoc[] = [
       }
     ],
     "properties": [
+      {
+        "name": "editable",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables inline editing with F2."
+      },
+      {
+        "name": "editingValue",
+        "type": "string | null",
+        "default": "",
+        "description": "Value of the item currently being edited, or `null`."
+      },
       {
         "name": "label",
         "type": "string",
@@ -9227,6 +9245,24 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "Emitted when the selection changes. `detail` has `value` and `values`."
+      },
+      {
+        "name": "lm-edit-cancel",
+        "type": "",
+        "default": "",
+        "description": "Inline editing cancelled. `detail` has `item`, `value` and `label`."
+      },
+      {
+        "name": "lm-edit-commit",
+        "type": "",
+        "default": "",
+        "description": "Inline editing committed. `detail` has `item`, `value` and `label`."
+      },
+      {
+        "name": "lm-edit-start",
+        "type": "",
+        "default": "",
+        "description": "Inline editing started. `detail` has `item`, `value` and `label`."
       }
     ],
     "slots": [
@@ -10411,7 +10447,7 @@ export const components: ComponentDoc[] = [
     "tagName": "lm-option",
     "name": "LmOption",
     "summary": "Rich selectable option with arbitrary content.",
-    "description": "A rich option for `lm-select`, `lm-list` and other listbox components.\n\nThe default slot accepts arbitrary content. The named slots are optional\nsemantic hints for the common media + label + description layout. Selection\nstate is managed by the parent component.",
+    "description": "A rich option for `lm-select`, `lm-list` and other listbox components.\n\nThe default slot accepts arbitrary content. The named slots are optional\nsemantic hints for the common media + label + description layout. The\n`actions` slot hosts per-row controls outside the semantic option subtree.\nSelection state is managed by the parent component.",
     "attributes": [
       {
         "name": "selected",
@@ -10428,13 +10464,38 @@ export const components: ComponentDoc[] = [
         "description": "Whether the option is selected. Managed by the parent listbox."
       }
     ],
-    "events": [],
+    "events": [
+      {
+        "name": "lm-edit-cancel",
+        "type": "",
+        "default": "",
+        "description": "Inline editing cancelled. `detail` has `item`, `value` and `label`."
+      },
+      {
+        "name": "lm-edit-commit",
+        "type": "",
+        "default": "",
+        "description": "Inline editing committed. `detail` has `item`, `value` and `label`."
+      },
+      {
+        "name": "lm-edit-start",
+        "type": "",
+        "default": "",
+        "description": "Inline editing started. `detail` has `item`, `value` and `label`."
+      }
+    ],
     "slots": [
       {
         "name": "",
         "type": "",
         "default": "",
         "description": "Arbitrary option content."
+      },
+      {
+        "name": "actions",
+        "type": "",
+        "default": "",
+        "description": "Optional row actions such as rename or delete buttons."
       },
       {
         "name": "description",
@@ -10457,6 +10518,12 @@ export const components: ComponentDoc[] = [
     ],
     "parts": [
       {
+        "name": "actions",
+        "type": "",
+        "default": "",
+        "description": "The row actions wrapper."
+      },
+      {
         "name": "base",
         "type": "",
         "default": "",
@@ -10467,6 +10534,18 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "The label and description wrapper."
+      },
+      {
+        "name": "editor",
+        "type": "",
+        "default": "",
+        "description": "The inline edit input."
+      },
+      {
+        "name": "item",
+        "type": "",
+        "default": "",
+        "description": "The semantic option surface."
       },
       {
         "name": "media",
@@ -17933,6 +18012,12 @@ export const components: ComponentDoc[] = [
     "description": "A hierarchical tree of `lm-tree-item` elements with roving focus, selection\nand lazy expansion.\n\nExpanding an item with `has-children` and no loaded children emits\n`lm-expand`; the host can then append child items.",
     "attributes": [
       {
+        "name": "editable",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables inline editing with F2."
+      },
+      {
         "name": "label",
         "type": "string",
         "default": "''",
@@ -17952,6 +18037,18 @@ export const components: ComponentDoc[] = [
       }
     ],
     "properties": [
+      {
+        "name": "editable",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables inline editing with F2."
+      },
+      {
+        "name": "editingValue",
+        "type": "string | null",
+        "default": "",
+        "description": "Value of the item currently being edited, or `null`."
+      },
       {
         "name": "label",
         "type": "string",
@@ -17985,6 +18082,24 @@ export const components: ComponentDoc[] = [
         "description": "Selection changed. `detail` has `value` and `values`."
       },
       {
+        "name": "lm-edit-cancel",
+        "type": "",
+        "default": "",
+        "description": "Inline editing cancelled. `detail` has `item`, `value` and `label`."
+      },
+      {
+        "name": "lm-edit-commit",
+        "type": "",
+        "default": "",
+        "description": "Inline editing committed. `detail` has `item`, `value` and `label`."
+      },
+      {
+        "name": "lm-edit-start",
+        "type": "",
+        "default": "",
+        "description": "Inline editing started. `detail` has `item`, `value` and `label`."
+      },
+      {
         "name": "lm-expand",
         "type": "",
         "default": "",
@@ -18013,7 +18128,7 @@ export const components: ComponentDoc[] = [
     "tagName": "lm-tree-item",
     "name": "LmTreeItem",
     "summary": "Tree node with expansion and selection.",
-    "description": "A node inside `lm-tree`.\n\nNested `lm-tree-item` elements go in the default slot. Use `has-children` for\nlazy nodes that have no children loaded yet.",
+    "description": "A node inside `lm-tree`.\n\nNested `lm-tree-item` elements go in the default slot. Use `has-children` for\nlazy nodes that have no children loaded yet. The `actions` slot hosts per-row\ncontrols outside the semantic treeitem subtree.",
     "attributes": [
       {
         "name": "expanded",
@@ -18062,6 +18177,24 @@ export const components: ComponentDoc[] = [
     ],
     "events": [
       {
+        "name": "lm-edit-cancel",
+        "type": "",
+        "default": "",
+        "description": "Inline editing cancelled. `detail` has `item`, `value` and `label`."
+      },
+      {
+        "name": "lm-edit-commit",
+        "type": "",
+        "default": "",
+        "description": "Inline editing committed. `detail` has `item`, `value` and `label`."
+      },
+      {
+        "name": "lm-edit-start",
+        "type": "",
+        "default": "",
+        "description": "Inline editing started. `detail` has `item`, `value` and `label`."
+      },
+      {
         "name": "lm-toggle",
         "type": "",
         "default": "",
@@ -18074,6 +18207,12 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "Nested `lm-tree-item` elements."
+      },
+      {
+        "name": "actions",
+        "type": "",
+        "default": "",
+        "description": "Optional row actions such as rename or delete buttons."
       },
       {
         "name": "label",
@@ -18090,10 +18229,34 @@ export const components: ComponentDoc[] = [
     ],
     "parts": [
       {
+        "name": "actions",
+        "type": "",
+        "default": "",
+        "description": "The row actions wrapper."
+      },
+      {
+        "name": "base",
+        "type": "",
+        "default": "",
+        "description": "The node row wrapper."
+      },
+      {
+        "name": "editor",
+        "type": "",
+        "default": "",
+        "description": "The inline edit input."
+      },
+      {
         "name": "group",
         "type": "",
         "default": "",
         "description": "Nested children group."
+      },
+      {
+        "name": "item",
+        "type": "",
+        "default": "",
+        "description": "The semantic treeitem surface."
       },
       {
         "name": "label",

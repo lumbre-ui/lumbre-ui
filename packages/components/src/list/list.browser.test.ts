@@ -9,6 +9,7 @@ import './list.js';
 import type { LmList } from './list.js';
 import type { LmOption } from '../option/option.js';
 import { listStyles } from './list.styles.js';
+import { optionStyles } from '../option/option.styles.js';
 
 function createList(): { list: LmList; items: LmOption[] } {
   const main = document.createElement('main');
@@ -23,6 +24,32 @@ function createList(): { list: LmList; items: LmOption[] } {
   main.append(list);
   document.body.append(main);
   return { list, items: [...list.querySelectorAll('lm-option')] };
+}
+
+function createEditableList(): { list: LmList; items: LmOption[] } {
+  const main = document.createElement('main');
+  const list = document.createElement('lm-list') as LmList;
+  list.label = 'Files';
+  list.selectionMode = 'single';
+  list.editable = true;
+  list.innerHTML = `
+    <lm-option value="a" label="Alpha">
+      <button slot="actions" type="button" aria-label="Rename Alpha">Rename</button>
+      <button slot="actions" type="button" aria-label="Delete Alpha">Delete</button>
+    </lm-option>
+    <lm-option value="b" label="Beta">
+      <button slot="actions" type="button" aria-label="Rename Beta">Rename</button>
+    </lm-option>
+    <lm-option value="c" label="Gamma" disabled></lm-option>
+  `;
+  main.append(list);
+  document.body.append(main);
+  return { list, items: [...list.querySelectorAll('lm-option')] };
+}
+
+async function settle(list: LmList, items: LmOption[]): Promise<void> {
+  await list.updateComplete;
+  await Promise.all(items.map((item) => item.updateComplete));
 }
 
 afterEach(() => {
@@ -92,5 +119,90 @@ describe('lm-list in the browser', () => {
     expect(styles).not.toContain('transition:');
     await expectAxeClean();
     await configureLumbreLocalization({ locale: 'en' });
+  });
+
+  it('exposes accessible row actions and inline editing across viewports', async () => {
+    const { list, items } = createEditableList();
+    await settle(list, items);
+
+    const action = items[0]?.querySelector<HTMLButtonElement>('button[slot="actions"]');
+    const semantic = items[0]?.shadowRoot?.querySelector<HTMLElement>('[data-lm-semantic]');
+    expect(action?.closest('[role="option"]')).toBeNull();
+    expect(semantic?.getAttribute('role')).toBe('option');
+
+    for (const viewport of ['desktop', 'tablet', 'mobile'] as const) {
+      setViewport(viewport);
+      await list.updateComplete;
+      await expectAxeClean();
+    }
+    setViewport('mobile');
+
+    action?.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(list.value).toBe('');
+    action?.click();
+    expect(list.value).toBe('');
+    expect(action?.getAttribute('aria-label')).toBe('Rename Alpha');
+
+    items[0]?.focus();
+    await userEvent.keyboard('{F2}');
+    await settle(list, items);
+    expect(list.editingValue).toBe('a');
+    const input = items[0]?.shadowRoot?.querySelector<HTMLInputElement>('[part~="editor"]');
+    expect(input).not.toBeNull();
+    await expectAxeClean();
+
+    if (!input) return;
+    input.value = 'Renamed';
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    input.dispatchEvent(new Event('compositionstart', { bubbles: true, composed: true }));
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true }),
+    );
+    await settle(list, items);
+    expect(list.editingValue).toBe('a');
+
+    input.dispatchEvent(new Event('compositionend', { bubbles: true, composed: true }));
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true }),
+    );
+    await settle(list, items);
+    expect(list.editingValue).toBeNull();
+    expect(document.activeElement).toBe(items[0]);
+    expect(list.value).toBe('');
+
+    list.select('a');
+    await settle(list, items);
+    expect(list.value).toBe('a');
+    expect(items[0]?.shadowRoot?.querySelector('[aria-selected="true"]')).not.toBeNull();
+
+    list.startEdit('a');
+    await settle(list, items);
+    const escapeInput = items[0]?.shadowRoot?.querySelector<HTMLInputElement>('[part~="editor"]');
+    escapeInput?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }),
+    );
+    await settle(list, items);
+    expect(list.editingValue).toBeNull();
+    expect(document.activeElement).toBe(items[0]);
+    expect(list.value).toBe('a');
+  });
+
+  it('keeps actions and editor aligned in RTL, forced colors and reduced motion', async () => {
+    document.documentElement.dir = 'rtl';
+    const { list, items } = createEditableList();
+    await settle(list, items);
+    list.startEdit('a');
+    await settle(list, items);
+
+    expect(list.matches(':dir(rtl)')).toBe(true);
+    expect(items[0]?.matches(':dir(rtl)')).toBe(true);
+    const styles = `${listStyles.cssText}\n${optionStyles.cssText}`;
+    expect(styles).toContain('forced-colors: active');
+    expect(styles).toContain('Highlight');
+    expect(styles).toContain('inset-inline');
+    expect(styles).not.toContain('animation:');
+    expect(styles).not.toContain('transition:');
+    await expectAxeClean();
   });
 });

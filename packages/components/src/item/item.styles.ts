@@ -4,7 +4,8 @@ import { css } from 'lit';
  * Shared row styles for selectable items.
  *
  * Components add their own tokens on top; the row contract is media + label +
- * description with selected, active and disabled states.
+ * description with selected, active and disabled states. Row actions live in a
+ * sibling slot outside the semantic option/treeitem surface.
  */
 export const itemRowStyles = css`
   :host {
@@ -34,11 +35,6 @@ export const itemRowStyles = css`
     background: var(--lm-item-bg-active, var(--lm-color-surface-sunken, #eceff4));
   }
 
-  :host(:focus-visible) {
-    outline: 2px solid var(--lm-color-focus, #4666e0);
-    outline-offset: -2px;
-  }
-
   .base {
     display: flex;
     align-items: center;
@@ -63,11 +59,66 @@ export const itemRowStyles = css`
     display: inline-flex;
   }
 
+  .field {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .item {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-inline-size: 0;
+    outline: none;
+  }
+
+  .field.editing .item {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .item:focus-visible {
+    outline: 2px solid var(--lm-color-focus, #4666e0);
+    outline-offset: -2px;
+  }
+
   .content {
     display: flex;
     flex: 1;
     flex-direction: column;
     min-inline-size: 0;
+  }
+
+  .actions {
+    display: none;
+    flex: none;
+    align-items: center;
+    gap: var(--lm-item-actions-gap, var(--lm-space-1, 0.25rem));
+  }
+
+  :host([has-actions]) .actions {
+    display: inline-flex;
+  }
+
+  .editor {
+    position: absolute;
+    inset-inline: 0;
+    inset-block: calc(var(--lm-space-2, 0.5rem) * -1);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    border: 1px solid var(--lm-color-focus, #4666e0);
+    border-radius: var(--lm-item-radius, var(--lm-radius-sm, 0.375rem));
+    background: var(--lm-color-surface-raised, #ffffff);
+    color: var(--lm-color-text, #16181d);
+    font: inherit;
+    padding-inline: var(--lm-space-2, 0.5rem);
+  }
+
+  .editor:focus-visible {
+    outline: 2px solid var(--lm-color-focus, #4666e0);
+    outline-offset: 1px;
   }
 
   ::slotted([slot='label']) {
@@ -92,6 +143,16 @@ export const itemRowStyles = css`
 
   @media (forced-colors: active) {
     ::slotted([slot='description']) {
+      color: CanvasText;
+    }
+
+    .item:focus-visible {
+      outline-color: Highlight;
+    }
+
+    .editor {
+      border-color: Highlight;
+      background: Canvas;
       color: CanvasText;
     }
   }

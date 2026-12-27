@@ -13,6 +13,7 @@ export interface ItemCollectionHost extends ReactiveControllerHost, HTMLElement 
 interface ItemLike extends HTMLElement {
   value?: string;
   label?: string;
+  text?: string;
   disabled?: boolean;
 }
 
@@ -126,6 +127,7 @@ export class ItemCollectionController implements ReactiveController {
       value: candidate.value,
       label:
         (typeof candidate.label === 'string' && candidate.label) ||
+        (typeof candidate.text === 'string' && candidate.text.trim()) ||
         candidate.textContent?.trim() ||
         candidate.value,
       disabled: candidate.disabled === true,

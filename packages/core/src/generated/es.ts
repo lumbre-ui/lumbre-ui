@@ -174,6 +174,7 @@
 'imagePreview.size': `Tamaño`,
 'imagePreview.unsafe': `Origen de imagen no compatible`,
 'input.invalid': `Valor no válido`,
+'item.edit': `Editar etiqueta`,
 'kanban.card.label': `Tarjeta`,
 'kanban.cardMoved': str`Movido: ${0} → ${1} (${2}/${3})`,
 'kanban.column.collapse': `Contraer columna`,

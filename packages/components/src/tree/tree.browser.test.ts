@@ -28,6 +28,41 @@ function createTree(): { tree: LmTree; root: LmTreeItem; file: LmTreeItem } {
   };
 }
 
+function createEditableTree(): {
+  tree: LmTree;
+  root: LmTreeItem;
+  child: LmTreeItem;
+  file: LmTreeItem;
+} {
+  const main = document.createElement('main');
+  const tree = document.createElement('lm-tree') as LmTree;
+  tree.label = 'Files';
+  tree.editable = true;
+  tree.innerHTML = `
+    <lm-tree-item value="src" label="src" expanded>
+      <button slot="actions" type="button" aria-label="Rename src">Rename</button>
+      <lm-tree-item value="index" label="index.ts"></lm-tree-item>
+    </lm-tree-item>
+    <lm-tree-item value="readme" label="README.md">
+      <button slot="actions" type="button" aria-label="Rename README.md">Rename</button>
+    </lm-tree-item>
+  `;
+  main.append(tree);
+  document.body.append(main);
+  return {
+    tree,
+    root: tree.querySelector('lm-tree-item') as LmTreeItem,
+    child: tree.querySelector('lm-tree-item lm-tree-item') as LmTreeItem,
+    file: [...tree.children][1] as LmTreeItem,
+  };
+}
+
+async function settle(tree: LmTree): Promise<void> {
+  const items = [...tree.querySelectorAll<LmTreeItem>('lm-tree-item')];
+  await tree.updateComplete;
+  await Promise.all(items.map((item) => item.updateComplete));
+}
+
 afterEach(() => {
   document.body.replaceChildren();
   document.documentElement.removeAttribute('data-lm-theme');
@@ -122,5 +157,92 @@ describe('lm-tree in the browser', () => {
     expect(styles).toContain('margin-inline-start');
     await expectAxeClean();
     await configureLumbreLocalization({ locale: 'en' });
+  });
+
+  it('exposes accessible row actions and inline editing across viewports', async () => {
+    const { tree, root, child, file } = createEditableTree();
+    await settle(tree);
+
+    const action = root.querySelector<HTMLButtonElement>('button[slot="actions"]');
+    const semantic = root.shadowRoot?.querySelector<HTMLElement>('[data-lm-semantic]');
+    expect(action?.closest('[role="treeitem"]')).toBeNull();
+    expect(semantic?.getAttribute('role')).toBe('treeitem');
+    await settle(tree);
+
+    for (const viewport of ['desktop', 'tablet', 'mobile'] as const) {
+      setViewport(viewport);
+      await tree.updateComplete;
+      await expectAxeClean();
+    }
+    setViewport('mobile');
+
+    action?.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(tree.value).toBe('');
+    action?.click();
+    expect(tree.value).toBe('');
+    expect(action?.getAttribute('aria-label')).toBe('Rename src');
+
+    root.focus();
+    await userEvent.keyboard('{F2}');
+    await settle(tree);
+    expect(tree.editingValue).toBe('src');
+    const input = root.shadowRoot?.querySelector<HTMLInputElement>('[part~="editor"]');
+    expect(input).not.toBeNull();
+    await expectAxeClean();
+
+    if (!input) return;
+    input.value = 'Source';
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+    input.dispatchEvent(new Event('compositionstart', { bubbles: true, composed: true }));
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true }),
+    );
+    await settle(tree);
+    expect(tree.editingValue).toBe('src');
+
+    input.dispatchEvent(new Event('compositionend', { bubbles: true, composed: true }));
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true }),
+    );
+    await settle(tree);
+    expect(tree.editingValue).toBeNull();
+    expect(document.activeElement).toBe(root);
+    expect(tree.value).toBe('');
+
+    tree.select('src');
+    await settle(tree);
+    expect(tree.value).toBe('src');
+    expect(child.selected).toBe(false);
+    expect(file.selected).toBe(false);
+
+    tree.startEdit('src');
+    await settle(tree);
+    const escapeInput = root.shadowRoot?.querySelector<HTMLInputElement>('[part~="editor"]');
+    escapeInput?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }),
+    );
+    await settle(tree);
+    expect(tree.editingValue).toBeNull();
+    expect(document.activeElement).toBe(root);
+    expect(tree.value).toBe('src');
+  });
+
+  it('keeps actions and editor aligned in RTL, forced colors and reduced motion', async () => {
+    document.documentElement.dir = 'rtl';
+    const { tree, root } = createEditableTree();
+    await settle(tree);
+    tree.startEdit('src');
+    await settle(tree);
+
+    expect(tree.matches(':dir(rtl)')).toBe(true);
+    expect(root.matches(':dir(rtl)')).toBe(true);
+    const styles = `${treeStyles.cssText}\n${treeItemStyles.cssText}`;
+    expect(styles).toContain('prefers-reduced-motion: reduce');
+    expect(styles).toContain('forced-colors: active');
+    expect(styles).toContain('Highlight');
+    expect(styles).toContain('CanvasText');
+    expect(styles).toContain('margin-inline-start');
+    await expectAxeClean();
   });
 });
