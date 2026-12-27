@@ -179,13 +179,14 @@ export class LumbreItemElement extends LumbreElement {
   }
 
   protected renderActions(): TemplateResult {
-    return html`<span part="actions" class="actions" role="group"
+    return html`<span part="actions" class="actions"
       ><slot name="actions" @slotchange=${this.handleActionsSlotChange}></slot
     ></span>`;
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
+    if (!this.hasAttribute('role')) this.setAttribute('role', 'group');
     this.syncActionsState();
   }
 
