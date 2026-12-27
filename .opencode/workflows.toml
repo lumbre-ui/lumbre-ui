@@ -8,12 +8,6 @@ wait_for_ci = true
 [modules.pr-maintainer]
 enabled = true
 
-[modules.baseline]
-enabled = true
-
-[modules.repo-auditor]
-enabled = true
-
 [modules.cleanup]
 enabled = true
 dry_run = false
@@ -22,18 +16,13 @@ worktrees = true
 history = true
 sessions = true
 session_ttl_days = 7
-auto_on_merge = true
 
 [policy]
 # Clean automated reviews are the approval source until a formal reviewer
 # workflow exists; the reviewed head must still have zero findings.
-mode = "auto"
-merge_method = "squash"
-delete_branch = true
 approval = "zero-findings"
-require_zero_findings = true
-require_threads_resolved = true
+require_draft = true
+require_threads = true
 require_checks = true
 allow_billing_failures = true
-allow_drafts = false
 max_review_rounds = 5

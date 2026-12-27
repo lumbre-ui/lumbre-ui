@@ -2,7 +2,15 @@ import { html, type TemplateResult } from 'lit';
 import { render } from '@lit-labs/ssr';
 import { collectResultSync } from '@lit-labs/ssr/lib/render-result.js';
 import { resetIdCounter } from '@lumbre-ui/core';
-import { SSR_FIXTURE_MANIFEST, type SsrFixtureManifest } from './ssr-fixture-manifest.js';
+import {
+  SCHEDULER_SSR_EVENTS,
+  SCHEDULER_SSR_RESOURCES,
+  SCHEDULER_SSR_SLOTS,
+  SSR_FIXTURE_MANIFEST,
+  type SsrFixtureManifest,
+} from './ssr-fixture-manifest.js';
+import { registerChartRenderer } from '../packages/components/src/chart/chart-renderer.js';
+import { candlestickChartRenderer } from '../packages/components/src/chart/renderers/finance/index.js';
 
 import '../packages/components/src/index.js';
 
@@ -62,6 +70,16 @@ const templates: Record<string, TemplateResult> = {
   drawer: html`<lm-drawer label="Filters" placement="end"><p>Body</p></lm-drawer>`,
   'empty-state': html`<lm-empty-state heading="Nothing here"></lm-empty-state>`,
   editor: html`<lm-editor label="Editor"><div slot="surface">Custom surface</div></lm-editor>`,
+  'financial-chart': html`<lm-financial-chart
+    label="ACME daily"
+    show-volume
+    show-hlc
+    .ohlc=${[
+      { x: 10, open: 100, high: 108, low: 98, close: 105, volume: 1200 },
+      { x: 20, open: 105, high: 106, low: 96, close: 99, volume: 900 },
+      { x: 30, open: 99, high: 112, low: 99, close: 110, volume: 1500 },
+    ]}
+  ></lm-financial-chart>`,
   'code-editor': html`<lm-code-editor
     .value=${'const answer = 42;'}
     language="typescript"
@@ -104,6 +122,13 @@ const templates: Record<string, TemplateResult> = {
     .value=${{ src: 'photo.png', alt: 'Team photo' }}
   ></lm-image-editor>`,
   input: html`<lm-input label="Name" name="name" value="Ada"></lm-input>`,
+  kanban: html`<lm-kanban label="Project board">
+    <lm-column value="todo" label="To do" collapsible>
+      <lm-card value="a" label="Alpha"><p>Alpha task</p></lm-card>
+      <lm-card value="b" label="Beta"><p>Beta task</p></lm-card>
+    </lm-column>
+    <lm-column value="done" label="Done" collapsed></lm-column>
+  </lm-kanban>`,
   keyboard: html`<lm-keyboard label="Keyboard"
     ><lm-keyboard-key value="a" label="A"></lm-keyboard-key
     ><lm-keyboard-key value="b" label="B"></lm-keyboard-key
@@ -146,6 +171,52 @@ const templates: Record<string, TemplateResult> = {
     ><lm-radio value="a">A</lm-radio><lm-radio value="b">B</lm-radio></lm-radio-group
   >`,
   'relative-time': html`<lm-relative-time date="2024-01-01T00:00:00Z"></lm-relative-time>`,
+  scheduler: html`<lm-scheduler
+    label="Schedule"
+    view="week"
+    date="2020-01-15"
+    time-zone="UTC"
+    locale="en-US"
+    interactive
+    cues
+    .resources=${SCHEDULER_SSR_RESOURCES}
+    .events=${SCHEDULER_SSR_EVENTS}
+    .slots=${SCHEDULER_SSR_SLOTS}
+  ></lm-scheduler>`,
+  'scheduler-event': html`<lm-scheduler-event
+    locale="en-US"
+    time-zone="UTC"
+    .event=${{
+      id: 'consultation',
+      title: 'Consultation',
+      start: '2020-01-15T09:00:00Z',
+      end: '2020-01-15T10:00:00Z',
+      resourceId: 'room-a',
+      status: 'confirmed',
+      tone: 'primary',
+    }}
+  ></lm-scheduler-event>`,
+  'scheduler-resource': html`<lm-scheduler-resource
+    .resource=${{
+      id: 'room-a',
+      title: 'Room A',
+      subtitle: 'Second floor',
+      tone: 'neutral',
+    }}
+    ><p>Lane content</p></lm-scheduler-resource
+  >`,
+  'scheduler-slot': html`<lm-scheduler-slot
+    locale="en-US"
+    time-zone="UTC"
+    .slot=${{
+      id: 'booking-1',
+      start: '2020-01-15T09:00:00Z',
+      end: '2020-01-15T09:30:00Z',
+      resourceId: 'room-a',
+      status: 'available',
+      title: 'Open booking',
+    }}
+  ></lm-scheduler-slot>`,
   scrollbar: html`<lm-scrollbar label="Log"><p>Entry</p></lm-scrollbar>`,
   select: html`<lm-select label="Plan" name="plan"
     ><option value="a">A</option>
@@ -227,8 +298,26 @@ export const SSR_FIXTURES: Record<string, SsrFixture> = Object.fromEntries(
   }),
 );
 
+/** OHLC data shared by the finance SSR fixture and its hydration test. */
+export const FINANCE_SSR_OHLC = [
+  { x: 10, open: 100, high: 108, low: 98, close: 105, volume: 1200 },
+  { x: 20, open: 105, high: 106, low: 96, close: 99, volume: 900 },
+  { x: 30, open: 99, high: 112, low: 99, close: 110, volume: 1500 },
+] as const;
+
+const FINANCE_FIXTURE = html`<lm-chart
+  type="candlestick"
+  label="ACME daily"
+  .ohlc=${FINANCE_SSR_OHLC}
+></lm-chart>`;
+
 /** Renders a named fixture to declarative-shadow-DOM HTML for hydration tests. */
 export function renderSsrFixture(name: string): string {
+  if (name === 'chart-finance') {
+    registerChartRenderer(candlestickChartRenderer);
+    resetIdCounter();
+    return collectResultSync(render(FINANCE_FIXTURE));
+  }
   const fixture = SSR_FIXTURES[name];
   if (!fixture) throw new Error(`Unknown SSR fixture: ${name}`);
   resetIdCounter();

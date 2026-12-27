@@ -65,4 +65,29 @@ describe('ReorderGesture', () => {
     expect(controller.dragging).toBe(false);
     controller.destroy();
   });
+  it('emits before/after move hooks and lets beforeMove cancel a reorder', () => {
+    const { host, items } = createList();
+    const onBeforeMove = vi.fn(() => true);
+    const onAfterMove = vi.fn();
+    const controller = new ReorderGesture(host, {
+      items: () => [...host.querySelectorAll<HTMLElement>('[data-name]')],
+      onBeforeMove,
+      onAfterMove,
+    });
+
+    controller.move(items[0]!, items[2]!, true);
+    expect([...host.children].map((item) => item.textContent)).toEqual(['b', 'c', 'a']);
+    expect(onBeforeMove).toHaveBeenCalledWith(
+      expect.objectContaining({ item: items[0], from: 0, to: 2 }),
+    );
+    expect(onAfterMove).toHaveBeenCalledWith(
+      expect.objectContaining({ item: items[0], from: 0, to: 2 }),
+    );
+
+    onBeforeMove.mockReturnValue(false);
+    controller.move(items[2]!, items[0]!, false);
+    expect([...host.children].map((item) => item.textContent)).toEqual(['b', 'c', 'a']);
+    expect(onAfterMove).toHaveBeenCalledTimes(1);
+    controller.destroy();
+  });
 });

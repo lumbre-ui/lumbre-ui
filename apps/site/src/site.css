@@ -46,6 +46,22 @@ body {
   font-size: var(--lm-text-sm-size);
 }
 
+.site-version {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding-inline: var(--lm-space-2);
+  border: 1px solid var(--lm-color-border);
+  border-radius: var(--lm-radius-full);
+  background: var(--lm-color-surface-sunken);
+  color: var(--lm-color-text-muted);
+  font-size: var(--lm-text-xs-size, 0.75rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--lm-weight-medium, 500);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
 .site-topbar nav {
   display: flex;
   align-items: center;

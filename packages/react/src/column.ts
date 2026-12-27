@@ -8,4 +8,8 @@ export const Column = createComponent({
   tagName: 'lm-column',
   elementClass: LmColumn,
   displayName: 'Column',
+  events: {
+    onLmColumnCollapseRequest: 'lm-column-collapse-request',
+    onLmColumnCollapse: 'lm-column-collapse',
+  },
 });

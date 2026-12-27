@@ -52,12 +52,17 @@ function interpolateMark(from: ChartMark, to: ChartMark, progress: number): Char
     };
   }
   if (from.kind === 'rect' && to.kind === 'rect') {
+    const radius =
+      from.radius === undefined || to.radius === undefined
+        ? to.radius
+        : lerp(from.radius, to.radius, progress);
     return {
       kind: 'rect',
       x: lerp(from.x, to.x, progress),
       y: lerp(from.y, to.y, progress),
       width: lerp(from.width, to.width, progress),
       height: lerp(from.height, to.height, progress),
+      ...(radius === undefined ? {} : { radius }),
       series: to.series,
       opacity: optionalNumber(from.opacity, to.opacity, progress),
       fill: to.fill ?? from.fill,

@@ -9,6 +9,7 @@ import { stripHtmlComments } from '@test-utils/ssr';
 import { SSR_FIXTURES } from '@test-utils/ssr-fixtures';
 import { registerChartRenderer, unregisterChartRenderer } from './chart/chart-renderer.js';
 import { lineChartRenderer } from './chart/renderers/xy/index.js';
+import { candlestickChartRenderer } from './chart/renderers/finance/index.js';
 
 const cases: Array<[tag: string, template: TemplateResult]> = Object.values(SSR_FIXTURES).map(
   ({ tag, template }) => [tag, template],
@@ -36,6 +37,48 @@ describe('SSR smoke test', () => {
     expect(second).toBe(first);
   });
 
+  it('renders scheduler resources, overlapping events, all-day rows and slots on the server', () => {
+    const fixture = SSR_FIXTURES.scheduler;
+    if (!fixture) throw new Error('Missing scheduler fixture');
+    const output = collectResultSync(render(fixture.template));
+    const text = stripHtmlComments(output);
+
+    expect(text).toContain('Morning consultation');
+    expect(text).toContain('Team stand-up');
+    expect(text).toContain('Conference');
+    expect(text).toContain('Room A');
+    expect(text).toContain('Room B');
+    expect(text).toContain('Available');
+    expect(text).toContain('data-event-id="consultation"');
+    expect(text).toContain('data-event-id="standup"');
+    expect(text).toContain('data-slot-id="booking-1"');
+    expect(text).toContain('part="resource"');
+    expect(text).toContain('data-lane-index="0"');
+    expect(text).not.toContain('undefined');
+  });
+
+  it('omits the current-time marker deterministically on the server until hydration', () => {
+    const today = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'UTC',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+    const template = html`<lm-scheduler
+      view="day"
+      date=${today}
+      time-zone="UTC"
+      show-current-time
+    ></lm-scheduler>`;
+    resetIdCounter();
+    const first = collectResultSync(render(template));
+    resetIdCounter();
+    const second = collectResultSync(render(template));
+
+    expect(second).toBe(first);
+    expect(first).not.toContain('part="now"');
+  });
+
   it('renders Markdown on the server', () => {
     const fixture = SSR_FIXTURES.markdown;
     if (!fixture) throw new Error('Missing markdown fixture');
@@ -61,6 +104,31 @@ describe('SSR smoke test', () => {
     expect(first).toContain('<path');
     expect(first).toContain('<table');
     expect(first).toContain('Alpha');
+  });
+
+  it('renders finance OHLC geometry deterministically on the server', () => {
+    registerChartRenderer(candlestickChartRenderer);
+    const template = html`<lm-chart
+      type="candlestick"
+      label="ACME daily"
+      .ohlc=${[
+        { x: 10, open: 100, high: 108, low: 98, close: 105, volume: 1200 },
+        { x: 20, open: 105, high: 106, low: 96, close: 99, volume: 900 },
+      ]}
+    ></lm-chart>`;
+    resetIdCounter();
+    const first = collectResultSync(render(template));
+    resetIdCounter();
+    const second = collectResultSync(render(template));
+    unregisterChartRenderer('candlestick');
+
+    expect(second).toBe(first);
+    expect(first).toContain('part="description"');
+    expect(first).toContain('Candlestick OHLC chart');
+    expect(first).toContain('<path');
+    expect(first).toContain('<table');
+    expect(first).toContain('Open');
+    expect(first).toContain('Volume');
   });
 
   it('renders the code editor value in the server markup', () => {

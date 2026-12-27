@@ -4,6 +4,8 @@ export const cardStyles = css`
   :host {
     display: block;
     box-sizing: border-box;
+    cursor: var(--lm-card-cursor, default);
+    outline: none;
 
     --lm-card-bg: var(--lm-color-surface, #ffffff);
     --lm-card-border: var(--lm-color-border, #dfe3ea);
@@ -21,6 +23,33 @@ export const cardStyles = css`
   :host([variant='filled']) {
     --lm-card-bg: var(--lm-color-surface-sunken, #eceff4);
     --lm-card-border: transparent;
+  }
+
+  :host([selected]) {
+    --lm-card-border: var(--lm-color-accent, #4666e0);
+  }
+
+  :host([dragging]) {
+    position: relative;
+    z-index: 20;
+    opacity: 0.9;
+    pointer-events: none;
+    cursor: grabbing;
+  }
+
+  :host([dragging]) .base {
+    box-shadow: var(--lm-shadow-md, 0 8px 24px rgb(16 24 40 / 0.18));
+  }
+
+  :host([disabled]) {
+    opacity: 0.55;
+    cursor: default;
+  }
+
+  :host(:focus-visible) {
+    outline: 2px solid var(--lm-color-focus, #4666e0);
+    outline-offset: 2px;
+    border-radius: var(--lm-card-radius);
   }
 
   .base {
@@ -58,6 +87,58 @@ export const cardStyles = css`
     padding-inline: var(--lm-card-padding);
   }
 
+  .header-row {
+    display: flex;
+    align-items: center;
+    gap: var(--lm-space-2, 0.5rem);
+    min-block-size: 1.25rem;
+    min-inline-size: 0;
+  }
+
+  .heading {
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .actions {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--lm-space-1, 0.25rem);
+    margin-inline-start: auto;
+  }
+
+  .drag-handle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--lm-color-text-muted, #5b6472);
+    cursor: grab;
+    opacity: 0.6;
+    touch-action: none;
+    user-select: none;
+  }
+
+  .drag-handle[hidden] {
+    display: none;
+  }
+
+  .drag-handle:hover {
+    opacity: 0.95;
+  }
+
+  .drag-handle svg {
+    display: block;
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  :host([disabled]) .drag-handle {
+    cursor: default;
+    opacity: 0.3;
+  }
+
   .body {
     padding: var(--lm-card-padding);
   }
@@ -85,6 +166,29 @@ export const cardStyles = css`
   @media (forced-colors: active) {
     .base {
       border-color: CanvasText;
+    }
+
+    :host([selected]) {
+      --lm-card-border: Highlight;
+    }
+
+    :host(:focus-visible) {
+      outline-color: Highlight;
+    }
+
+    :host([disabled]) {
+      color: GrayText;
+      opacity: 1;
+    }
+
+    :host([disabled]) .drag-handle {
+      color: GrayText;
+      opacity: 1;
+    }
+
+    :host([dragging]) .base {
+      border-color: Highlight;
+      box-shadow: none;
     }
 
     .footer {

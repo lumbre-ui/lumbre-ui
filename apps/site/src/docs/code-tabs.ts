@@ -36,6 +36,7 @@ export const TABBED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   'components/file-icon',
   'components/file-picker',
   'components/file-preview',
+  'components/financial-chart',
   'components/flag',
   'components/form',
   'components/format-bytes',
@@ -47,6 +48,7 @@ export const TABBED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   'components/image-editor',
   'components/image-preview',
   'components/input',
+  'components/kanban',
   'components/keyboard',
   'components/keyboard-key',
   'components/list',
@@ -69,6 +71,10 @@ export const TABBED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   'components/relative-time',
   'components/prompt',
   'components/row',
+  'components/scheduler',
+  'components/scheduler-event',
+  'components/scheduler-resource',
+  'components/scheduler-slot',
   'components/scrollbar',
   'components/select',
   'components/skeleton',
@@ -92,6 +98,16 @@ export const TABBED_PAGE_SLUGS: ReadonlySet<string> = new Set([
   'components/tree',
   'components/tree-item',
   'components/window',
+]);
+
+/**
+ * Component guides whose elements are still deferred to later phases. Their
+ * examples describe the target contract, so they stay HTML-only until the
+ * React and Vue wrappers exist.
+ */
+export const DEFERRED_PAGE_SLUGS: ReadonlySet<string> = new Set([
+  'components/roadmap',
+  'components/roadmap-item',
 ]);
 
 /** Returns true when a page has opted into framework code groups. */

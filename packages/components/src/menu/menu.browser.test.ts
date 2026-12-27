@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { expectAxeClean } from '@test-utils/axe';
 import '@lumbre-ui/tokens/tokens.css';
@@ -9,7 +9,7 @@ import './menu-item.js';
 import type { LmMenu } from './menu.js';
 import type { LmMenuItem } from './menu-item.js';
 
-function createMenu(): {
+function createMenu(presentation: 'popover' | 'sheet' = 'popover'): {
   menu: LmMenu;
   trigger: HTMLButtonElement;
   items: LmMenuItem[];
@@ -18,6 +18,7 @@ function createMenu(): {
 } {
   const main = document.createElement('main');
   const menu = document.createElement('lm-menu') as LmMenu;
+  menu.presentation = presentation;
   const trigger = document.createElement('button');
   trigger.slot = 'trigger';
   trigger.textContent = 'Menu';
@@ -45,7 +46,42 @@ function createMenu(): {
   return { menu, trigger, items: [profile, more], submenu, submenuItems: [settings, help] };
 }
 
+// Browser test files share one page and real pointer movement from another
+// file can hover items in this iframe. Keep menu interactions to this file's
+// synthetic pointer events and programmatic clicks.
+const IGNORED_POINTER_EVENTS = [
+  'pointerenter',
+  'pointerleave',
+  'pointermove',
+  'pointerdown',
+  'pointerup',
+  'pointerover',
+  'pointerout',
+  'mouseenter',
+  'mouseleave',
+  'mousemove',
+  'mousedown',
+  'mouseup',
+  'mouseover',
+  'mouseout',
+  'click',
+  'dblclick',
+] as const;
+
+function ignoreTrustedPointer(event: Event): void {
+  if (event.isTrusted) event.stopImmediatePropagation();
+}
+
+beforeEach(() => {
+  for (const type of IGNORED_POINTER_EVENTS) {
+    window.addEventListener(type, ignoreTrustedPointer, true);
+  }
+});
+
 afterEach(async () => {
+  for (const type of IGNORED_POINTER_EVENTS) {
+    window.removeEventListener(type, ignoreTrustedPointer, true);
+  }
   document.body.replaceChildren();
   document.documentElement.removeAttribute('data-lm-theme');
   document.documentElement.removeAttribute('dir');
@@ -54,7 +90,7 @@ afterEach(async () => {
 
 describe('lm-menu in the browser', () => {
   it('has no axe violations in light and dark themes while open', async () => {
-    const { menu, trigger } = createMenu();
+    const { menu, trigger } = createMenu('sheet');
     await menu.updateComplete;
     trigger.click();
     await menu.updateComplete;
@@ -91,7 +127,7 @@ ${menuItemStyles.cssText}`;
   });
 
   it('navigates inside the mobile sheet and returns with the back action', async () => {
-    const { menu, trigger, items, submenu, submenuItems } = createMenu();
+    const { menu, trigger, items, submenu, submenuItems } = createMenu('sheet');
     await menu.updateComplete;
     trigger.click();
     await menu.updateComplete;
@@ -126,7 +162,7 @@ ${menuItemStyles.cssText}`;
   });
 
   it('keeps the back row visible while scrolling a long nested view', async () => {
-    const { menu, trigger, items, submenu } = createMenu();
+    const { menu, trigger, items, submenu } = createMenu('sheet');
     for (let index = 0; index < 6; index += 1) {
       const extra = document.createElement('lm-menu-item');
       extra.textContent = `Extra ${index + 1}`;
@@ -230,6 +266,7 @@ ${menuItemStyles.cssText}`;
   it('positions a context menu at a point anchor and can move it', async () => {
     await page.viewport(900, 700);
     const menu = document.createElement('lm-menu') as LmMenu;
+    menu.presentation = 'popover';
     menu.innerHTML = '<lm-menu-item>Duplicate</lm-menu-item><lm-menu-item>Delete</lm-menu-item>';
     document.body.append(menu);
     await menu.updateComplete;
@@ -261,6 +298,7 @@ ${menuItemStyles.cssText}`;
 
     try {
       const menu = document.createElement('lm-menu') as LmMenu;
+      menu.presentation = 'popover';
       menu.innerHTML = '<lm-menu-item>Duplicate</lm-menu-item><lm-menu-item>Delete</lm-menu-item>';
       document.body.append(menu);
       await menu.updateComplete;

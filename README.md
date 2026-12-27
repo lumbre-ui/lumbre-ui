@@ -7,7 +7,7 @@
 
 Conjunto propio de Web Components basados en [Lit](https://lit.dev).
 
-**Estado:** `0.1.1` publicado en npm con OIDC y provenance y repositorio público. Los 86 componentes tienen el DoD manual cerrado y la documentación integrada en `/docs`; antes de `1.0.0` quedan la validación con apps piloto, la revisión nativa del catálogo español y la congelación de API. `lm-combobox` se descartó a favor de `lm-select` o de la composición `lm-input` + `lm-popover` + `lm-list`. `main` está protegida y CI, Dependabot, secret scanning y CodeQL están activos.
+**Estado:** `0.2.0` publicado en npm con OIDC y provenance y repositorio público. Los 86 componentes tienen el DoD manual cerrado y la documentación integrada en `/docs`; antes de `1.0.0` quedan la validación con apps piloto, la revisión nativa del catálogo español y la congelación de API. `lm-combobox` se descartó a favor de `lm-select` o de la composición `lm-input` + `lm-popover` + `lm-list`. `main` está protegida y CI, Dependabot, secret scanning y CodeQL están activos.
 
 - Paquetes previstos: `@lumbre-ui/*`
 - Homepage: [lumbre-ui.github.io/lumbre-ui](https://lumbre-ui.github.io/lumbre-ui/)

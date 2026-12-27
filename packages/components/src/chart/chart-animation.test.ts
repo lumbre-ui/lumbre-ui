@@ -3,16 +3,19 @@ import { interpolateMarks } from './chart-animation.js';
 import type { ChartMark } from './chart-renderer.js';
 
 describe('chart animation', () => {
-  it('interpolates rect geometry and opacity', () => {
+  it('interpolates rect geometry, radius and opacity', () => {
     const from: ChartMark[] = [
-      { kind: 'rect', x: 0, y: 10, width: 20, height: 30, series: 0, opacity: 0.2 },
+      { kind: 'rect', x: 0, y: 10, width: 20, height: 30, radius: 2, series: 0, opacity: 0.2 },
     ];
     const to: ChartMark[] = [
-      { kind: 'rect', x: 10, y: 20, width: 40, height: 50, series: 0, opacity: 1 },
+      { kind: 'rect', x: 10, y: 20, width: 40, height: 50, radius: 6, series: 0, opacity: 1 },
     ];
     const [rect] = interpolateMarks(from, to, 0.5) ?? [];
     expect(rect).toMatchObject({ kind: 'rect', x: 5, y: 15, width: 30, height: 40 });
-    if (rect?.kind === 'rect') expect(rect.opacity).toBeCloseTo(0.6);
+    if (rect?.kind === 'rect') {
+      expect(rect.opacity).toBeCloseTo(0.6);
+      expect(rect.radius).toBe(4);
+    }
   });
 
   it('interpolates path coordinates with the same structure', () => {

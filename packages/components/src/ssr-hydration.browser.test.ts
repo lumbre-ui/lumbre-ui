@@ -7,8 +7,11 @@ import { resetViewport } from '@test-utils/viewport';
 import { SSR_FIXTURE_MANIFEST } from '@test-utils/ssr-fixture-manifest';
 import type { LmButton } from './button/button.js';
 import type { LmInput } from './input/input.js';
+import type { LmScheduler } from './scheduler/scheduler.js';
 import type { LmSelect } from './select/select.js';
 import type { LmTreeItem } from './tree/tree-item.js';
+import { registerChartRenderer, unregisterChartRenderer } from './chart/chart-renderer.js';
+import { candlestickChartRenderer } from './chart/renderers/finance/index.js';
 
 const supportsDeclarativeShadowDom = typeof document.body.setHTMLUnsafe === 'function';
 
@@ -87,6 +90,57 @@ describe.skipIf(!supportsDeclarativeShadowDom)('SSR hydration in the browser', (
       expect(element.shadowRoot).not.toBeNull();
     },
   );
+
+  it('hydrates scheduler data and interactive controls without replacing server nodes', async () => {
+    const scheduler = (await hydrateFixture('scheduler', 'base')) as LmScheduler;
+    expect(scheduler.resources).toHaveLength(2);
+    expect(scheduler.events).toHaveLength(3);
+    expect(scheduler.slots).toHaveLength(1);
+    expect(scheduler.interactive).toBe(true);
+    expect(scheduler.cues).toBe(true);
+    expect(
+      scheduler.shadowRoot?.querySelectorAll('lm-scheduler-event[data-event-id]').length,
+    ).toBeGreaterThanOrEqual(3);
+    expect(
+      scheduler.shadowRoot?.querySelector('lm-scheduler-resource[data-resource-id]'),
+    ).not.toBeNull();
+    expect(scheduler.shadowRoot?.querySelector('lm-scheduler-slot[data-slot-id]')).not.toBeNull();
+    expect(scheduler.shadowRoot?.querySelector('[role="status"]')).not.toBeNull();
+  });
+
+  it('hydrates a server-rendered finance chart without replacing its marks', async () => {
+    const markup = await serverFixture('chart-finance');
+    resetIdCounter();
+    document.documentElement.setAttribute('data-viewport', 'desktop');
+    document.body.setHTMLUnsafe(markup);
+    const element = document.body.querySelector<HTMLElement>(':scope > lm-chart');
+    expect(element).not.toBeNull();
+    if (!element) return;
+    (element as unknown as Record<string, unknown>).ohlc = [
+      { x: 10, open: 100, high: 108, low: 98, close: 105, volume: 1200 },
+      { x: 20, open: 105, high: 106, low: 96, close: 99, volume: 900 },
+      { x: 30, open: 99, high: 112, low: 99, close: 110, volume: 1500 },
+    ];
+    const shadow = element.shadowRoot;
+    expect(shadow).not.toBeNull();
+    if (!shadow) return;
+    const mark = shadow.querySelector('path[part="mark"]');
+    expect(mark).not.toBeNull();
+    mark?.setAttribute('data-server-node', 'true');
+    const rootCount = shadow.childNodes.length;
+    registerChartRenderer(candlestickChartRenderer);
+    try {
+      await import('./chart/index.js');
+      await (element as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete;
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      expect(shadow.childNodes.length).toBe(rootCount);
+      const hydrated = shadow.querySelector('path[part="mark"]');
+      expect(hydrated?.getAttribute('data-server-node')).toBe('true');
+      expect(hydrated?.getAttribute('d')).toBe(mark?.getAttribute('d'));
+    } finally {
+      unregisterChartRenderer('candlestick');
+    }
+  });
 
   it('hydrates form values without moving focus', async () => {
     const outside = document.createElement('button');

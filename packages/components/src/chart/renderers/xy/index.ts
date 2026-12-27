@@ -153,9 +153,10 @@ function barGeometry(context: ChartRenderContext): {
   const boxes: Array<ChartHit & { width: number; height: number }> = [];
   if (!x || !y) return { marks, boxes };
   const categorical = isCategorical(spec);
+  const horizontal = categorical && spec.orientation === 'horizontal';
   const stacked = (spec.stack ?? 'none') !== 'none';
   const seriesCount = spec.series.length;
-  let slot = x.bandwidth ?? 0;
+  let slot = horizontal ? (y.bandwidth ?? 0) : (x.bandwidth ?? 0);
   if (!categorical) {
     const positions = [
       ...new Set(
@@ -176,6 +177,35 @@ function barGeometry(context: ChartRenderContext): {
 
   spec.series.forEach((_, seriesIndex) => {
     stackPoints(spec, seriesIndex).forEach((point, index) => {
+      if (horizontal) {
+        const center = y.map(point.x) + (y.bandwidth ?? 0) / 2;
+        const start = stacked
+          ? center - barWidth / 2
+          : center - groupWidth / 2 + seriesIndex * barWidth;
+        const valueX = x.map(point.y);
+        const baseX = x.map(point.y0);
+        const left = Math.min(valueX, baseX);
+        const width = Math.abs(valueX - baseX);
+        boxes.push({
+          series: seriesIndex,
+          index,
+          dataX: point.x,
+          value: rawValue(spec, seriesIndex, index),
+          x: left,
+          y: start,
+          width,
+          height: barWidth,
+        });
+        marks.push({
+          kind: 'rect',
+          x: round(left),
+          y: round(start),
+          width: round(width),
+          height: round(barWidth),
+          series: seriesIndex,
+        });
+        return;
+      }
       const center = categorical ? x.map(point.x) + (x.bandwidth ?? 0) / 2 : x.map(point.x);
       const start = stacked
         ? center - barWidth / 2
