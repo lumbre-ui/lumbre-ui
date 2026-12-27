@@ -248,7 +248,13 @@
   {
     "name": "lm-markdown",
     "path": "packages/components/dist/markdown/index.js",
-    "limit": "10 kB",
+    "limit": "12 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
+    "name": "lm-markdown/mermaid",
+    "path": "packages/components/dist/markdown/mermaid/index.js",
+    "limit": "6 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {

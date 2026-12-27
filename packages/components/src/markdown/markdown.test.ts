@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { MarkdownParser } from './ast.js';
+import {
+  getMarkdownDiagramRenderers,
+  registerMarkdownDiagramRenderer,
+  resolveMarkdownDiagramRenderer,
+  unregisterMarkdownDiagramRenderer,
+  type MarkdownDiagramRenderer,
+} from './diagram-renderer.js';
 import { LmMarkdown } from './markdown.js';
+import { mermaidRenderer } from './mermaid.js';
 
 function createMarkdown(options: Partial<LmMarkdown> = {}): LmMarkdown {
   const markdown = document.createElement('lm-markdown') as LmMarkdown;
@@ -146,5 +154,153 @@ describe('lm-markdown', () => {
     await markdown.updateComplete;
 
     expect(shadow(markdown).querySelector('[part~="content"]')?.textContent?.trim()).toBe('');
+  });
+
+  it('keeps a mermaid fence as code until a renderer is registered', async () => {
+    const source = '```mermaid\nflowchart TD\n  A[Start] --> B[Done]\n```';
+    const markdown = createMarkdown({ markdown: source });
+    await markdown.updateComplete;
+
+    expect(shadow(markdown).querySelector('lm-code')?.getAttribute('language')).toBe('mermaid');
+    expect(shadow(markdown).querySelector('figure[part~="diagram"]')).toBeNull();
+
+    const dispose = registerMarkdownDiagramRenderer(mermaidRenderer);
+    try {
+      await markdown.updateComplete;
+      const figure = shadow(markdown).querySelector('figure[part~="diagram"]');
+      expect(figure).not.toBeNull();
+      expect(figure?.getAttribute('data-diagram')).toBe('mermaid');
+      expect(shadow(markdown).querySelector('lm-code')).toBeNull();
+      expect(figure?.querySelector('svg')?.getAttribute('role')).toBe('img');
+      expect(figure?.querySelector('title')?.textContent).toBe('Mermaid flowchart');
+      expect(figure?.querySelector('desc')?.textContent).toContain('Start');
+      expect(figure?.textContent).toContain('Done');
+    } finally {
+      dispose();
+    }
+    await markdown.updateComplete;
+    expect(shadow(markdown).querySelector('figure[part~="diagram"]')).toBeNull();
+    expect(shadow(markdown).querySelector('lm-code')).not.toBeNull();
+  });
+
+  it('sanitizes SVG returned by a custom diagram renderer', async () => {
+    const renderer: MarkdownDiagramRenderer = {
+      id: 'unsafe',
+      languages: ['diagram'],
+      render: () => ({
+        svg: [
+          '<svg viewBox="0 0 10 10" role="img" aria-label="Safe" onload="alert(1)">',
+          '<title>Safe</title><desc>Sanitized</desc>',
+          '<script>alert(1)</script>',
+          '<rect width="10" height="10" onclick="alert(1)" style="fill:red" fill="url(https://evil.example/x)"/>',
+          '<image href="https://evil.example/x.png"/>',
+          '<foreignObject><div>bad</div></foreignObject>',
+          '</svg>',
+        ].join(''),
+      }),
+    };
+    const dispose = registerMarkdownDiagramRenderer(renderer);
+    try {
+      const markdown = createMarkdown({ markdown: '```diagram\ncontent\n```' });
+      await markdown.updateComplete;
+      const svg = shadow(markdown).querySelector('figure[part~="diagram"] svg');
+      expect(svg).not.toBeNull();
+      expect(svg?.getAttribute('role')).toBe('img');
+      expect(svg?.querySelector('title')?.textContent).toBe('Safe');
+      expect(svg?.querySelector('desc')?.textContent).toBe('Sanitized');
+      expect(svg?.querySelector('script')).toBeNull();
+      expect(svg?.querySelector('image')).toBeNull();
+      expect(svg?.querySelector('foreignObject')).toBeNull();
+      const rect = svg?.querySelector('rect');
+      expect(rect?.getAttribute('onload')).toBeNull();
+      expect(rect?.getAttribute('onclick')).toBeNull();
+      expect(rect?.getAttribute('style')).toBeNull();
+      expect(rect?.getAttribute('fill')).toBeNull();
+    } finally {
+      dispose();
+    }
+  });
+
+  it('falls back to code when a diagram renderer returns null, throws or has no SVG', async () => {
+    const renderers: MarkdownDiagramRenderer[] = [
+      { id: 'broken-null', languages: ['broken'], render: () => null },
+      { id: 'broken-empty', languages: ['broken'], render: () => ({ svg: '' }) },
+      {
+        id: 'broken-throw',
+        languages: ['broken'],
+        render: () => {
+          throw new Error('boom');
+        },
+      },
+    ];
+    for (const renderer of renderers) {
+      const dispose = registerMarkdownDiagramRenderer(renderer);
+      try {
+        const markdown = createMarkdown({ markdown: '```broken\nsource\n```' });
+        await markdown.updateComplete;
+        expect(shadow(markdown).querySelector('figure[part~="diagram"]')).toBeNull();
+        expect(shadow(markdown).querySelector('lm-code')?.getAttribute('language')).toBe(
+          'broken',
+        );
+      } finally {
+        dispose();
+      }
+    }
+  });
+
+  it('resolves diagram renderers by language and instance precedence', async () => {
+    const globalRenderer: MarkdownDiagramRenderer = {
+      id: 'global-diagram',
+      languages: ['demo'],
+      priority: 1,
+      render: () => ({ svg: '<svg><title>Global</title></svg>' }),
+    };
+    const instanceRenderer: MarkdownDiagramRenderer = {
+      id: 'instance-diagram',
+      languages: ['demo'],
+      priority: 5,
+      render: () => ({ svg: '<svg><title>Instance</title></svg>' }),
+    };
+    const dispose = registerMarkdownDiagramRenderer(globalRenderer);
+    try {
+      expect(getMarkdownDiagramRenderers().map((renderer) => renderer.id)).toContain(
+        'global-diagram',
+      );
+      expect(resolveMarkdownDiagramRenderer('DEMO')?.id).toBe('global-diagram');
+      expect(resolveMarkdownDiagramRenderer('DEMO', [instanceRenderer])?.id).toBe(
+        'instance-diagram',
+      );
+
+      const markdown = createMarkdown({
+        markdown: '```demo\ncontent\n```',
+        diagramRenderers: [instanceRenderer],
+      });
+      await markdown.updateComplete;
+      expect(shadow(markdown).querySelector('title')?.textContent).toBe('Instance');
+      expect(unregisterMarkdownDiagramRenderer('global-diagram')).toBe(true);
+      expect(unregisterMarkdownDiagramRenderer('global-diagram')).toBe(false);
+    } finally {
+      dispose();
+    }
+  });
+
+  it('renders diagrams inside nested blocks and custom parser output', async () => {
+    const parser: MarkdownParser = {
+      id: 'diagram-parser',
+      parse: () => [
+        {
+          type: 'blockquote',
+          children: [{ type: 'code', language: 'mermaid', value: 'flowchart LR\n A-->B' }],
+        },
+      ],
+    };
+    const dispose = registerMarkdownDiagramRenderer(mermaidRenderer);
+    try {
+      const markdown = createMarkdown({ markdown: 'ignored', parser });
+      await markdown.updateComplete;
+      expect(shadow(markdown).querySelector('blockquote figure[part~="diagram"] svg')).not.toBeNull();
+    } finally {
+      dispose();
+    }
   });
 });

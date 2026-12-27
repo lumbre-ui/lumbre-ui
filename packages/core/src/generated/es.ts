@@ -197,6 +197,7 @@
 'map.unsupported': `Asigna un adaptador de mapa para mostrar el mapa.`,
 'map.zoomIn': `Acercar`,
 'map.zoomOut': `Alejar`,
+'markdown.mermaid.title': `Diagrama de flujo Mermaid`,
 'media.captions': `Subtítulos`,
 'media.captionsOff': `Subtítulos desactivados`,
 'media.chapters': `Capítulos`,

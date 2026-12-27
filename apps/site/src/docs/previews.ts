@@ -495,11 +495,17 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
   },
   markdown: {
     markup: `<lm-markdown label="Readme" style="max-inline-size: 44rem"></lm-markdown>`,
-    load: entries.markdown,
+    load: async () => {
+      await entries.markdown();
+      const { registerMarkdownDiagramRenderer } = await import('@lumbre-ui/components/markdown');
+      const { mermaidRenderer } = await import('@lumbre-ui/components/markdown/mermaid');
+      registerMarkdownDiagramRenderer(mermaidRenderer);
+    },
     setup: (root) => {
       const markdown = root.querySelector<LmMarkdown>('lm-markdown');
       if (markdown) {
-        markdown.markdown = '# Release notes\n\n- Faster previews\n- **Safe** links and images';
+        markdown.markdown =
+          '# Release notes\n\n- Faster previews\n- **Safe** links and images\n\n```mermaid\nflowchart LR\n  Draft --> Review --> Ship\n```';
       }
     },
   },

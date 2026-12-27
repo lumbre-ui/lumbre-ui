@@ -233,4 +233,14 @@ export const MARKDOWN_SAMPLES = {
     '',
     '![Unsafe image](data:image/png;base64,aaaa)',
   ].join('\n'),
+  mermaid: [
+    '## Mermaid flowchart',
+    '',
+    '```mermaid',
+    'flowchart TD',
+    '  A[Write] --> B{Review}',
+    '  B -->|Approve| C[Publish]',
+    '  B -->|Changes| A',
+    '```',
+  ].join('\n'),
 } as const;

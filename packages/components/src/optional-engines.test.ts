@@ -80,6 +80,13 @@ const SURFACES = [
       'chart/renderers/finance',
     ],
   },
+  {
+    name: 'markdown diagram renderers',
+    entry: 'markdown/index.ts',
+    module: 'markdown/mermaid/index.ts',
+    forbidden: ['/mermaid/'],
+    subpaths: ['markdown/mermaid'],
+  },
 ] as const;
 
 describe('optional engine packaging', () => {
@@ -94,6 +101,7 @@ describe('optional engine packaging', () => {
       'media-player/dash',
       'map/maplibre',
       'chart/renderers',
+      'markdown/mermaid',
     ]) {
       expect(aggregate, `${fragment} must not be imported by src/index.ts`).not.toContain(fragment);
     }
@@ -110,7 +118,7 @@ describe('optional engine packaging', () => {
     const source = read(module);
     expect(source).not.toMatch(/^register[A-Z]\w*\(/m);
     expect(source).not.toMatch(
-      /^\s*register(?:CodeHighlighter|ChartRenderer|FilePreviewRenderer)\(/m,
+      /^\s*register(?:CodeHighlighter|ChartRenderer|FilePreviewRenderer|MarkdownDiagramRenderer)\(/m,
     );
   });
 
@@ -143,6 +151,7 @@ describe('optional engine packaging', () => {
       'media-player/hls',
       'media-player/dash',
       'map/maplibre',
+      'markdown/mermaid',
     ]) {
       expect(pkg.sideEffects.some((entry) => entry.includes(subpath))).toBe(false);
     }

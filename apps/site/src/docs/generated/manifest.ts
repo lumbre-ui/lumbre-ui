@@ -9543,8 +9543,8 @@ export const components: ComponentDoc[] = [
   {
     "tagName": "lm-markdown",
     "name": "LmMarkdown",
-    "summary": "Safe Markdown preview with a pluggable parser.",
-    "description": "A safe Markdown preview rendered from a neutral AST.\n\nL1 supports paragraphs, ATX headings, fenced code, nested blockquotes,\nordered and unordered lists, thematic breaks, inline code, emphasis, links,\nimages, autolinks, entities and hard/soft breaks. Raw HTML is rendered as\ntext; links and images use a protocol allowlist. Fenced code uses `lm-code`.\nSet `parser` to replace the built-in L1 parser with another AST producer.",
+    "summary": "Safe Markdown preview with a pluggable parser and diagram renderers.",
+    "description": "A safe Markdown preview rendered from a neutral AST.\n\nL1 supports paragraphs, ATX headings, fenced code, nested blockquotes,\nordered and unordered lists, thematic breaks, inline code, emphasis, links,\nimages, autolinks, entities and hard/soft breaks. Raw HTML is rendered as\ntext; links and images use a protocol allowlist. Fenced code uses `lm-code`\nunless a registered diagram renderer handles its language. Set `parser` to\nreplace the built-in L1 parser with another AST producer.",
     "attributes": [
       {
         "name": "label",
@@ -9560,6 +9560,12 @@ export const components: ComponentDoc[] = [
       }
     ],
     "properties": [
+      {
+        "name": "diagramRenderers",
+        "type": "readonly MarkdownDiagramRenderer[]",
+        "default": "[]",
+        "description": "Diagram renderers for fenced diagram languages; tried before the global registry."
+      },
       {
         "name": "label",
         "type": "string",
@@ -9608,6 +9614,12 @@ export const components: ComponentDoc[] = [
         "description": "The rendered document."
       },
       {
+        "name": "diagram",
+        "type": "",
+        "default": "",
+        "description": "A fenced diagram rendered by a registered diagram renderer."
+      },
+      {
         "name": "fallback",
         "type": "",
         "default": "",
@@ -9626,6 +9638,30 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "Inline and fenced code background."
+      },
+      {
+        "name": "--lm-markdown-diagram-accent",
+        "type": "",
+        "default": "",
+        "description": "Diagram node outline color."
+      },
+      {
+        "name": "--lm-markdown-diagram-bg",
+        "type": "",
+        "default": "",
+        "description": "Diagram surface background."
+      },
+      {
+        "name": "--lm-markdown-diagram-border",
+        "type": "",
+        "default": "",
+        "description": "Diagram border color."
+      },
+      {
+        "name": "--lm-markdown-diagram-fg",
+        "type": "",
+        "default": "",
+        "description": "Diagram label color."
       },
       {
         "name": "--lm-markdown-gap",

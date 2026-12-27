@@ -157,6 +157,9 @@ export default defineConfig({
         'keyboard/index': fileURLToPath(new URL('./src/keyboard/index.ts', import.meta.url)),
         'list/index': fileURLToPath(new URL('./src/list/index.ts', import.meta.url)),
         'markdown/index': fileURLToPath(new URL('./src/markdown/index.ts', import.meta.url)),
+        'markdown/mermaid/index': fileURLToPath(
+          new URL('./src/markdown/mermaid/index.ts', import.meta.url),
+        ),
         'media-player/index': fileURLToPath(
           new URL('./src/media-player/index.ts', import.meta.url),
         ),

@@ -372,6 +372,10 @@
       "types": "./dist/markdown/index.d.ts",
       "import": "./dist/markdown/index.js"
     },
+    "./markdown/mermaid": {
+      "types": "./dist/markdown/mermaid/index.d.ts",
+      "import": "./dist/markdown/mermaid/index.js"
+    },
     "./media-player": {
       "types": "./dist/media-player/index.d.ts",
       "import": "./dist/media-player/index.js"

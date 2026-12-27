@@ -70,6 +70,8 @@ L3 is additive and explicitly **not CommonMark**:
 - Heading IDs and anchors.
 - Callouts rendered with `lm-alert`.
 - Fence metadata such as a filename or highlighted line ranges.
+- Opt-in Mermaid flowchart diagrams for fenced `mermaid` blocks; without a
+  registered diagram renderer the fence stays L1 code.
 - Link interception through a pure `lm-navigate` event.
 
 L3 must be disabled when running L2 conformance. The public component keeps the
@@ -88,6 +90,9 @@ extensions disabled.
 - The component does not add `target` or `rel`; consumers keep control of
   navigation.
 - Images are URLs. The browser loads them; the component does not fetch them.
+- Diagram SVG produced by an opt-in renderer is sanitized with the shared
+  element and attribute allowlist before rendering; scripts, inline events,
+  inline styles and external resources are removed.
 
 ## Parser contract
 
