@@ -252,6 +252,12 @@
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
+    "name": "lm-markdown/mermaid",
+    "path": "packages/components/dist/markdown/mermaid/index.js",
+    "limit": "6 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
     "name": "lm-editor",
     "path": "packages/components/dist/editor/index.js",
     "limit": "4 kB",

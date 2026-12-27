@@ -15,6 +15,14 @@ describe('SVG sanitizer', () => {
     expect(clean).toContain('<text x="10" y="20" font-size="12">Hello</text>');
     expect(clean).toContain('<use href="#g"/>');
     expect(clean).toContain('<linearGradient id="g">');
+
+    const accessible = sanitizeSvgMarkup(
+      '<svg role="img" aria-label="Chart"><title>Title</title><desc>Description</desc></svg>',
+    );
+    expect(accessible).toContain('role="img"');
+    expect(accessible).toContain('aria-label="Chart"');
+    expect(accessible).toContain('<title>Title</title>');
+    expect(accessible).toContain('<desc>Description</desc>');
   });
 
   it('removes active content, event handlers, styles and external references', () => {
@@ -42,10 +50,13 @@ describe('SVG sanitizer', () => {
     expect(clean).toContain('<rect width="5" height="5"/>');
   });
 
-  it('handles comments, unclosed tags, empty input and data URLs', () => {
+  it('handles comments, CDATA, unclosed tags, empty input and data URLs', () => {
     expect(sanitizeSvgMarkup('')).toBe('');
     expect(sanitizeSvgMarkup('<svg><!-- comment --><rect/></svg>')).toBe('<svg><rect/></svg>');
     expect(sanitizeSvgMarkup('<svg><script><rect/></svg>')).toBe('<svg>');
+    const cdata = sanitizeSvgMarkup('<svg><text><![CDATA[<script>alert(1)</script>]]></text></svg>');
+    expect(cdata).not.toContain('<script');
+    expect(cdata).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     expect(svgDataUrl('<svg/>')).toBe('data:image/svg+xml;charset=utf-8,%3Csvg%2F%3E');
   });
 });

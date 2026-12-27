@@ -73,15 +73,52 @@ The renderer uses the `readText()` limit of `lm-file-preview`, so large files
 are truncated before parsing. It is opt-in; importing `lm-markdown` alone does
 not change the built-in text preview.
 
+### Opt-in Mermaid flowcharts
+
+Fenced blocks stay `lm-code` by default. Register the Mermaid diagram renderer
+to render ` ```mermaid ` flowcharts as SVG diagrams; unregistered fences and
+unsupported Mermaid diagram types keep the code fallback:
+
+```ts
+import '@lumbre-ui/components/markdown';
+import { registerMarkdownDiagramRenderer } from '@lumbre-ui/components/markdown';
+import { mermaidRenderer } from '@lumbre-ui/components/markdown/mermaid';
+
+registerMarkdownDiagramRenderer(mermaidRenderer);
+```
+
+```html
+<lm-markdown label="Release flow"></lm-markdown>
+<script type="module">
+  document.querySelector('lm-markdown').markdown = `\`\`\`mermaid
+flowchart TD
+  A[Draft] --> B{Review}
+  B -->|Approve| C[Publish]
+  B -->|Changes| A
+\`\`\``;
+</script>
+```
+
+The built-in renderer parses Mermaid flowcharts (`flowchart`/`graph` in
+`TD`, `TB`, `BT`, `RL` and `LR` directions), nodes, shapes, edges, link labels,
+comments, frontmatter and accessibility metadata (`accTitle`/`accDescr`).
+Subgraphs are ignored while their nodes and edges still render. Unsupported
+diagram types fall back to `lm-code`.
+
+The `mermaid` subpath owns its parser and SVG generator, with its own size
+budget. Registering it never changes the `lm-markdown` element entry in the
+aggregate.
+
 ## API
 
 ### Attributes and properties
 
-| Attribute  | Property   | Type             | Default     | Description                    |
-| ---------- | ---------- | ---------------- | ----------- | ------------------------------ |
-| `markdown` | `markdown` | `string`         | `""`        | Markdown source                |
-| —          | `parser`   | `MarkdownParser` | built-in L1 | Parser override                |
-| `label`    | `label`    | `string`         | `""`        | Accessible name for the region |
+| Attribute  | Property           | Type                        | Default     | Description                                                  |
+| ---------- | ------------------ | --------------------------- | ----------- | ------------------------------------------------------------ |
+| `markdown` | `markdown`         | `string`                    | `""`        | Markdown source                                              |
+| —          | `parser`           | `MarkdownParser`            | built-in L1 | Parser override                                              |
+| `label`    | `label`            | `string`                    | `""`        | Accessible name for the region                               |
+| —          | `diagramRenderers` | `MarkdownDiagramRenderer[]` | `[]`        | Instance diagram renderers, tried before the global registry |
 
 ### Helpers
 
@@ -93,7 +130,13 @@ markdownParser.id; // 'lumbre-l1'
 ```
 
 The exported AST types are `MarkdownBlock`, `MarkdownInline` and
-`MarkdownParser`.
+`MarkdownParser`. Diagram renderers use `MarkdownDiagramRenderer` and
+`MarkdownDiagram`; the registry exports `registerMarkdownDiagramRenderer`,
+`unregisterMarkdownDiagramRenderer`, `getMarkdownDiagramRenderers`,
+`resolveMarkdownDiagramRenderer` and `subscribeMarkdownDiagramRenderers`.
+`registerMarkdownDiagramRenderer()` returns a disposer. Renderers are resolved
+by language, trying instance `diagramRenderers` before the global registry and
+higher priorities first.
 
 ### Events
 
@@ -106,22 +149,27 @@ None.
 
 ### Parts
 
-| Part          | Description                               |
-| ------------- | ----------------------------------------- |
-| `base`        | Preview wrapper                           |
-| `content`     | Rendered document                         |
-| `code`        | Fenced code block rendered with `lm-code` |
-| `inline-code` | Inline code span                          |
-| `fallback`    | Raw source shown when a parser throws     |
+| Part          | Description                                |
+| ------------- | ------------------------------------------ |
+| `base`        | Preview wrapper                            |
+| `content`     | Rendered document                          |
+| `code`        | Fenced code block rendered with `lm-code`  |
+| `diagram`     | Fenced diagram rendered as a sanitized SVG |
+| `inline-code` | Inline code span                           |
+| `fallback`    | Raw source shown when a parser throws      |
 
 ### CSS custom properties
 
-| Property                     | Description               |
-| ---------------------------- | ------------------------- |
-| `--lm-markdown-gap`          | Block spacing             |
-| `--lm-markdown-heading-gap`  | Space above headings      |
-| `--lm-markdown-code-bg`      | Inline and fenced code bg |
-| `--lm-markdown-quote-border` | Blockquote accent border  |
+| Property                       | Description                |
+| ------------------------------ | -------------------------- |
+| `--lm-markdown-gap`            | Block spacing              |
+| `--lm-markdown-heading-gap`    | Space above headings       |
+| `--lm-markdown-code-bg`        | Inline and fenced code bg  |
+| `--lm-markdown-quote-border`   | Blockquote accent border   |
+| `--lm-markdown-diagram-bg`     | Diagram surface background |
+| `--lm-markdown-diagram-border` | Diagram border color       |
+| `--lm-markdown-diagram-fg`     | Diagram label color        |
+| `--lm-markdown-diagram-accent` | Diagram node outline color |
 
 ## Security
 
@@ -131,6 +179,13 @@ None.
 - `javascript:`, `vbscript:` and `data:` are rejected. Unsafe links keep their
   text; unsafe images fall back to their alt text.
 - External images are left to the browser; the component does not fetch them.
+- Diagram SVG returned by any renderer is sanitized at the render boundary with
+  an element and attribute allowlist before reaching the shadow root. Scripts,
+  foreign objects, inline event handlers, inline styles, external references and
+  unsafe URLs are removed; labels are escaped as text. Mermaid `click`
+  directives are ignored and never produce links.
+- Diagram renderers return SVG markup only; the host runs the sanitizer even for
+  custom renderers, so a plugin cannot bypass the allowlist.
 
 ## Accessibility
 
@@ -139,6 +194,12 @@ None.
 - Lists, blockquotes, links and images use native semantic elements.
 - Images always require alt text from the Markdown source.
 - Fenced code uses the keyboard-scrollable `lm-code` surface.
+- Mermaid flowcharts expose an accessible `<title>` and `<desc>` and a `role="img"`
+  label; `accTitle` and `accDescr` override the default localized title and
+  description. Diagram colors follow theme tokens for light/dark contrast, and
+  `forced-colors` maps shapes, edges, labels and the diagram surface to
+  `CanvasText`/`Canvas`. Diagrams scale inside narrow containers without
+  horizontal overflow.
 - Pass `label` to expose the preview as a named region.
 - The preview has no automatic focus management; it is content, not a widget.
 - The component has no built-in copy; headings, links, alt text and code come

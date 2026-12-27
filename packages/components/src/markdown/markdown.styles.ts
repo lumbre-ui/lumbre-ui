@@ -9,6 +9,10 @@ export const markdownStyles = css`
     --lm-markdown-heading-gap: 1.4em;
     --lm-markdown-code-bg: var(--lm-color-surface-sunken, #f6f7f9);
     --lm-markdown-quote-border: var(--lm-color-accent, #4666e0);
+    --lm-markdown-diagram-bg: var(--lm-color-surface-sunken, #f6f7f9);
+    --lm-markdown-diagram-border: var(--lm-color-border, #dfe3ea);
+    --lm-markdown-diagram-fg: var(--lm-color-text, #16181d);
+    --lm-markdown-diagram-accent: var(--lm-color-accent, #4666e0);
   }
 
   *,
@@ -134,6 +138,87 @@ export const markdownStyles = css`
     margin-block: var(--lm-markdown-gap);
   }
 
+  .diagram {
+    margin-block: var(--lm-markdown-gap);
+    margin-inline: 0;
+    padding: var(--lm-space-4, 1rem);
+    overflow: auto;
+    border: 1px solid var(--lm-markdown-diagram-border);
+    border-radius: var(--lm-radius-md, 0.625rem);
+    background: var(--lm-markdown-diagram-bg);
+  }
+
+  .diagram svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    max-inline-size: 100%;
+    margin-inline: auto;
+  }
+
+  .mermaid-node-shape {
+    fill: var(--lm-color-surface, #fff);
+    stroke: var(--lm-markdown-diagram-accent);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .mermaid-node-shape-outline {
+    fill: none;
+    stroke: var(--lm-markdown-diagram-accent);
+    stroke-width: 1.5;
+  }
+
+  .mermaid-label,
+  .mermaid-edge-label {
+    fill: var(--lm-markdown-diagram-fg);
+    font-family: var(--lm-font-sans, ui-sans-serif, system-ui, sans-serif);
+    text-anchor: middle;
+    dominant-baseline: middle;
+  }
+
+  .mermaid-label {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .mermaid-edge-label {
+    font-size: 12px;
+  }
+
+  .mermaid-edge {
+    fill: none;
+    stroke: var(--lm-color-text-muted, #5b6472);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mermaid-edge--dotted {
+    stroke-dasharray: 4 4;
+  }
+
+  .mermaid-edge--thick {
+    stroke-width: 2.5;
+  }
+
+  .mermaid-arrowhead {
+    fill: var(--lm-color-text-muted, #5b6472);
+    stroke: none;
+  }
+
+  .mermaid-endpoint {
+    fill: var(--lm-color-surface, #fff);
+    stroke: var(--lm-color-text-muted, #5b6472);
+    stroke-width: 1.5;
+  }
+
+  .mermaid-edge-label-bg {
+    fill: var(--lm-markdown-diagram-bg);
+    stroke: var(--lm-markdown-diagram-border);
+    stroke-width: 1;
+  }
+
   a {
     color: var(--lm-color-accent-text, #2a3f9e);
     text-decoration: underline;
@@ -189,9 +274,38 @@ export const markdownStyles = css`
     }
 
     code,
-    pre {
+    pre,
+    .diagram {
       border: 1px solid CanvasText;
       background: Canvas;
+    }
+
+    .mermaid-node-shape,
+    .mermaid-node-shape-outline,
+    .mermaid-edge,
+    .mermaid-endpoint {
+      forced-color-adjust: none;
+      stroke: CanvasText;
+    }
+
+    .mermaid-node-shape,
+    .mermaid-endpoint {
+      fill: Canvas;
+    }
+
+    .mermaid-arrowhead {
+      forced-color-adjust: none;
+      fill: CanvasText;
+    }
+
+    .mermaid-label,
+    .mermaid-edge-label {
+      fill: CanvasText;
+    }
+
+    .mermaid-edge-label-bg {
+      fill: Canvas;
+      stroke: CanvasText;
     }
   }
 `;

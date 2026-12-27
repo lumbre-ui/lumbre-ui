@@ -1,6 +1,8 @@
 // Generated from the playground demo sections. Each module owns its imports.
 import '@lumbre-ui/components/markdown';
 import '@lumbre-ui/components/select';
+import { registerMarkdownDiagramRenderer } from '@lumbre-ui/components/markdown';
+import { mermaidRenderer } from '@lumbre-ui/components/markdown/mermaid';
 import { MARKDOWN_SAMPLES } from './samples.js';
 import type { LmMarkdown, LmSelect } from '@lumbre-ui/components';
 
@@ -12,6 +14,7 @@ const markup = `
           <option value="readme">Readme</option>
           <option value="code">Code fence</option>
           <option value="safety">Safety</option>
+          <option value="mermaid">Mermaid flowchart</option>
         </lm-select>
       </div>
       <lm-markdown
@@ -28,6 +31,7 @@ export function render(): string {
 }
 
 export function setup(): void {
+  registerMarkdownDiagramRenderer(mermaidRenderer);
   const markdownDemo = document.querySelector<LmMarkdown>('#markdown-demo');
   const markdownSample = document.querySelector<LmSelect>('#markdown-sample');
 
