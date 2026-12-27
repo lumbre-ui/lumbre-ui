@@ -88,7 +88,7 @@ function renderCodeBlock(
 ): TemplateResult {
   const renderer = resolveMarkdownDiagramRenderer(block.language, diagramRenderers);
   if (renderer) {
-    let diagram: { svg: string } | null = null;
+    let diagram: { svg: string } | null;
     try {
       diagram = renderer.render(block.value, block.language);
     } catch {
