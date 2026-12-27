@@ -307,6 +307,12 @@ tree.delete();
   finished. This runtime does not change the existing highlighter, adapter,
   diagnostic or symbol contracts and does not require the parser for the
   components' lexical fallback.
+- The opt-in editor providers live in
+  `@lumbre-ui/components/code-editor/diagnostics/tree-sitter` and
+  `@lumbre-ui/components/code-editor/symbols/tree-sitter`; see
+  [Code editor](./code-editor.md#parser-backed-diagnostics) for explicit
+  connection and lexical fallback. Existing highlighters remain lexical and
+  keep their synchronous `CodeHighlighter` contract.
 
 CSP requirements: WASM compilation needs `script-src 'wasm-unsafe-eval'` (or
 `'unsafe-eval'` in browsers without `wasm-unsafe-eval`). Loading runtime or

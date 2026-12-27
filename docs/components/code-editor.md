@@ -220,6 +220,33 @@ the message text, so applications can localize it or connect a real parser.
 unavailable because the overlay is disabled; errors still appear in the status
 row.
 
+#### Parser-backed diagnostics
+
+Connect `web-tree-sitter` through the opt-in diagnostics subpath without
+changing `CodeDiagnosticProvider`:
+
+```ts
+import { createTreeSitterParser } from '@lumbre-ui/components/code/tree-sitter';
+import { createTreeSitterDiagnostics } from '@lumbre-ui/components/code-editor/diagnostics/tree-sitter';
+
+const parser = createTreeSitterParser({
+  runtime: { wasm: { url: '/assets/web-tree-sitter.wasm' } },
+  grammars: { typescript: { url: '/assets/tree-sitter-typescript.wasm' } },
+});
+
+editor.diagnostics = createTreeSitterDiagnostics(parser);
+```
+
+The provider maps parser `ERROR` and `MISSING` nodes to error diagnostics,
+clamps ranges and gives zero-width missing nodes a visible span. It deletes the
+parsed tree after reading it. If the runtime, grammar or parse is unavailable
+—including a blocked CSP or a missing asset—it returns the lexical
+`createSyntaxDiagnostics()` result instead; pass `fallback` to override that
+provider or `language` to pin the grammar. The editor keeps discarding stale
+async responses when the value changes. See
+[Parser runtime](./code.md#parser-runtime-web-tree-sitter) for asset and CSP
+configuration.
+
 ### Document symbols
 
 Enrich an existing provider with the identifiers already present in the
@@ -241,6 +268,37 @@ with only document symbols, and `{ language }` pins extraction to one language.
 
 This is lexical assistance, not semantic analysis: it never resolves types,
 imports or cross-file symbols.
+
+#### Parser-backed document symbols
+
+Use the parser-backed provider with the same completion contract and the
+existing autocomplete UI:
+
+```ts
+import { createTreeSitterParser } from '@lumbre-ui/components/code/tree-sitter';
+import { createTreeSitterDocumentSymbols } from '@lumbre-ui/components/code-editor/symbols/tree-sitter';
+
+const parser = createTreeSitterParser({
+  runtime: { wasm: { url: '/assets/web-tree-sitter.wasm' } },
+  grammars: { typescript: { url: '/assets/tree-sitter-typescript.wasm' } },
+});
+
+editor.completions = createTreeSitterDocumentSymbols(parser);
+```
+
+It walks named AST nodes, collects declarations, identifiers, tags, attributes
+and properties with their completion kinds, skips parser error/missing nodes,
+filters by the current prefix and ranks closest symbols first with a limit of
+50 by default (`{ limit }` or `{ language }` override it). When the parser or
+grammar is unavailable it falls back to the lexical `createDocumentSymbols()`
+provider; `fallback` replaces that provider. The editor ignores stale async
+completion responses. Existing keyword providers can be composed by the
+application around the returned `CodeCompletionProvider`.
+
+The parser providers are opt-in subpaths with their own size budgets; the base
+diagnostics and symbols entries, `CodeHighlighter` and `CodeEditorAdapter`
+contracts stay unchanged. Highlighting remains lexical because
+`CodeHighlighter.tokenize()` is synchronous and must round-trip the source.
 
 ### Line endings
 
