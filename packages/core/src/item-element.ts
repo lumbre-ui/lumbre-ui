@@ -130,7 +130,7 @@ export class LumbreItemElement extends LumbreElement {
   }
 
   override blur(): void {
-    const active = this.renderRoot.activeElement;
+    const active = (this.renderRoot as ShadowRoot).activeElement;
     if (active instanceof HTMLElement) active.blur();
     else super.blur();
   }
