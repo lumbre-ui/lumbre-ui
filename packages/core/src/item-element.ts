@@ -179,7 +179,7 @@ export class LumbreItemElement extends LumbreElement {
   }
 
   protected renderActions(): TemplateResult {
-    return html`<span part="actions" class="actions"
+    return html`<span part="actions" class="actions" role="group"
       ><slot name="actions" @slotchange=${this.handleActionsSlotChange}></slot
     ></span>`;
   }
