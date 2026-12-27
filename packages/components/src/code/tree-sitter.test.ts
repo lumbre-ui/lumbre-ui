@@ -49,6 +49,7 @@ function createFakeRuntime(overrides: FakeRuntimeOptions = {}) {
     }
 
     parse(source: string, _oldTree?: Tree | null): Tree | null {
+      void _oldTree;
       return parse(source);
     }
   }

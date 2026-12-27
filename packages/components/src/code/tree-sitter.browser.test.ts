@@ -9,8 +9,14 @@ import {
 } from './tree-sitter.js';
 
 function createBrowserRuntime() {
-  const init = vi.fn(async (_options?: Record<string, unknown>) => undefined);
-  const load = vi.fn(async (_input: string | URL | Uint8Array) => ({}) as Language);
+  const init = vi.fn(async (_options?: Record<string, unknown>) => {
+    void _options;
+    return undefined;
+  });
+  const load = vi.fn(async (_input: string | URL | Uint8Array) => {
+    void _input;
+    return {} as Language;
+  });
 
   class FakeParser {
     static init = init;

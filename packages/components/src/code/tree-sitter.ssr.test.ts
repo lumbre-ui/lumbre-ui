@@ -8,8 +8,14 @@ import {
 } from './tree-sitter.js';
 
 function createDomlessRuntime() {
-  const init = vi.fn(async () => undefined);
-  const load = vi.fn(async (_input: string | URL | Uint8Array) => ({}) as Language);
+  const init = vi.fn(async (_options?: Record<string, unknown>) => {
+    void _options;
+    return undefined;
+  });
+  const load = vi.fn(async (_input: string | URL | Uint8Array) => {
+    void _input;
+    return {} as Language;
+  });
   const trees: Tree[] = [];
 
   class FakeParser {
@@ -73,6 +79,7 @@ describe('tree-sitter runtime in Node SSR', () => {
       grammars: { typescript: { url: 'https://example.test/tree-sitter-typescript.wasm' } },
     });
 
+    expect(parser).toBeDefined();
     expect(loadRuntime).not.toHaveBeenCalled();
     expect(runtime.init).not.toHaveBeenCalled();
     expect(runtime.load).not.toHaveBeenCalled();
