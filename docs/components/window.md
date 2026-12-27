@@ -218,7 +218,12 @@ reordering. Docking and detaching remain host-composed behaviors.
   focus or add a backdrop.
 - The header is focusable; Alt+Arrow moves the window by 8 px (Shift: 32 px)
   while it is neither maximized nor minimized.
-- The window controls have accessible labels.
+- The window controls have accessible labels. The close button is a native button
+  and activates with Enter or Space.
+- Canceling `lm-before-close` keeps focus where it is inside the window, such as
+  the close button or the active form control.
+- When a close completes, focus returns to the element that opened the window if
+  it is still connected. If that opener was removed, focus is not redirected.
 - Provide `heading` or `aria-label` so the dialog has a name.
 - Resize handles are pointer affordances with `aria-hidden`; keyboard users
   resize through the application or preset sizes.
