@@ -1,3 +1,4 @@
+export { LmScheduler } from './scheduler.js';
 export type {
   SchedulerChangeDetail,
   SchedulerChangeKind,

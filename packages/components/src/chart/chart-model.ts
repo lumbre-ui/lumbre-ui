@@ -4,6 +4,27 @@ export interface ChartPoint {
   y: number;
 }
 
+/** One OHLC interval plotted by the financial renderers. */
+export interface ChartOhlcPoint {
+  /** Category index on a categorical x axis, or a numeric/temporal x value. */
+  x: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  /** Optional interval volume; non-finite or negative values are ignored. */
+  volume?: number;
+}
+
+/** OHLC array entry; `null`, `undefined` or an invalid point marks a gap. */
+export type ChartOhlcEntry = ChartOhlcPoint | null | undefined;
+
+/** A validated OHLC point plus its original array index. */
+export interface ChartOhlcEntryPoint extends ChartOhlcPoint {
+  /** Position inside `ChartSpec.ohlc`, used for stable table rows and hits. */
+  index: number;
+}
+
 /** Non-color cue used to tell series apart. */
 export type ChartPattern = 'solid' | 'lines' | 'dots';
 
@@ -22,6 +43,9 @@ export interface ChartSeries {
   /** Pattern drawn over the series color. Defaults to `solid`. */
   pattern?: ChartPattern;
 }
+
+/** How bars orient categories and values. */
+export type ChartOrientation = 'vertical' | 'horizontal';
 
 /** Rectangle in frame coordinates. */
 export interface ChartRect {
@@ -55,8 +79,12 @@ export interface ChartSpec {
   yMax?: number;
   /** Stacks series on the value axis. Defaults to `none`. */
   stack?: ChartStack;
+  /** Category/value orientation for bar charts. Defaults to `vertical`. */
+  orientation?: ChartOrientation;
   /** Geographic features and the projection used by the `choropleth` renderer. */
   geo?: ChartGeo;
+  /** OHLC intervals for opt-in financial renderers; invalid entries are gaps. */
+  ohlc?: readonly ChartOhlcEntry[];
 }
 
 /** A planar projection from longitude/latitude degrees to math coordinates. */
@@ -106,6 +134,51 @@ export function seriesId(series: ChartSeries, index: number): string {
   return series.id ?? `series-${index}`;
 }
 
+/**
+ * Whether an OHLC entry is finite and internally consistent:
+ * `high >= max(open, close)` and `low <= min(open, close)`.
+ */
+export function isValidOhlcPoint(point: ChartOhlcEntry): point is ChartOhlcPoint {
+  if (!point || typeof point !== 'object') return false;
+  const { x, open, high, low, close } = point;
+  if (
+    ![x, open, high, low, close].every(
+      (value) => typeof value === 'number' && Number.isFinite(value),
+    )
+  ) {
+    return false;
+  }
+  return high >= Math.max(open, close) && low <= Math.min(open, close);
+}
+
+function normalizeOhlcPoint(point: ChartOhlcPoint, index: number): ChartOhlcEntryPoint {
+  const volume =
+    typeof point.volume === 'number' && Number.isFinite(point.volume) && point.volume >= 0
+      ? point.volume
+      : undefined;
+  return {
+    x: point.x,
+    open: point.open,
+    high: point.high,
+    low: point.low,
+    close: point.close,
+    ...(volume === undefined ? {} : { volume }),
+    index,
+  };
+}
+
+/** Valid OHLC entries in source order, with normalized volume and source index. */
+export function ohlcEntries(spec: ChartSpec): ChartOhlcEntryPoint[] {
+  const entries = spec.ohlc;
+  if (!entries) return [];
+  const result: ChartOhlcEntryPoint[] = [];
+  for (let index = 0; index < entries.length; index += 1) {
+    const point = entries[index];
+    if (isValidOhlcPoint(point)) result.push(normalizeOhlcPoint(point, index));
+  }
+  return result;
+}
+
 /** Whether the chart plots categories instead of numeric x values. */
 export function isCategorical(spec: ChartSpec): boolean {
   return Array.isArray(spec.categories) && spec.categories.length > 0;
@@ -128,7 +201,10 @@ export function seriesPoints(series: ChartSeries, spec: ChartSpec): ChartPoint[]
 
 /** Whether the spec has nothing to plot. */
 export function isEmptySpec(spec: ChartSpec): boolean {
-  return !spec.series.some((series) => seriesPoints(series, spec).length > 0);
+  return (
+    !spec.series.some((series) => seriesPoints(series, spec).length > 0) &&
+    ohlcEntries(spec).length === 0
+  );
 }
 
 /** Extracts the finite y values of every series. */
@@ -140,10 +216,10 @@ export function collectValues(spec: ChartSpec): number[] {
   return values;
 }
 
-/** Number of x positions, taken from categories or from the longest series. */
+/** Number of x positions, taken from categories, the longest series or OHLC. */
 export function positionCount(spec: ChartSpec): number {
   if (isCategorical(spec)) return spec.categories?.length ?? 0;
-  let count = 0;
+  let count = ohlcEntries(spec).length;
   for (const series of spec.series) count = Math.max(count, seriesPoints(series, spec).length);
   return count;
 }

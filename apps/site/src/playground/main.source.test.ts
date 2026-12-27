@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SECTION_LOADERS } from './loaders.js';
+import { schedulerEditorMarkup } from './scheduler-demo.js';
 
 const root = resolve(process.cwd(), 'apps/site/src/playground');
 const sectionsDirectory = resolve(root, 'sections');
@@ -18,7 +19,11 @@ function markupOf(source: string): string {
   const start = source.indexOf('const markup = `');
   const end = source.indexOf('\n`;', start);
   if (start < 0 || end < 0) throw new Error('Could not locate the section markup');
-  return source.slice(start, end);
+  return source
+    .slice(start, end)
+    .replace(/\$\{schedulerEditorMarkup\('([^']+)'\)\}/g, (_match, prefix: string) =>
+      schedulerEditorMarkup(prefix),
+    );
 }
 
 function idsOf(markup: string): string[] {

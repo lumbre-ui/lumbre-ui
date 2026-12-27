@@ -3,13 +3,12 @@
 Status: **experimental**.
 
 > **Implementation status:** this phase publishes the controlled v1 contract,
-> its TypeScript types and the framework-free scheduling utilities from
-> `@lumbre-ui/components/scheduler`. The `<lm-scheduler>`,
-> `<lm-scheduler-resource>`, `<lm-scheduler-event>` and `<lm-scheduler-slot>`
-> elements, their individual package entries, size budgets, demos, translations
-> and wrapper outputs are deferred to later phases and are not yet importable.
-> The markup, interaction and CSS sections below describe the target contract
-> those elements will implement.
+> its TypeScript types, the framework-free scheduling utilities, the
+> `<lm-scheduler>` container with day, week, month and agenda views, resource
+> lanes, overlap columns/stacking, all-day row packing, availability/booking
+> slots, the `<lm-scheduler-resource>`, `<lm-scheduler-event>` and
+> `<lm-scheduler-slot>` pieces, and the optional cancelable pointer, touch and
+> keyboard interaction layer with live announcements and focus restoration.
 
 `<lm-scheduler>` is a presentational scheduling surface for appointments,
 rooms, shifts and availability. It renders configurable **day**, **week**,
@@ -59,18 +58,23 @@ import {
 } from '@lumbre-ui/components/scheduler';
 ```
 
-This entry does not register `lm-scheduler`, `lm-scheduler-resource`,
-`lm-scheduler-event` or `lm-scheduler-slot` yet. The elements and the
-individual piece entries (`@lumbre-ui/components/scheduler-resource`,
+Importing `@lumbre-ui/components/scheduler` registers `<lm-scheduler>` together
+with the `<lm-scheduler-resource>`, `<lm-scheduler-event>` and
+`<lm-scheduler-slot>` pieces, and exports the types and pure utilities above.
+Each piece also has its own entry (`@lumbre-ui/components/scheduler-resource`,
 `@lumbre-ui/components/scheduler-event`,
-`@lumbre-ui/components/scheduler-slot`) are deferred to later phases. When the
-elements ship, importing `@lumbre-ui/components/scheduler` will register
-`lm-scheduler` together with the resource, event and slot pieces.
+`@lumbre-ui/components/scheduler-slot`) for custom compositions.
 
 ## Examples
 
-These examples show the target element API for the deferred elements; the
-contract types above are usable now.
+The `<lm-scheduler>` view, navigation, resource lane, slot, overlap and piece
+examples work with the published elements. The cancelable selection, open and
+change proposal examples work with the optional `interactive` layer. The live
+preview and playground on this page demonstrate week and agenda views with
+resource lanes, overlapping events, booking slots, header navigation, view
+switching, time-zone changes and a host-composed editor using `lm-dialog`,
+`lm-date-picker`, `lm-time-picker` and `lm-timezone-picker`; double-click an
+item or empty cell, or press `Enter` on a focused item, to open it.
 
 Basic week view with controlled model properties:
 
@@ -213,25 +217,26 @@ Presentational pieces for custom compositions:
 
 Attributes and properties:
 
-| Attribute           | Property          | Type                           | Default       | Description                                                                |
-| ------------------- | ----------------- | ------------------------------ | ------------- | -------------------------------------------------------------------------- |
-| `view`              | `view`            | `SchedulerView`                | `week`        | Active view: `day`, `week`, `month` or `agenda`                            |
-| `date`              | `date`            | `string`                       | today         | Active anchor date (`YYYY-MM-DD`) in `timeZone`                            |
-| `—`                 | `range`           | `SchedulerDateRange \| null`   | `null`        | Explicit inclusive visible dates; derived from `date` and `view` when null |
-| `—`                 | `views`           | `readonly SchedulerView[]`     | all four      | Views offered by the view switcher, in order                               |
-| `time-zone`         | `timeZone`        | `string`                       | system / UTC  | IANA display time zone; invalid values fall back                           |
-| `locale`            | `locale`          | `string`                       | active locale | BCP 47 locale override for labels and date formatting                      |
-| `first-day-of-week` | `firstDayOfWeek`  | `number`                       | locale        | First weekday: `0` Sunday … `6` Saturday                                   |
-| `—`                 | `resources`       | `readonly SchedulerResource[]` | `[]`          | Controlled resource lanes                                                  |
-| `—`                 | `events`          | `readonly SchedulerEvent[]`    | `[]`          | Controlled timed and all-day events                                        |
-| `—`                 | `slots`           | `readonly SchedulerSlot[]`     | `[]`          | Controlled availability or booking slots                                   |
-| `overlap-strategy`  | `overlapStrategy` | `columns \| stack`             | `columns`     | Overlap layout for timed events within a lane                              |
-| `slot-minutes`      | `slotMinutes`     | `number`                       | `30`          | Time-grid row increment in minutes                                         |
-| `snap-minutes`      | `snapMinutes`     | `number`                       | `15`          | Interaction snapping increment in minutes                                  |
-| `scroll-hour`       | `scrollHour`      | `number`                       | `8`           | Initial scroll hour (`0`–`23`) for day and week grids                      |
-| `show-current-time` | `showCurrentTime` | `boolean`                      | `true`        | Renders the current-time marker when today is visible                      |
-| `interactive`       | `interactive`     | `boolean`                      | `false`       | Enables optional pointer, touch and keyboard editing gestures              |
-| `label`             | `label`           | `string`                       | `Scheduler`   | Accessible name for the scheduler region                                   |
+| Attribute           | Property          | Type                           | Default       | Description                                                                  |
+| ------------------- | ----------------- | ------------------------------ | ------------- | ---------------------------------------------------------------------------- |
+| `view`              | `view`            | `SchedulerView`                | `week`        | Active view: `day`, `week`, `month` or `agenda`                              |
+| `date`              | `date`            | `string`                       | today         | Active anchor date (`YYYY-MM-DD`) in `timeZone`                              |
+| `—`                 | `range`           | `SchedulerDateRange \| null`   | `null`        | Explicit inclusive visible dates; derived from `date` and `view` when null   |
+| `—`                 | `views`           | `readonly SchedulerView[]`     | all four      | Views offered by the view switcher, in order                                 |
+| `time-zone`         | `timeZone`        | `string`                       | system / UTC  | IANA display time zone; invalid values fall back                             |
+| `locale`            | `locale`          | `string`                       | active locale | BCP 47 locale override for labels and date formatting                        |
+| `first-day-of-week` | `firstDayOfWeek`  | `number`                       | locale        | First weekday: `0` Sunday … `6` Saturday                                     |
+| `—`                 | `resources`       | `readonly SchedulerResource[]` | `[]`          | Controlled resource lanes                                                    |
+| `—`                 | `events`          | `readonly SchedulerEvent[]`    | `[]`          | Controlled timed and all-day events                                          |
+| `—`                 | `slots`           | `readonly SchedulerSlot[]`     | `[]`          | Controlled availability or booking slots                                     |
+| `overlap-strategy`  | `overlapStrategy` | `columns \| stack`             | `columns`     | Overlap layout for timed events within a lane                                |
+| `slot-minutes`      | `slotMinutes`     | `number`                       | `30`          | Time-grid row increment in minutes                                           |
+| `snap-minutes`      | `snapMinutes`     | `number`                       | `15`          | Interaction snapping increment in minutes                                    |
+| `scroll-hour`       | `scrollHour`      | `number`                       | `8`           | Initial scroll hour (`0`–`23`) for day and week grids                        |
+| `show-current-time` | `showCurrentTime` | `boolean`                      | `true`        | Renders the current-time marker when today is visible                        |
+| `cues`              | `cues`            | `boolean`                      | `false`       | Adds non-color pattern cues paired with event, resource and slot tones       |
+| `interactive`       | `interactive`     | `boolean`                      | `false`       | Enables pointer, touch and keyboard selection, creation and editing gestures |
+| `label`             | `label`           | `string`                       | `Scheduler`   | Accessible name for the scheduler region                                     |
 
 Read-only state:
 
@@ -256,13 +261,13 @@ Methods:
 
 Events:
 
-| Event                      | Cancelable | Detail                      | When                                                                 |
-| -------------------------- | ---------- | --------------------------- | -------------------------------------------------------------------- |
-| `lm-scheduler-view-change` | No         | `SchedulerViewChangeDetail` | Internal view selector or `setView()` changes the active view        |
-| `lm-scheduler-date-change` | No         | `SchedulerDateChangeDetail` | Previous, next, today, view change or `goToDate()` changes the range |
-| `lm-schedule-select`       | Yes        | `SchedulerSelectDetail`     | Interactive user selects an event, slot or empty time range          |
-| `lm-schedule-open`         | Yes        | `SchedulerOpenDetail`       | Interactive user requests the editor for an event, slot or range     |
-| `lm-schedule-change`       | Yes        | `SchedulerChangeDetail`     | Interactive move, resize, resource change or drag-create proposal    |
+| Event                      | Cancelable | Detail                      | When                                                                       |
+| -------------------------- | ---------- | --------------------------- | -------------------------------------------------------------------------- |
+| `lm-scheduler-view-change` | No         | `SchedulerViewChangeDetail` | Internal view selector or `setView()` changes the active view              |
+| `lm-scheduler-date-change` | No         | `SchedulerDateChangeDetail` | Previous, next, today, view change or `goToDate()` changes the range       |
+| `lm-schedule-select`       | Yes        | `SchedulerSelectDetail`     | Interactive user selects an event, slot or empty time range                |
+| `lm-schedule-open`         | Yes        | `SchedulerOpenDetail`       | Interactive user double-clicks or presses Enter on an event, slot or range |
+| `lm-schedule-change`       | Yes        | `SchedulerChangeDetail`     | Interactive move, resize, resource change or drag-create proposal          |
 
 Each cancelable event bubbles and is composed. Calling `preventDefault()` blocks
 the selection, open request or proposal and leaves the controlled model
@@ -273,22 +278,26 @@ Slots:
 
 | Slot      | Description                                                      |
 | --------- | ---------------------------------------------------------------- |
+| `header`  | Replaces the visible range title in the header                   |
 | `toolbar` | Host actions appended to the scheduler header                    |
 | `empty`   | Content shown in the agenda view when the visible range is empty |
 
 Parts: `base`, `header`, `toolbar`, `navigation`, `previous`, `today`, `next`,
-`title`, `view-switcher`, `viewport`, `all-day`, `time-axis`, `time-grid`,
-`resource`, `event`, `slot`, `selection`, `now`, `agenda`, `agenda-row`,
-`agenda-empty`, `status`.
+`title`, `view-switcher`, `view-button`, `viewport`, `day-header`, `all-day`,
+`time-axis`, `time-grid`, `day`, `day-body`, `resource`, `lane-body`, `event`,
+`slot`, `selection`, `now`, `month`, `month-day`, `month-all-day-rows`,
+`agenda`, `agenda-row`, `agenda-empty`, `status`.
 
 ### `lm-scheduler-resource`
 
 Presentational lane element. It renders the resource heading and wraps lane
-content through the default slot.
+content through the default slot. `lm-scheduler` composes it for each declared
+resource and an unassigned lane when needed.
 
-| Property   | Type                        | Default | Description                          |
-| ---------- | --------------------------- | ------- | ------------------------------------ |
-| `resource` | `SchedulerResource \| null` | `null`  | Controlled resource object to render |
+| Property   | Attribute | Type                        | Default | Description                                                |
+| ---------- | --------- | --------------------------- | ------- | ---------------------------------------------------------- |
+| `resource` | —         | `SchedulerResource \| null` | `null`  | Controlled resource object to render                       |
+| `cues`     | `cues`    | `boolean`                   | `false` | Adds a non-color pattern cue paired with the resource tone |
 
 Slots: default (lane body), `header` (wins over the resource heading).
 
@@ -298,17 +307,26 @@ Events: none.
 
 ### `lm-scheduler-event`
 
-Presentational event element. It renders the title, time summary, status cue and
-tone/color treatment for one controlled event.
+Presentational event element. It renders the title, localized time summary,
+status cue and tone/color treatment for one controlled event.
 
-| Property   | Type                     | Default | Description                       |
-| ---------- | ------------------------ | ------- | --------------------------------- |
-| `event`    | `SchedulerEvent \| null` | `null`  | Controlled event object to render |
-| `selected` | `boolean`                | `false` | Reflects selection styling/ARIA   |
+| Property          | Attribute          | Type                     | Default | Description                                             |
+| ----------------- | ------------------ | ------------------------ | ------- | ------------------------------------------------------- |
+| `event`           | —                  | `SchedulerEvent \| null` | `null`  | Controlled event object to render                       |
+| `selected`        | `selected`         | `boolean`                | `false` | Reflects selection styling/ARIA state                   |
+| `interactive`     | `interactive`      | `boolean`                | `false` | Renders optional start/end resize handles               |
+| `locale`          | `locale`           | `string`                 | active  | BCP 47 locale override for the time and status summary  |
+| `timeZone`        | `time-zone`        | `string`                 | system  | IANA display time zone for the time summary             |
+| `cues`            | `cues`             | `boolean`                | `false` | Adds a non-color pattern cue paired with the event tone |
+| `continuesBefore` | `continues-before` | `boolean`                | `false` | Marks a segment continued from an earlier day           |
+| `continuesAfter`  | `continues-after`  | `boolean`                | `false` | Marks a segment that continues into a later day         |
 
 Slots: default (wins over `event.title` for custom content).
 
-Parts: `base`, `title`, `time`, `status`, `meta`.
+Parts: `base`, `title`, `time`, `status`, `meta`, `handle-start`, `handle-end`.
+The resize handles render only when `interactive` is set and are decorative
+(`aria-hidden`); pointer and touch resize gestures are handled by
+`lm-scheduler`.
 
 Events: none. Interaction and validation belong to `lm-scheduler`.
 
@@ -317,9 +335,13 @@ Events: none. Interaction and validation belong to `lm-scheduler`.
 Presentational availability element. It renders the slot label and availability
 state for one controlled slot.
 
-| Property | Type                    | Default | Description                      |
-| -------- | ----------------------- | ------- | -------------------------------- |
-| `slot`   | `SchedulerSlot \| null` | `null`  | Controlled slot object to render |
+| Property   | Attribute   | Type                    | Default | Description                                            |
+| ---------- | ----------- | ----------------------- | ------- | ------------------------------------------------------ |
+| `slot`     | —           | `SchedulerSlot \| null` | `null`  | Controlled slot object to render                       |
+| `selected` | `selected`  | `boolean`               | `false` | Reflects selection styling and `aria-current` state    |
+| `locale`   | `locale`    | `string`                | active  | BCP 47 locale override for the time and status summary |
+| `timeZone` | `time-zone` | `string`                | system  | IANA display time zone for the time summary            |
+| `cues`     | `cues`      | `boolean`               | `false` | Adds a non-color pattern cue paired with the slot tone |
 
 Slots: default (wins over `slot.title` for custom content).
 
@@ -349,6 +371,8 @@ Events: none. Interaction and validation belong to `lm-scheduler`.
 | `--lm-scheduler-slot-pending`       | Pending slot accent                              |
 | `--lm-scheduler-selection-bg`       | Range selection preview background               |
 | `--lm-scheduler-now-color`          | Current-time marker color                        |
+| `--lm-scheduler-lane-header-height` | Resource lane heading row height                 |
+| `--lm-scheduler-all-day-row-height` | Height of one all-day packing row                |
 
 ## Pure utilities
 
@@ -532,12 +556,14 @@ property and programmatic assignments do not emit user events.
   (then longer duration, then id) with a documented visual offset; later events
   paint above earlier ones. The stagger is a visual treatment, not hidden
   content: every event remains focusable and present in the agenda alternative.
-- All-day and multi-day events use row packing in the all-day band regardless of
-  `overlapStrategy`. Timed events clip to each local day; events spanning
-  midnight continue in the next day.
+- All-day and multi-day events use row packing in the all-day band and month
+  week rows regardless of `overlapStrategy`; continuation segments keep
+  `continuesBefore` / `continuesAfter` cues and accessible labels. Timed events
+  clip to each local day; events spanning midnight continue in the next day.
 - Status and tone never rely on color alone: status text/icon and accessible
-  names always carry the meaning, and an opt-in non-color cue is paired with
-  the tone.
+  names always carry the meaning. Setting `cues` (on `lm-scheduler` or a piece)
+  opts into distinct non-color patterns paired with each tone across events,
+  resources and slots.
 
 ## Time zone and DST policy
 
@@ -582,30 +608,60 @@ whole series; the scheduler only renders the resulting model.
 
 ## Interactions and validation
 
-Interactions are disabled by default. With `interactive`, the scheduler adds:
+Interactions are disabled by default and all pointer, click, double-click and
+keyboard gesture handlers return immediately unless `interactive` is set. With
+`interactive`, the scheduler adds:
 
-- pointer/touch selection and drag-create on empty slots, move, resize from the
-  start/end handles, and move between resource lanes;
-- keyboard equivalents (documented below) that emit the same cancelable
-  details with `source: "keyboard"` or `source: "api"`;
-- gesture cancellation with `Escape` (or pointer cancel), which restores the
-  preview, focus and original model state without emitting a change event;
-- live-region announcements for selection, navigation, move/resize/resource
-  proposals, rejections and cancellations;
-- focus restoration after the host refreshes the model, keyed by event or slot
-  id.
+- **Select**: click or tap an event, slot or empty grid point (`lm-schedule-select`
+  with `source: "pointer"` or `"touch"`), or press `Space` on a focused item
+  (`source: "keyboard"`). Selecting an empty grid point proposes a range of
+  `snapMinutes` (at least `slotMinutes`) from the clicked time.
+- **Open**: double-click an event, slot or empty grid point, or press `Enter`
+  on a focused item, to emit `lm-schedule-open` with the affected event, slot or
+  range. Opening is a request only; the component never renders an editor.
+- **Move**: drag a timed event within the grid (vertically by `snapMinutes`,
+  horizontally to another day or resource lane) or use `Alt+Arrow` on a focused
+  event. Moves preserve duration and emit `lm-schedule-change` with `kind: "move"`
+  (or `kind: "resource"` for a lane-only change). Dragging works with mouse, pen
+  and touch via pointer events.
+- **Resize**: drag the decorative start/end handle rendered in the event piece
+  (`part="handle-start"` / `part="handle-end"`) or use `Alt+Shift+Arrow` on a
+  focused event. Resizes emit `lm-schedule-change` with `kind: "resize"` and
+  `edge: "start" | "end"` and clamp to the day and minimum snap step.
+- **Create**: press and drag on empty grid space (or touch-drag) to preview a
+  range and emit `lm-schedule-change` with `kind: "create"` on release. Creating
+  and moving use `pointer capture` when supported and `touch-action: none` on
+  interactive grid/event/slot regions.
+- **Cancel**: `Escape` during an active preview, or a browser `pointercancel` /
+  lost pointer capture, clears the preview and restores focus without emitting
+  `lm-schedule-change`.
+- **Visual state**: the preview/selection overlay uses `part="selection"` with
+  `data-preview="active"` while dragging and `data-preview="selected"` after a
+  range is selected; the dragged event host gets `data-previewing`. Selected
+  events and slots receive `selected` and `data-selected="true"` (and expose
+  `aria-current="true"` inside the piece). Selection lives in local component
+  state only and never mutates controlled arrays.
+- **Live announcements**: the polite `part="status"` region announces
+  selection, open requests, accepted or rejected proposals, cancellations and
+  navigation through localized `msg()` strings with stable ids.
+- **Focus restoration**: the focused source keeps focus; after the host assigns
+  a new `events` or `slots` array, focus returns to the item keyed by event or
+  slot id (or to the focused day body after create).
 
 Interaction flow:
 
 1. The scheduler computes a proposal in the view time zone and snaps it to
-   `snapMinutes`.
+   `snapMinutes`. All-day date moves/resizes operate on end-exclusive calendar
+   dates.
 2. It emits the cancelable event with `source` (`pointer`, `touch`, `keyboard`
    or `api`) and the affected ids/model fields.
 3. The host validates synchronously. Calling `preventDefault()` rejects it; the
-   scheduler reverts and announces the rejection. The host shows its own
-   validation message.
+   scheduler reverts the preview, keeps focus on the source and announces the
+   rejection. The host shows its own validation message (`lm-field`,
+   `lm-alert`, `lm-toast` or the editor form).
 4. Otherwise the host applies the change to its own model and reassigns
-   `events`/`slots`. The scheduler never persists state and clears its preview.
+   `events`/`slots`. The scheduler never persists state and clears its preview
+   and selection overlay after the proposal.
 5. `lm-schedule-open` is the request to open an editor, not the editor itself;
    see the [scheduler editor recipe](../recipes/scheduler-editor.md) for
    popover, drawer and dialog composition.
@@ -614,31 +670,44 @@ Interaction flow:
 
 - The scheduler exposes a labeled region (`label` or localized fallback
   `Scheduler`) with a toolbar of real buttons for previous, today, next and the
-  enabled views. The active view uses `aria-pressed` or a tab pattern with
-  roving focus.
-- Day and week grids use complete grid semantics only when the keyboard model
-  is implemented: rows by time, columns by day/lane, headers associated with
-  cells, and one roving tab stop. Agenda is a semantic list/table that exposes
-  the same events without depending on the visual grid.
-- Keyboard model:
-  - `Tab` / `Shift+Tab` move through toolbar controls, the grid and agenda; no
-    focus trap outside overlays.
-  - Arrow keys move focus between slots, events, days and resource lanes.
-  - `Home` / `End` move to the first/last item in the current axis or list;
-    `Page Up` / `Page Down` move one view span back/forward.
-  - `Enter` requests the editor (`lm-schedule-open`); `Space` selects
-    (`lm-schedule-select`); `Escape` cancels an active gesture or preview and
-    restores focus.
-  - With `interactive`, `Alt+Arrow` moves a focused event by one snap step or
-    adjacent lane/day and `Alt+Shift+Arrow` resizes the start or end edge,
-    emitting `lm-schedule-change`. In RTL, horizontal arrows follow the visual
-    direction.
+  enabled views. The active view uses `aria-pressed` and roving focus.
+- Timed day/week grid bodies are labeled `role="list"` regions containing
+  `role="listitem"` event and slot pieces; the agenda view is a semantic table
+  exposing the same events, times, resources and statuses without depending on
+  the visual grid.
+- Keyboard model (with `interactive`):
+  - `Tab` / `Shift+Tab` move through the toolbar, grid items and agenda; there
+    is no focus trap outside overlays. One item per interactive view is in the
+    roving tab order (`tabindex="0"`), others are `-1`.
+  - `ArrowUp` / `ArrowDown` / `ArrowLeft` / `ArrowRight` move focus between
+    focusable content items and labelled day bodies; horizontal arrows mirror
+    in RTL. `Home` / `End` move to the first/last content item.
+  - `PageUp` / `PageDown` move one view span back/forward from a focused item.
+  - `Space` selects the focused event, slot or day body (`lm-schedule-select`,
+    `source: "keyboard"`). Selecting a focused body proposes the range at the
+    visible scroll center using `snapMinutes`/`slotMinutes` duration.
+  - `Enter` requests the editor for the focused event, slot or day-body range
+    (`lm-schedule-open`, `source: "keyboard"`).
+  - `Alt+ArrowUp` / `Alt+ArrowDown` move a focused timed event earlier/later by
+    one `snapMinutes` step. `Alt+ArrowLeft` / `Alt+ArrowRight` move to the
+    adjacent resource lane when multiple lanes are visible, otherwise to the
+    adjacent day; RTL mirrors horizontal direction. All-day events move by
+    date.
+  - `Alt+Shift+ArrowUp` / `Alt+Shift+ArrowLeft` resize the start edge earlier;
+    `Alt+Shift+ArrowDown` / `Alt+Shift+ArrowRight` resize the end edge later.
+    All-day events resize dates by the horizontal direction. If the key event
+    targets a resize handle, that handle's edge is resized. Every accepted or
+    rejected proposal emits/announces through the same cancelable
+    `lm-schedule-change` path as pointer gestures.
+  - `Escape` cancels an active pointer preview; native `pointercancel` and lost
+    pointer capture cancel too.
 - Event, slot and range names are localized with date, time, duration, status
   and resource text. Status cues are not color-only.
-- The polite status region announces view/date navigation, selection, accepted
-  and rejected proposals, cancellations and empty agenda states through `msg()`
-  strings with stable ids. Focus stays on the moved/selected item or returns to
-  the control that opened an overlay.
+- The polite `part="status"` region (`role="status"`, `aria-live="polite"`,
+  `aria-atomic="true"`) announces view/date navigation, selection, open
+  requests, accepted and rejected proposals, cancellations and empty agenda
+  states through `msg()` strings with stable ids. Focus stays on the
+  moved/selected item or returns to the control that opened an overlay.
 - Styles use logical properties, tokens and container queries; they mirror in
   RTL, honor `prefers-reduced-motion` (no animation by default; transitions
   only under `no-preference`), and map states to system colors under

@@ -25,6 +25,7 @@ The same pages are published by `apps/site` (`bun run dev`, route `/docs`), whic
 - [Markdown conformance](./markdown-conformance.md) — L1 scope and the L2/L3 roadmap.
 - [Table ↔ cards recipe](./recipes/table-cards.md) — responsive switch from a table to cards.
 - [Scheduler editor recipe](./recipes/scheduler-editor.md) — controlled scheduler editor with pickers, overlays, host validation and discard confirmation.
+- [Roadmap detail recipe](./recipes/roadmap-detail.md) — controlled roadmap filters, actions and item detail with overlays.
 - [REPL recipe](./recipes/repl.md) — prompt, console and an injected evaluator.
 - [Core](./core.md)
 - [Router](./router.md)
@@ -97,6 +98,8 @@ The same pages are published by `apps/site` (`bun run dev`, route `/docs`), whic
 - [Radio group](./components/radio-group.md)
 - [Radio](./components/radio.md)
 - [Relative time](./components/relative-time.md)
+- [Roadmap](./components/roadmap.md)
+- [Roadmap item](./components/roadmap-item.md)
 - [Row](./components/row.md)
 - [Scheduler](./components/scheduler.md)
 - [Scheduler event](./components/scheduler-event.md)

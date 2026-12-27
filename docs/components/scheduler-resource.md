@@ -2,11 +2,11 @@
 
 Status: **experimental**.
 
-> **Implementation status:** the `<lm-scheduler-resource>` element and its
-> `@lumbre-ui/components/scheduler-resource` entry are deferred to later
-> phases. The shared contract types are available now from
-> `@lumbre-ui/components/scheduler`; the markup and API below describe the
-> target element.
+> **Implementation status:** this phase publishes the
+> `<lm-scheduler-resource>` element and its
+> `@lumbre-ui/components/scheduler-resource` entry. The scheduler composes it
+> for each declared resource lane and for an unassigned lane when needed; the
+> element is also available for custom compositions.
 
 `<lm-scheduler-resource>` is the presentational lane piece of the
 [`lm-scheduler`](./scheduler.md) family. It renders one controlled
@@ -17,11 +17,13 @@ when building a custom scheduler surface with the same contract.
 ## Installation
 
 ```ts
+import '@lumbre-ui/components/scheduler-resource';
 import type { SchedulerResource } from '@lumbre-ui/components/scheduler';
 ```
 
-The individual `@lumbre-ui/components/scheduler-resource` element entry is not
-published yet and is deferred to later phases.
+Importing the element entry registers `<lm-scheduler-resource>`; importing
+`@lumbre-ui/components/scheduler` also registers it together with the scheduler
+and the other pieces.
 
 ## Examples
 
@@ -55,13 +57,18 @@ Custom heading content:
 
 ### Attributes and properties
 
-| Property   | Type                        | Default | Description                          |
-| ---------- | --------------------------- | ------- | ------------------------------------ |
-| `resource` | `SchedulerResource \| null` | `null`  | Controlled resource object to render |
+| Property   | Attribute | Type                        | Default | Description                                                |
+| ---------- | --------- | --------------------------- | ------- | ---------------------------------------------------------- |
+| `resource` | —         | `SchedulerResource \| null` | `null`  | Controlled resource object to render                       |
+| `cues`     | `cues`    | `boolean`                   | `false` | Adds a non-color pattern cue paired with the resource tone |
 
 `resource` is a JavaScript property, not a reflected attribute, because it is a
 structured `SchedulerResource` object. The object is read-only to the element.
 The fields are documented in the [scheduler model contract](./scheduler.md#model-contract).
+When `resource` is `null`, the heading falls back to a localized `Resource`
+label and the tone falls back to `neutral`. `tone` and `color` are supplemental:
+`cues` adds a non-color pattern, and the heading and status text remain
+readable without color.
 
 ### Slots
 
@@ -76,13 +83,14 @@ The fields are documented in the [scheduler model contract](./scheduler.md#model
 
 ### CSS custom properties
 
-| Property                        | Description                              |
-| ------------------------------- | ---------------------------------------- |
-| `--lm-scheduler-bg`             | Lane background                          |
-| `--lm-scheduler-fg`             | Primary text color                       |
-| `--lm-scheduler-muted`          | Subtitle and secondary text              |
-| `--lm-scheduler-border`         | Lane border color                        |
-| `--lm-scheduler-resource-width` | Lane width in horizontal scheduler views |
+| Property                            | Description                                      |
+| ----------------------------------- | ------------------------------------------------ |
+| `--lm-scheduler-bg`                 | Lane background                                  |
+| `--lm-scheduler-fg`                 | Primary text color                               |
+| `--lm-scheduler-muted`              | Subtitle and secondary text                      |
+| `--lm-scheduler-border`             | Lane border color                                |
+| `--lm-scheduler-resource-width`     | Minimum lane width in horizontal scheduler views |
+| `--lm-scheduler-lane-header-height` | Minimum heading row height inside `lm-scheduler` |
 
 ### Events
 

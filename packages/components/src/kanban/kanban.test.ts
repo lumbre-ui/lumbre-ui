@@ -445,6 +445,47 @@ describe('lm-kanban', () => {
   });
 });
 
+describe('lm-kanban keyboard edge cases', () => {
+  it('ignores Alt+Shift+Arrow when column reordering is disabled', async () => {
+    const { board, todo, doing, done, cards } = createBoard();
+    await settle(board, [todo, doing, done], Object.values(cards));
+    cards.a!.focus();
+    key(cards.a!, 'ArrowRight', { altKey: true, shiftKey: true });
+    await settle(board, [todo, doing, done], Object.values(cards));
+    expect(todo.cards.map((card) => card.value)).toEqual(['a', 'b', 'c']);
+    expect(board.columns.map((column) => column.value)).toEqual(['todo', 'doing', 'done']);
+  });
+
+  it('accepts column shortcuts from nested shadow controls and keeps their focus', async () => {
+    const { board, todo, doing, done, cards } = createBoard();
+    board.reorderable = true;
+    const host = document.createElement('span');
+    host.setAttribute('slot', 'actions');
+    const shadow = host.attachShadow({ mode: 'open' });
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Action';
+    shadow.append(button);
+    todo.append(host);
+    await settle(board, [todo, doing, done], Object.values(cards));
+    await todo.updateComplete;
+
+    button.focus();
+    button.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowRight',
+        altKey: true,
+        shiftKey: true,
+        bubbles: true,
+        composed: true,
+      }),
+    );
+    await settle(board, [todo, doing, done], Object.values(cards));
+    expect(board.columns.map((column) => column.value)).toEqual(['doing', 'todo', 'done']);
+    expect(shadow.activeElement).toBe(button);
+  });
+});
+
 function rect(left: number, top: number, width: number, height: number): DOMRect {
   return {
     left,
