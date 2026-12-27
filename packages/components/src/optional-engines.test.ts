@@ -34,6 +34,13 @@ const SURFACES = [
     ],
   },
   {
+    name: 'code tree-sitter runtime',
+    entry: 'code/index.ts',
+    module: 'code/tree-sitter.ts',
+    forbidden: ['tree-sitter'],
+    subpaths: ['code/tree-sitter'],
+  },
+  {
     name: 'code editor diagnostics',
     entry: 'code-editor/index.ts',
     module: 'code-editor/diagnostics/index.ts',
@@ -94,6 +101,7 @@ describe('optional engine packaging', () => {
     const aggregate = read('index.ts');
     for (const fragment of [
       'code/highlighters',
+      'code/tree-sitter',
       'code-editor/diagnostics',
       'code-editor/symbols',
       'terminal/xterm',
@@ -145,6 +153,7 @@ describe('optional engine packaging', () => {
 
   it('never marks a pure opt-in module as side effectful', () => {
     for (const subpath of [
+      'code/tree-sitter',
       'code-editor/diagnostics',
       'code-editor/symbols',
       'terminal/xterm',

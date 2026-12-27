@@ -228,6 +228,10 @@
       "types": "./dist/code/highlighters/mermaid/index.d.ts",
       "import": "./dist/code/highlighters/mermaid/index.js"
     },
+    "./code/tree-sitter": {
+      "types": "./dist/code/tree-sitter/index.d.ts",
+      "import": "./dist/code/tree-sitter/index.js"
+    },
     "./code-editor": {
       "types": "./dist/code-editor/index.d.ts",
       "import": "./dist/code-editor/index.js"
@@ -584,7 +588,8 @@
     "dashjs": "^5.0.0",
     "hls.js": "^1.5.0",
     "lit": "^3.2.0",
-    "maplibre-gl": "^5.0.0"
+    "maplibre-gl": "^5.0.0",
+    "web-tree-sitter": "^0.27.3"
   },
   "peerDependenciesMeta": {
     "@xterm/addon-fit": {
@@ -601,13 +606,17 @@
     },
     "maplibre-gl": {
       "optional": true
+    },
+    "web-tree-sitter": {
+      "optional": true
     }
   },
   "devDependencies": {
     "@xterm/addon-fit": "0.11.0",
     "@xterm/xterm": "6.0.0",
     "flag-icons": "^7.8.0",
-    "lit": "^3.0.0"
+    "lit": "^3.0.0",
+    "web-tree-sitter": "0.27.3"
   },
   "publishConfig": {
     "access": "public",

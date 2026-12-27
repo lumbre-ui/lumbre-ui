@@ -246,6 +246,12 @@
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
+    "name": "lm-code/tree-sitter",
+    "path": "packages/components/dist/code/tree-sitter/index.js",
+    "limit": "8 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*", "web-tree-sitter"]
+  },
+  {
     "name": "lm-markdown",
     "path": "packages/components/dist/markdown/index.js",
     "limit": "12 kB",
