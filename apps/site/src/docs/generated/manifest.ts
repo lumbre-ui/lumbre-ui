@@ -18708,10 +18708,16 @@ export const components: ComponentDoc[] = [
     ],
     "events": [
       {
+        "name": "lm-before-close",
+        "type": "",
+        "default": "",
+        "description": "Cancelable before closing. `detail.reason` is `close` (button) or `api` (`close()`)."
+      },
+      {
         "name": "lm-close",
         "type": "",
         "default": "",
-        "description": "Emitted when the close button is used."
+        "description": "Emitted when the window closes after `lm-before-close` is not canceled."
       },
       {
         "name": "lm-drag",

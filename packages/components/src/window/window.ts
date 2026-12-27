@@ -5,6 +5,7 @@ import '../scrollbar/scrollbar.js';
 import { windowStyles } from './window.styles.js';
 
 export type WindowResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+export type WindowCloseReason = 'close' | 'api';
 
 interface WindowDragState {
   mode: 'move' | WindowResizeDirection;
@@ -111,7 +112,8 @@ if (typeof window !== 'undefined') window.addEventListener('resize', scheduleWin
  * @cssprop --lm-window-min-inline - CSS minimum width.
  * @cssprop --lm-window-min-block - CSS minimum height.
  *
- * @fires lm-close - Emitted when the close button is used.
+ * @fires lm-before-close - Cancelable before closing. `detail.reason` is `close` (button) or `api` (`close()`).
+ * @fires lm-close - Emitted when the window closes after `lm-before-close` is not canceled.
  * @fires lm-drag - Emitted while dragging a window. `detail` has `x`, `y`, `clientX` and `clientY`.
  * @fires lm-move - Emitted after dragging. `detail` has `x` and `y`.
  * @fires lm-resize - Emitted after resizing. `detail` has `x`, `y`, `width` and `height`.
@@ -232,11 +234,9 @@ export class LmWindow extends LumbreElement {
     this.y = Math.max(8, Math.round((viewport.height - this.height) / 2));
   }
 
-  /** Closes the window and emits `lm-close`. */
+  /** Requests closing the window and emits `lm-before-close` before closing. */
   close(): void {
-    if (!this.open) return;
-    this.open = false;
-    this.emit('lm-close');
+    this.requestClose('api');
   }
 
   /** Whether the effective layout is maximized (explicit or mobile). */
@@ -426,8 +426,16 @@ export class LmWindow extends LumbreElement {
     this.beginInteraction(event, direction);
   };
 
+  private requestClose(reason: WindowCloseReason): void {
+    if (!this.open) return;
+    const allowed = this.emit('lm-before-close', { reason }, { cancelable: true });
+    if (allowed.defaultPrevented) return;
+    this.open = false;
+    this.emit('lm-close');
+  }
+
   private readonly handleClose = (): void => {
-    this.close();
+    this.requestClose('close');
   };
 
   private surfaceStyle(): string {
