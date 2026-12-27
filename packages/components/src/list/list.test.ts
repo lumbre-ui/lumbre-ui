@@ -170,7 +170,7 @@ describe('lm-list', () => {
     const events: string[] = [];
     const commits: unknown[] = [];
     const cancels: unknown[] = [];
-    list.addEventListener('lm-edit-start', (event) => events.push('start'));
+    list.addEventListener('lm-edit-start', () => events.push('start'));
     list.addEventListener('lm-edit-commit', (event) => {
       events.push('commit');
       commits.push((event as CustomEvent).detail);

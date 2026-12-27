@@ -1,4 +1,4 @@
-import { html, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import { html, nothing, type TemplateResult } from 'lit';
 import { LumbreElement } from './lumbre-element.js';
 
 /**
@@ -195,7 +195,7 @@ export class LumbreItemElement extends LumbreElement {
     this.applySemantics();
   }
 
-  protected override updated(_changed?: PropertyValues): void {
+  protected override updated(): void {
     this.syncMediaState();
     this.syncActionsState();
     this.applySemantics();
