@@ -261,6 +261,60 @@ reuse those boundaries instead of duplicating the literal scan.
 </script>
 ```
 
+### Parser runtime (`web-tree-sitter`)
+
+The opt-in `@lumbre-ui/components/code/tree-sitter` subpath provides lazy,
+DOM-free loading for the `web-tree-sitter` runtime and its WASM grammars. It is
+not imported by the aggregate entry, by `lm-code`, by `lm-code-editor` or by
+the highlighter/diagnostic entries, and importing it neither initializes WASM
+nor registers highlighters or editor adapters. `web-tree-sitter` is an optional
+peer dependency; runtime and grammar assets stay under host control.
+
+```ts
+import { createTreeSitterParser } from '@lumbre-ui/components/code/tree-sitter';
+
+const bytesFrom = async (url: string): Promise<Uint8Array> =>
+  new Uint8Array(await (await fetch(url)).arrayBuffer());
+
+const parser = createTreeSitterParser({
+  runtime: {
+    wasm: {
+      load: () => bytesFrom('/assets/web-tree-sitter.wasm').then((bytes) => ({ bytes })),
+    },
+  },
+  grammars: {
+    typescript: {
+      load: () =>
+        bytesFrom('/assets/tree-sitter-typescript.wasm').then((bytes) => ({ bytes })),
+    },
+  },
+});
+
+const tree = await parser.parse('typescript', 'const answer = 42;');
+tree.delete();
+```
+
+- `runtime.wasm` and each grammar accept `{ url }`, `{ bytes }` or a `{ load }`
+  callback returning one of those forms. `{ load }` lets the app fetch with its
+  own credentials or CSP policy; `{ url }` uses the runtime loader directly.
+- `runtime.locateFile` and `runtime.moduleOptions` are forwarded to
+  `Parser.init()`, so the WASM location and Emscripten options are configurable.
+- The runtime initializes on the first `init()`, `loadLanguage()` or `parse()`
+  call. Grammars load per requested language and are cached; failed loads can be
+  retried. `dispose()` deletes cached parser instances and clears grammar
+  caches.
+- `parse()` returns the `Tree`; the caller owns it and calls `tree.delete()` when
+  finished. This runtime does not change the existing highlighter, adapter,
+  diagnostic or symbol contracts and does not require the parser for the
+  components' lexical fallback.
+
+CSP requirements: WASM compilation needs `script-src 'wasm-unsafe-eval'` (or
+`'unsafe-eval'` in browsers without `wasm-unsafe-eval`). Loading runtime or
+grammar URLs also requires `connect-src` for those origins; passing bytes
+through `{ bytes }` or a host `{ load }` avoids that network requirement. The
+module is SSR-safe and does not access `window`, `document` or a shadow root.
+It does not execute `Parser.init()` at import time.
+
 ### Events
 
 - `lm-copy` fires after a successful copy. `detail.text` is the source.

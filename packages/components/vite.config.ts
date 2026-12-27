@@ -97,6 +97,9 @@ export default defineConfig({
         'code/highlighters/mermaid/index': fileURLToPath(
           new URL('./src/code/highlighters/mermaid/index.ts', import.meta.url),
         ),
+        'code/tree-sitter/index': fileURLToPath(
+          new URL('./src/code/tree-sitter/index.ts', import.meta.url),
+        ),
         'code-editor/index': fileURLToPath(new URL('./src/code-editor/index.ts', import.meta.url)),
         'code-editor/diagnostics/index': fileURLToPath(
           new URL('./src/code-editor/diagnostics/index.ts', import.meta.url),
@@ -246,6 +249,7 @@ export default defineConfig({
         'hls.js',
         'dashjs',
         'maplibre-gl',
+        'web-tree-sitter',
       ],
     },
     sourcemap: true,

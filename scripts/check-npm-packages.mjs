@@ -20,6 +20,7 @@ const OPTIONAL_PEER_SUBPATHS = new Set([
   '@lumbre-ui/components/media-player/hls',
   '@lumbre-ui/components/media-player/dash',
   '@lumbre-ui/components/map/maplibre',
+  '@lumbre-ui/components/code/tree-sitter',
 ]);
 
 const temp = mkdtempSync(join(tmpdir(), 'lumbre-npm-check-'));

@@ -13791,6 +13791,95 @@
     },
     {
       "kind": "javascript-module",
+      "path": "packages/components/src/code/tree-sitter.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "createTreeSitterParser",
+          "return": {
+            "type": {
+              "text": "TreeSitterParser"
+            }
+          },
+          "parameters": [
+            {
+              "name": "options",
+              "type": {
+                "text": "TreeSitterParserOptions"
+              }
+            }
+          ],
+          "description": "Creates a lazy web-tree-sitter loader for the opt-in\n`@lumbre-ui/components/code/tree-sitter` entry.\n\nImporting the module has no side effects: it does not initialize WASM,\nregister highlighters or adapters, access the DOM or fetch assets. The\nruntime is imported and initialized on the first `init()`, `loadLanguage()`\nor `parse()` call. Grammars are loaded only for the requested language, then\ncached; failed loads are cleared so a transient failure can be retried.\n\nApps using a strict CSP need `script-src 'wasm-unsafe-eval'` (or the legacy\n`'unsafe-eval'`). Prefer passing WASM bytes via a `load` asset to avoid\n`connect-src` requirements and keep asset URLs under host control."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "createTreeSitterParser",
+          "declaration": {
+            "name": "createTreeSitterParser",
+            "module": "packages/components/src/code/tree-sitter.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/code/tree-sitter/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "createTreeSitterParser",
+          "declaration": {
+            "name": "createTreeSitterParser",
+            "module": "../tree-sitter.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TreeSitterAsset",
+          "declaration": {
+            "name": "TreeSitterAsset",
+            "module": "../tree-sitter.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TreeSitterParser",
+          "declaration": {
+            "name": "TreeSitterParser",
+            "module": "../tree-sitter.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TreeSitterParserOptions",
+          "declaration": {
+            "name": "TreeSitterParserOptions",
+            "module": "../tree-sitter.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TreeSitterRuntimeModule",
+          "declaration": {
+            "name": "TreeSitterRuntimeModule",
+            "module": "../tree-sitter.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TreeSitterRuntimeOptions",
+          "declaration": {
+            "name": "TreeSitterRuntimeOptions",
+            "module": "../tree-sitter.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "packages/components/src/color-picker/color-picker.ts",
       "declarations": [
         {

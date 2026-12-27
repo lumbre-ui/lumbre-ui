@@ -202,7 +202,8 @@ is line-oriented, so delimiter balance is not checked there.
 It is still lexical, not a parser. It does not validate nested JSX inside
 attribute expressions, YAML indentation or semantic rules such as types,
 imports and undefined names. Use a parser-backed provider when exact diagnostics
-are required.
+are required; the opt-in `web-tree-sitter` runtime is available from
+[`@lumbre-ui/components/code/tree-sitter`](./code.md#parser-runtime-web-tree-sitter).
 
 Pass a canonical language id to pin the provider, or provide your own:
 

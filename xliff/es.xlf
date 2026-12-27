@@ -1334,6 +1334,26 @@
   <source>Mermaid flowchart</source>
   <target state="translated">Diagrama de flujo Mermaid</target>
 </trans-unit>
+<trans-unit id="code.treeSitter.asset">
+  <source>The configured Tree-sitter asset is invalid.</source>
+  <target state="translated">El recurso de Tree-sitter configurado no es válido.</target>
+</trans-unit>
+<trans-unit id="code.treeSitter.missing">
+  <source>Install web-tree-sitter to use the Tree-sitter parser.</source>
+  <target state="translated">Instala web-tree-sitter para usar el parser Tree-sitter.</target>
+</trans-unit>
+<trans-unit id="code.treeSitter.invalid">
+  <source>The configured Tree-sitter runtime is invalid.</source>
+  <target state="translated">El runtime de Tree-sitter configurado no es válido.</target>
+</trans-unit>
+<trans-unit id="code.treeSitter.missingGrammar">
+  <source>No Tree-sitter grammar is configured for this language.</source>
+  <target state="translated">No hay una gramática de Tree-sitter configurada para este lenguaje.</target>
+</trans-unit>
+<trans-unit id="code.treeSitter.parseFailed">
+  <source>Tree-sitter could not parse this document.</source>
+  <target state="translated">Tree-sitter no pudo analizar este documento.</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
