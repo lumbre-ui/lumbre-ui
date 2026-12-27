@@ -26,6 +26,7 @@ export class LumbreItemElement extends LumbreElement {
   private editDraft = '';
   private editOriginal = '';
   private composing = false;
+  private managesRole = false;
   private readonly semanticAttributes = new Map<string, string | null>();
 
   constructor() {
@@ -186,7 +187,6 @@ export class LumbreItemElement extends LumbreElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    if (!this.hasAttribute('role')) this.setAttribute('role', 'group');
     this.syncActionsState();
   }
 
@@ -224,6 +224,14 @@ export class LumbreItemElement extends LumbreElement {
       (child) => child.getAttribute('slot') === 'actions',
     );
     this.toggleAttribute('has-actions', hasActions);
+
+    if (hasActions && !this.hasAttribute('role')) {
+      this.setAttribute('role', 'group');
+      this.managesRole = true;
+    } else if (!hasActions && this.managesRole) {
+      this.removeAttribute('role');
+      this.managesRole = false;
+    }
   }
 
   private readonly handleEditInput = (event: Event): void => {
