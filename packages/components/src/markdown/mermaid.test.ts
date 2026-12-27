@@ -17,7 +17,7 @@ describe('mermaidRenderer', () => {
     const source = [
       'flowchart TD',
       '  A([Start]) --> B{Decision}',
-      '  B -->|Yes| C((Done))',
+      '  B -->|Yes| C(((Done)))',
       '  B -.-> D[[Subroutine]]',
       '  D ==> E{{Hexagon}}',
       '  E --> F[(Database)]',

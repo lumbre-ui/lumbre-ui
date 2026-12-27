@@ -793,7 +793,9 @@ function endpointMarkup(
     const unitY = directionY / length;
     const perpendicularX = -unitY * 4;
     const perpendicularY = unitX * 4;
-    return `<path class="mermaid-edge" d="M ${coordinate(x + perpendicularX)} ${coordinate(y + perpendicularY)} L ${coordinate(x - perpendicularX)} ${coordinate(y - perpendicularY)} M ${coordinate(x + unitX * perpendicularY)} ${coordinate(y + unitY * perpendicularY)} L ${coordinate(x - unitX * perpendicularY)} ${coordinate(y - unitY * perpendicularY)}"/>`;
+    const parallelX = unitX * 4;
+    const parallelY = unitY * 4;
+    return `<path class="mermaid-edge" d="M ${coordinate(x + perpendicularX)} ${coordinate(y + perpendicularY)} L ${coordinate(x - perpendicularX)} ${coordinate(y - perpendicularY)} M ${coordinate(x + parallelX)} ${coordinate(y + parallelY)} L ${coordinate(x - parallelX)} ${coordinate(y - parallelY)}"/>`;
   }
   return '';
 }

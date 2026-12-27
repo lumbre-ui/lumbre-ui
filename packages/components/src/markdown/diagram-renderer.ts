@@ -97,12 +97,15 @@ export function resolveMarkdownDiagramRenderer(
   const normalized = language.trim().toLowerCase();
   if (!normalized) return undefined;
 
-  const candidates = [...instanceRenderers, ...getMarkdownDiagramRenderers()].sort(
-    (a, b) => (b.priority ?? 0) - (a.priority ?? 0),
-  );
-  return candidates.find((renderer) =>
+  const matches = (renderer: MarkdownDiagramRenderer): boolean =>
     renderer.languages.some(
       (entry) => entry.toLowerCase() === normalized || entry === '*',
-    ),
-  );
+    );
+  const instance = [...instanceRenderers]
+    .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0))
+    .find(matches);
+  if (instance) return instance;
+  return [...getMarkdownDiagramRenderers()]
+    .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0))
+    .find(matches);
 }
