@@ -11347,9 +11347,9 @@
           "kind": "variable",
           "name": "allHighlighters",
           "type": {
-            "text": "[\n  javascriptHighlighter,\n  typescriptHighlighter,\n  jsxHighlighter,\n  tsxHighlighter,\n  jsonHighlighter,\n  cssHighlighter,\n  scssHighlighter,\n  htmlHighlighter,\n  vueHighlighter,\n  astroHighlighter,\n  xmlHighlighter,\n  litHighlighter,\n  shellHighlighter,\n  sqlHighlighter,\n  diffHighlighter,\n  ...systemsHighlighters,\n  ...scriptingHighlighters,\n  ...structuredHighlighters,\n  markdownHighlighter,\n]"
+            "text": "[\n  javascriptHighlighter,\n  typescriptHighlighter,\n  jsxHighlighter,\n  tsxHighlighter,\n  jsonHighlighter,\n  cssHighlighter,\n  scssHighlighter,\n  htmlHighlighter,\n  vueHighlighter,\n  astroHighlighter,\n  xmlHighlighter,\n  litHighlighter,\n  shellHighlighter,\n  sqlHighlighter,\n  diffHighlighter,\n  ...systemsHighlighters,\n  ...scriptingHighlighters,\n  ...structuredHighlighters,\n  markdownHighlighter,\n  mermaidHighlighter,\n]"
           },
-          "default": "[ javascriptHighlighter, typescriptHighlighter, jsxHighlighter, tsxHighlighter, jsonHighlighter, cssHighlighter, scssHighlighter, htmlHighlighter, vueHighlighter, astroHighlighter, xmlHighlighter, litHighlighter, shellHighlighter, sqlHighlighter, diffHighlighter, ...systemsHighlighters, ...scriptingHighlighters, ...structuredHighlighters, markdownHighlighter, ]",
+          "default": "[ javascriptHighlighter, typescriptHighlighter, jsxHighlighter, tsxHighlighter, jsonHighlighter, cssHighlighter, scssHighlighter, htmlHighlighter, vueHighlighter, astroHighlighter, xmlHighlighter, litHighlighter, shellHighlighter, sqlHighlighter, diffHighlighter, ...systemsHighlighters, ...scriptingHighlighters, ...structuredHighlighters, markdownHighlighter, mermaidHighlighter, ]",
           "description": "Every built-in highlighter, for documentation and playgrounds only."
         }
       ],
@@ -11696,6 +11696,14 @@
           "declaration": {
             "name": "markdownHighlighter",
             "module": "./markdown.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "mermaidHighlighter",
+          "declaration": {
+            "name": "mermaidHighlighter",
+            "module": "./mermaid.js"
           }
         },
         {
@@ -12421,6 +12429,46 @@
           "declaration": {
             "name": "markdownHighlighter",
             "module": "packages/components/src/code/highlighters/markdown.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/code/highlighters/mermaid.ts",
+      "declarations": [
+        {
+          "kind": "variable",
+          "name": "mermaidHighlighter",
+          "type": {
+            "text": "CodeHighlighter"
+          },
+          "default": "{ id: 'mermaid', languages: ['mermaid'], tokenize: tokenizeMermaid, }",
+          "description": "Mermaid diagram highlighter."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "mermaidHighlighter",
+          "declaration": {
+            "name": "mermaidHighlighter",
+            "module": "packages/components/src/code/highlighters/mermaid.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/code/highlighters/mermaid/index.ts",
+      "declarations": [],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "mermaidHighlighter",
+          "declaration": {
+            "name": "mermaidHighlighter",
+            "module": "../mermaid.js"
           }
         }
       ]

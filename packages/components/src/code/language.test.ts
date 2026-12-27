@@ -18,6 +18,8 @@ describe('resolveCodeLanguage', () => {
     ['c++', 'cpp'],
     ['c#', 'csharp'],
     ['patch', 'diff'],
+    ['mmd', 'mermaid'],
+    ['mermaid', 'mermaid'],
     ['plaintext', 'plaintext'],
   ])('resolves the explicit alias %s as %s', (language, expected) => {
     expect(resolveCodeLanguage({ language })).toBe(expected);
@@ -46,6 +48,8 @@ describe('resolveCodeLanguage', () => {
     ['feed.xml', 'xml'],
     ['icon.svg', 'xml'],
     ['README.md', 'markdown'],
+    ['flow.mmd', 'mermaid'],
+    ['flow.mermaid', 'mermaid'],
     ['deploy.sh', 'shell'],
     ['schema.sql', 'sql'],
     ['Cargo.toml', 'toml'],
@@ -79,6 +83,9 @@ describe('resolveCodeLanguage', () => {
     ['text/x-sh', 'shell'],
     ['application/sql', 'sql'],
     ['application/yaml', 'yaml'],
+    ['text/mermaid', 'mermaid'],
+    ['text/x-mermaid', 'mermaid'],
+    ['text/vnd.mermaid', 'mermaid'],
   ])('detects %s as %s from the MIME type', (mimeType, expected) => {
     expect(resolveCodeLanguage({ mimeType })).toBe(expected);
   });
@@ -96,12 +103,15 @@ describe('code language labels', () => {
     expect(getCodeLanguageLabel('vue')).toBe('Vue');
     expect(getCodeLanguageLabel('astro')).toBe('Astro');
     expect(getCodeLanguageLabel('lit')).toBe('Lit');
+    expect(getCodeLanguageLabel('mermaid')).toBe('Mermaid');
+    expect(getCodeLanguageLabel('mmd')).toBe('Mermaid');
     expect(getCodeLanguageLabel('plaintext')).toBe('Plain text');
     expect(getCodeLanguageLabel('lumbre')).toBe('lumbre');
   });
 
   it('lists the known languages', () => {
     expect(getCodeLanguages()).toContain('typescript');
+    expect(getCodeLanguages()).toContain('mermaid');
     expect(getCodeLanguages()).toContain('plaintext');
   });
 });
