@@ -174,7 +174,7 @@ export function setup(): void {
   });
   const treeSitterCompletions: CodeCompletionProvider = async (context) => {
     const symbols = await treeSitterSymbols(context);
-    const keywords = keywordCompletions(context);
+    const keywords = await keywordCompletions(context);
     const seen = new Set(symbols.map((item) => item.label));
     return [...symbols, ...keywords.filter((item) => !seen.has(item.label))];
   };
