@@ -34576,6 +34576,20 @@
               "readonly": true
             }
           ],
+          "events": [
+            {
+              "description": "Inline editing started. `detail` has `item`, `value` and `label`.",
+              "name": "lm-edit-start"
+            },
+            {
+              "description": "Inline editing committed. `detail` has `item`, `value` and `label`.",
+              "name": "lm-edit-commit"
+            },
+            {
+              "description": "Inline editing cancelled. `detail` has `item`, `value` and `label`.",
+              "name": "lm-edit-cancel"
+            }
+          ],
           "attributes": [
             {
               "name": "selected",
@@ -34593,21 +34607,7 @@
           },
           "tagName": "lm-option",
           "customElement": true,
-          "summary": "Rich selectable option with arbitrary content.",
-          "events": [
-            {
-              "description": "Inline editing started. `detail` has `item`, `value` and `label`.",
-              "name": "lm-edit-start"
-            },
-            {
-              "description": "Inline editing committed. `detail` has `item`, `value` and `label`.",
-              "name": "lm-edit-commit"
-            },
-            {
-              "description": "Inline editing cancelled. `detail` has `item`, `value` and `label`.",
-              "name": "lm-edit-cancel"
-            }
-          ]
+          "summary": "Rich selectable option with arbitrary content."
         }
       ],
       "exports": [

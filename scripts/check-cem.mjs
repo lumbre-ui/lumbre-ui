@@ -57,10 +57,6 @@ const expected = JSON.stringify(normalize(committed));
 const actual = JSON.stringify(normalize(generated));
 
 if (expected !== actual) {
-  let index = 0;
-  while (index < expected.length && expected[index] === actual[index]) index += 1;
-  globalThis.console.error(`expected: ${expected.slice(Math.max(0, index - 300), index + 500)}`);
-  globalThis.console.error(`actual:   ${actual.slice(Math.max(0, index - 300), index + 500)}`);
   globalThis.console.error(
     `${MANIFEST} is out of date. Run "bun run build:cem" and commit the regenerated manifest.`,
   );
