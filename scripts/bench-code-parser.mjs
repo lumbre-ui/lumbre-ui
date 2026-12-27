@@ -62,6 +62,8 @@ const GRAMMARS = [
   },
 ];
 
+const utf8Encoder = new TextEncoder();
+
 const CURRENT_BUDGETS = [
   'lm-code',
   'lm-code/highlighters',
@@ -122,11 +124,10 @@ function round(value, digits = 2) {
 }
 
 function indexToByteOffset(source, index) {
-  return new TextEncoder().encode(source.slice(0, index)).byteLength;
+  return utf8Encoder.encode(source.slice(0, index)).byteLength;
 }
 
 function indexToPoint(source, index) {
-  const encoder = new TextEncoder();
   let row = 0;
   let column = 0;
   for (const character of source.slice(0, index)) {
@@ -134,7 +135,7 @@ function indexToPoint(source, index) {
       row += 1;
       column = 0;
     } else {
-      column += encoder.encode(character).byteLength;
+      column += utf8Encoder.encode(character).byteLength;
     }
   }
   return { row, column };
@@ -264,7 +265,7 @@ function measureParse(parser, sample, iterations) {
   }
   const result = {
     name: sample.name,
-    bytes: sample.code.length,
+    bytes: indexToByteOffset(sample.code, sample.code.length),
     medianMs: round(median(times)),
     minMs: round(Math.min(...times)),
     maxMs: round(Math.max(...times)),
@@ -310,7 +311,7 @@ function measureIncrementalParse(parser, source, iterations) {
     tree.delete?.();
   }
   return {
-    bytes: edited.length,
+    bytes: indexToByteOffset(edited, edited.length),
     medianMs: round(median(times)),
     minMs: round(Math.min(...times)),
     maxMs: round(Math.max(...times)),
@@ -368,7 +369,7 @@ for (const sample of input.samples) {
   }
   samples.push({
     name: sample.name,
-    bytes: sample.code.length,
+    bytes: new TextEncoder().encode(sample.code).byteLength,
     medianMs: Math.round(median(times) * 100) / 100,
     minMs: Math.round(Math.min(...times) * 100) / 100,
     maxMs: Math.round(Math.max(...times) * 100) / 100,
