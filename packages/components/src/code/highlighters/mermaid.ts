@@ -128,6 +128,7 @@ function scanQuoted(line: string, index: number, quote: string): number {
 function isLinkStart(line: string, index: number): boolean {
   const character = line.charAt(index);
   const next = line.charAt(index + 1);
+  if (!next) return false;
   if ('-=.<>~'.includes(character)) return true;
   if ((character === 'o' || character === 'x') && '-=.<>'.includes(next)) return true;
   if (character === '|') return '|o{x<-.'.includes(next);
