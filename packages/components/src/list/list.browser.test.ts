@@ -82,7 +82,7 @@ describe('lm-list in the browser', () => {
     await list.updateComplete;
 
     expect(list.value).toBe('b');
-    expect(items[1]?.getAttribute('aria-selected')).toBe('true');
+    expect(items[1]?.shadowRoot?.querySelector('[aria-selected="true"]')).not.toBeNull();
     expect(document.activeElement).toBe(items[1]);
 
     await userEvent.keyboard('{ArrowDown}');
