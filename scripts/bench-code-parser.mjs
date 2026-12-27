@@ -16,7 +16,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import process from 'node:process';
-import { TextDecoder } from 'node:util';
+import { TextDecoder, TextEncoder } from 'node:util';
 import { URL } from 'node:url';
 import vm from 'node:vm';
 import { gzipSync } from 'node:zlib';
@@ -121,15 +121,20 @@ function round(value, digits = 2) {
   return Math.round(value * factor) / factor;
 }
 
+function indexToByteOffset(source, index) {
+  return new TextEncoder().encode(source.slice(0, index)).byteLength;
+}
+
 function indexToPoint(source, index) {
+  const encoder = new TextEncoder();
   let row = 0;
   let column = 0;
-  for (let cursor = 0; cursor < index; cursor += 1) {
-    if (source.charAt(cursor) === '\n') {
+  for (const character of source.slice(0, index)) {
+    if (character === '\n') {
       row += 1;
       column = 0;
     } else {
-      column += 1;
+      column += encoder.encode(character).byteLength;
     }
   }
   return { row, column };
@@ -205,12 +210,14 @@ function createRuntimeContext(counters) {
     Proxy: globalThis.Proxy,
     BigInt: globalThis.BigInt,
     FinalizationRegistry: globalThis.FinalizationRegistry,
-    eval: (...args) => {
-      counters.evalCalls += 1;
-      return globalThis.eval(...args);
-    },
   };
-  return vm.createContext(globals);
+  const context = vm.createContext(globals);
+  const contextEval = vm.runInContext('eval', context);
+  context.eval = (...args) => {
+    counters.evalCalls += 1;
+    return Reflect.apply(contextEval, undefined, args);
+  };
+  return context;
 }
 
 async function loadRuntime(runtimeJs, runtimeWasm, counters) {
@@ -279,17 +286,21 @@ function measureIncrementalParse(parser, source, iterations) {
   }
   const startPoint = indexToPoint(source, startIndex);
   const oldEndPoint = indexToPoint(source, startIndex + changedLength);
+  const newEndPoint = indexToPoint(edited, startIndex + changedLength);
+  const startByteIndex = indexToByteOffset(source, startIndex);
+  const oldEndByteIndex = indexToByteOffset(source, startIndex + changedLength);
+  const newEndByteIndex = indexToByteOffset(edited, startIndex + changedLength);
   const times = [];
   let hasError = false;
   for (let iteration = 0; iteration < iterations; iteration += 1) {
     const tree = parser.parse(source);
     tree.edit({
-      startIndex,
-      oldEndIndex: startIndex + changedLength,
-      newEndIndex: startIndex + changedLength,
+      startIndex: startByteIndex,
+      oldEndIndex: oldEndByteIndex,
+      newEndIndex: newEndByteIndex,
       startPosition: startPoint,
       oldEndPosition: oldEndPoint,
-      newEndPosition: oldEndPoint,
+      newEndPosition: newEndPoint,
     });
     const start = performance.now();
     const updated = parser.parse(edited, tree);
@@ -312,7 +323,7 @@ function scanRuntime(runtimeJs) {
     ...new Set(
       [
         ...runtimeJs.matchAll(
-          /WebAssembly\.(instantiateStreaming|compileStreaming|instantiate|compile)\b/g,
+          /WebAssembly\.(instantiateStreaming|compileStreaming|instantiate|compile|Module|Instance|Memory|Table|Global|RuntimeError)\b/g,
         ),
       ].map((match) => match[1]),
     ),

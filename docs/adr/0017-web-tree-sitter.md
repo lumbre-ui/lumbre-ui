@@ -64,7 +64,9 @@ entries actuales.
 - **Diagnóstico:** el árbol marcó `hasError` en el ejemplo inválido y no lo
   marcó en los válidos.
 - **CSP:** el runtime usa `WebAssembly.compileStreaming`,
-  `WebAssembly.instantiateStreaming` y `WebAssembly.instantiate`. Requiere
+  `WebAssembly.instantiateStreaming`, `WebAssembly.instantiate`,
+  `WebAssembly.Module`, `WebAssembly.Instance`, `WebAssembly.Memory`,
+  `WebAssembly.Table`, `WebAssembly.Global` y `WebAssembly.RuntimeError`. Requiere
   `script-src 'wasm-unsafe-eval'` (o `'unsafe-eval'` en navegadores antiguos sin
   soporte para `wasm-unsafe-eval`). Si runtime o gramáticas se cargan por URL,
   esa URL también debe estar permitida por `connect-src`; pasar bytes evita la

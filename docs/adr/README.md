@@ -59,4 +59,4 @@ Qué se gana, qué se pierde y qué trabajo implica.
 | [0008](./0008-graficos-extensibles.md)       | Gráficos extensibles con renderers opt-in  | Aceptado |
 | [0015](./0015-scheduler.md)                  | Contrato v1 de la familia `lm-scheduler`   | Aceptado |
 | [0016](./0016-roadmap.md)                    | Contrato v1 de la familia `lm-roadmap`     | Aceptado |
-| [0017](./0017-web-tree-sitter.md)            | Parser WASM opt-in con web-tree-sitter    | Aceptado |
+| [0017](./0017-web-tree-sitter.md)            | Parser WASM opt-in con web-tree-sitter     | Aceptado |
