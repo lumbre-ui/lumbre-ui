@@ -166,6 +166,7 @@ Highlighters are opt-in. The default entry ships the web and data formats:
 - `@lumbre-ui/components/code/highlighters/scripting`: Python, Ruby, PHP and Lua.
 - `@lumbre-ui/components/code/highlighters/structured`: YAML, TOML, INI, HTTP, GraphQL, Dockerfile, Makefile and Markdown.
 - `@lumbre-ui/components/code/highlighters/jsx`: JSX and TSX, with tags, attributes and nested expressions.
+- `@lumbre-ui/components/code/highlighters/mermaid`: Mermaid diagrams, with diagram keywords, arrows, labels, comments and directives.
 - `@lumbre-ui/components/code/highlighters/all`: every built-in highlighter, intended for documentation and playgrounds.
 
 ```ts
@@ -187,6 +188,30 @@ not a separate grammar.
 JSX and TSX have their own canonical ids and highlighter. Tags and attributes
 use the markup token types, `{...}` expressions are highlighted as JavaScript or
 TypeScript, and nested JSX inside an expression recurses into the same dialect.
+
+Mermaid diagrams keep their own opt-in subpath so the default catalog and the
+aggregate entry stay within budget:
+
+```ts
+import { registerCodeHighlighter } from '@lumbre-ui/components/code';
+import { mermaidHighlighter } from '@lumbre-ui/components/code/highlighters/mermaid';
+
+registerCodeHighlighter(mermaidHighlighter);
+```
+
+`lm-code` recognizes `mermaid`, `.mmd` and `.mermaid` files and Mermaid MIME
+types. The highlighter colors diagram headers and structural keywords,
+directions, link and arrow operators, node identifiers, quoted and edge labels,
+comments, directives, frontmatter, numbers and hash colors.
+
+```html
+<lm-code language="mermaid" copy></lm-code>
+<script type="module">
+  document.querySelector('lm-code').code = `flowchart TD
+  A[Start] --> B{Decision}
+  B -->|Yes| C[Done]`;
+</script>
+```
 
 String literals with interpolation are split by `interpolationRegions()` into
 `CodeRegion`s: literal segments carry a `token` (`string`, `punctuation` or

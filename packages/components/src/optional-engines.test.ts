@@ -30,6 +30,7 @@ const SURFACES = [
       'code/highlighters/structured',
       'code/highlighters/all',
       'code/highlighters/jsx',
+      'code/highlighters/mermaid',
     ],
   },
   {

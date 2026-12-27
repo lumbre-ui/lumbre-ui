@@ -94,6 +94,9 @@ export default defineConfig({
         'code/highlighters/jsx/index': fileURLToPath(
           new URL('./src/code/highlighters/jsx/index.ts', import.meta.url),
         ),
+        'code/highlighters/mermaid/index': fileURLToPath(
+          new URL('./src/code/highlighters/mermaid/index.ts', import.meta.url),
+        ),
         'code-editor/index': fileURLToPath(new URL('./src/code-editor/index.ts', import.meta.url)),
         'code-editor/diagnostics/index': fileURLToPath(
           new URL('./src/code-editor/diagnostics/index.ts', import.meta.url),

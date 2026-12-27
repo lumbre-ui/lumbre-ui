@@ -50,6 +50,7 @@ export {
   yamlHighlighter,
 } from './structured.js';
 export { markdownHighlighter } from './markdown.js';
+export { mermaidHighlighter } from './mermaid.js';
 export { jsxHighlighter, tsxHighlighter } from './jsx.js';
 
 import {
@@ -71,6 +72,7 @@ import { systemsHighlighters } from './systems.js';
 import { scriptingHighlighters } from './scripting.js';
 import { structuredHighlighters } from './structured.js';
 import { markdownHighlighter } from './markdown.js';
+import { mermaidHighlighter } from './mermaid.js';
 import { jsxHighlighter, tsxHighlighter } from './jsx.js';
 
 /** Every built-in highlighter, for documentation and playgrounds only. */
@@ -94,4 +96,5 @@ export const allHighlighters = [
   ...scriptingHighlighters,
   ...structuredHighlighters,
   markdownHighlighter,
+  mermaidHighlighter,
 ] as const;

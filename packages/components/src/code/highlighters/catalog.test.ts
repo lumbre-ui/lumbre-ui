@@ -12,6 +12,7 @@ import {
   vueHighlighter,
 } from './languages.js';
 import { markdownHighlighter } from './markdown.js';
+import { mermaidHighlighter } from './mermaid.js';
 import {
   cHighlighter,
   cppHighlighter,
@@ -79,6 +80,12 @@ const SAMPLES: Array<[string, CodeHighlighter, string, string]> = [
     markdownHighlighter,
     'markdown',
     '# Title\n\nText **bold** `code` [link](https://x.test)\n\n```ts\nconst x = 1;\n```',
+  ],
+  [
+    'mermaid',
+    mermaidHighlighter,
+    'mermaid',
+    'flowchart TD\n  A[Start] --> B{Decision}\n  B -->|Yes| C[Done]\n  %% note\n  subgraph Group\n    D -.-> E((Circle))\n  end',
   ],
 ];
 
