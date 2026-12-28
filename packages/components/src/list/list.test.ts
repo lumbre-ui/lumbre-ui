@@ -686,7 +686,7 @@ describe('lm-list', () => {
     const viewport = listViewport(list);
     viewport.scrollTop = 48 * 32;
     viewport.dispatchEvent(new Event('scroll'));
-    let rendered = await settleVirtual(list);
+    await settleVirtual(list);
     list.select('i50');
     await settleVirtual(list);
     const active = list.querySelector<LmOption>('lm-option[value="i50"]');
@@ -700,7 +700,7 @@ describe('lm-list', () => {
         key,
       })),
     ]);
-    rendered = await settleVirtual(list);
+    await settleVirtual(list);
     expect(result.created).toEqual(['new']);
     expect(result.elements).toHaveLength(101);
     expect(result.elements[50]).toBe(active);

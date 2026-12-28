@@ -642,19 +642,19 @@ describe('lm-tree', () => {
 
   it('keeps expansion, keyboard navigation and focus working in a virtual tree', async () => {
     const tree = createVirtualTree();
-    let rendered = await settleVirtualTree(tree);
+    await settleVirtualTree(tree);
     const root = tree.querySelector<LmTreeItem>('lm-tree-item[value="src"]') as LmTreeItem;
     root.focus();
 
     root.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
-    rendered = await settleVirtualTree(tree);
+    await settleVirtualTree(tree);
     expect(root.expanded).toBe(false);
     expect(semantic(root).getAttribute('aria-setsize')).toBe('101');
     expect(semantic(root).getAttribute('aria-expanded')).toBe('false');
     expect(tree.querySelector('lm-tree-item[value="src-0"]')).toBeNull();
 
     root.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    rendered = await settleVirtualTree(tree);
+    await settleVirtualTree(tree);
     expect(root.expanded).toBe(true);
     expect(semantic(root).getAttribute('aria-setsize')).toBe('106');
     expect(tree.querySelector('lm-tree-item[value="src-0"]')).not.toBeNull();
@@ -666,7 +666,7 @@ describe('lm-tree', () => {
     (document.activeElement as LmTreeItem).dispatchEvent(
       new KeyboardEvent('keydown', { key: 'End', bubbles: true }),
     );
-    rendered = await settleVirtualTree(tree);
+    await settleVirtualTree(tree);
     const last = tree.querySelector<LmTreeItem>('lm-tree-item[value="f99"]');
     expect(last).not.toBeNull();
     expect(document.activeElement).toBe(last);
