@@ -283,7 +283,7 @@ describe('lm-tree in the browser', () => {
         source: string;
         value: string;
       };
-      drops.push(detail);
+      drops.push({ position: detail.position, source: detail.source, value: detail.value });
     });
     const transfer = fakeTransfer();
 
