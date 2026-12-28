@@ -55,9 +55,10 @@ export function createByteOffsetMapper(source: string): (byteOffset: number) => 
     let high = boundaries.length - 1;
     while (low < high) {
       const mid = Math.ceil((low + high) / 2);
-      if (boundaries[mid] <= target) low = mid;
+      const boundary = boundaries[mid];
+      if (boundary !== undefined && boundary <= target) low = mid;
       else high = mid - 1;
     }
-    return units[low];
+    return units[low] ?? 0;
   };
 }
