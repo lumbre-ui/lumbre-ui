@@ -113,6 +113,12 @@ function createVirtualBrowserTree(): LmTree {
   return tree;
 }
 
+function semantic(item: LmTreeItem): HTMLElement {
+  const element = item.shadowRoot?.querySelector<HTMLElement>('[data-lm-semantic]');
+  if (!element) throw new Error('Missing semantic treeitem surface');
+  return element;
+}
+
 async function settleVirtualTreeBrowser(tree: LmTree): Promise<void> {
   await tree.updateComplete;
   await new Promise((resolve) => requestAnimationFrame(resolve));

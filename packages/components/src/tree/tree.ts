@@ -339,7 +339,7 @@ export class LmTree extends LumbreElement {
     items: readonly KeyedChild<LmTreeItem>[],
     parent: LmTreeItem | null,
   ): ReconcileResult<LmTreeItem> {
-    const parentNode = parent ? this.virtualNodeByItem.get(parent) : null;
+    const parentNode = parent ? (this.virtualNodeByItem.get(parent) ?? null) : null;
     if (parent && !parentNode) {
       return { elements: [], created: [], reused: [], removed: [] };
     }
