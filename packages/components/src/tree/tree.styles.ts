@@ -50,6 +50,20 @@ export const treeItemStyles = css`
     outline-offset: -2px;
   }
 
+  :host([data-drop-target][data-drop-position='before']) .row {
+    box-shadow: inset 0 2px 0 0 var(--lm-color-accent, #4666e0);
+  }
+
+  :host([data-drop-target][data-drop-position='after']) .row {
+    box-shadow: inset 0 -2px 0 0 var(--lm-color-accent, #4666e0);
+  }
+
+  :host([data-drop-target][data-drop-position='inside']) .row {
+    outline: 2px dashed var(--lm-color-accent, #4666e0);
+    outline-offset: -2px;
+    background: var(--lm-color-accent-soft, #e7ecff);
+  }
+
   .toggle,
   .spacer {
     flex: none;
@@ -174,6 +188,24 @@ export const treeItemStyles = css`
       background: Canvas;
       color: CanvasText;
     }
+
+    :host([data-drop-target][data-drop-position='before']) .row {
+      forced-color-adjust: none;
+      box-shadow: inset 0 2px 0 0 Highlight;
+      outline: none;
+    }
+
+    :host([data-drop-target][data-drop-position='after']) .row {
+      forced-color-adjust: none;
+      box-shadow: inset 0 -2px 0 0 Highlight;
+      outline: none;
+    }
+
+    :host([data-drop-target][data-drop-position='inside']) .row {
+      outline: 2px dashed Highlight;
+      background: Canvas;
+      color: Highlight;
+    }
   }
 `;
 
@@ -191,5 +223,17 @@ export const treeStyles = css`
 
   ::slotted(lm-tree-item) {
     margin: 0;
+  }
+
+  .status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 `;

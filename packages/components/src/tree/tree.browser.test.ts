@@ -64,6 +64,26 @@ async function settle(tree: LmTree): Promise<void> {
   await Promise.all(items.map((item) => item.updateComplete));
 }
 
+function dragEvent(
+  type: string,
+  clientY: number,
+  dataTransfer: DataTransfer | null = null,
+): DragEvent {
+  const event = new Event(type, { bubbles: true, composed: true, cancelable: true });
+  Object.defineProperty(event, 'clientY', { value: clientY });
+  Object.defineProperty(event, 'dataTransfer', { value: dataTransfer });
+  Object.defineProperty(event, 'relatedTarget', { value: null });
+  return event as DragEvent;
+}
+
+function fakeTransfer(): DataTransfer {
+  return {
+    types: ['text/plain'],
+    dropEffect: 'none',
+    effectAllowed: 'all',
+  } as unknown as DataTransfer;
+}
+
 afterEach(() => {
   document.body.replaceChildren();
   document.documentElement.removeAttribute('data-lm-theme');
@@ -245,6 +265,138 @@ describe('lm-tree in the browser', () => {
     expect(styles).toContain('Highlight');
     expect(styles).toContain('CanvasText');
     expect(styles).toContain('margin-inline-start');
+    await expectAxeClean();
+  });
+
+  it('shows row drop indicators, emits cancelable lm-drop and supports keyboard drops', async () => {
+    document.documentElement.dir = 'rtl';
+    const { tree, root, file } = createEditableTree();
+    tree.dropTargets = true;
+    await settle(tree);
+    const row = file.shadowRoot?.querySelector<HTMLElement>('[part~="row"]');
+    if (!row) throw new Error('Missing tree row');
+    const rect = row.getBoundingClientRect();
+    const drops: Array<{ position: string; source: string; value: string }> = [];
+    tree.addEventListener('lm-drop', (event) => {
+      const detail = (event as CustomEvent).detail as {
+        position: string;
+        source: string;
+        value: string;
+      };
+      drops.push(detail);
+    });
+    const transfer = fakeTransfer();
+
+    file.dispatchEvent(dragEvent('dragover', rect.top + rect.height * 0.1, transfer));
+    expect(file.getAttribute('data-drop-position')).toBe('before');
+    file.dispatchEvent(dragEvent('dragover', rect.top + rect.height * 0.5, transfer));
+    expect(file.getAttribute('data-drop-position')).toBe('inside');
+    file.dispatchEvent(dragEvent('dragover', rect.top + rect.height * 0.9, transfer));
+    expect(file.getAttribute('data-drop-position')).toBe('after');
+    await expectAxeClean();
+
+    const drop = dragEvent('drop', rect.top + rect.height * 0.5, transfer);
+    file.dispatchEvent(drop);
+    await settle(tree);
+    expect(drop.defaultPrevented).toBe(true);
+    expect(file.hasAttribute('data-drop-target')).toBe(false);
+    expect(drops).toEqual([{ position: 'inside', source: 'pointer', value: 'readme' }]);
+    expect(root.expanded).toBe(true);
+
+    root.focus();
+    root.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Enter',
+        altKey: true,
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      }),
+    );
+    await settle(tree);
+    expect(drops[1]).toEqual({ position: 'inside', source: 'keyboard', value: 'src' });
+    expect(document.activeElement).toBe(root);
+    expect(root.expanded).toBe(true);
+    const styles = `${treeStyles.cssText}\n${treeItemStyles.cssText}`;
+    expect(styles).toContain('data-drop-position');
+    expect(styles).toContain('forced-colors: active');
+    expect(styles).toContain('Highlight');
+    await expectAxeClean();
+  });
+
+  it('announces keyboard drops in Spanish', async () => {
+    await configureLumbreLocalization({ locale: 'es' });
+    const { tree, root } = createEditableTree();
+    tree.dropTargets = true;
+    await settle(tree);
+    root.focus();
+    root.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        altKey: true,
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      }),
+    );
+    await tree.updateComplete;
+    expect(tree.shadowRoot?.querySelector('[part="status"]')?.textContent).toContain(
+      'Soltar después de: src',
+    );
+    await configureLumbreLocalization({ locale: 'en' });
+  });
+
+  it('reconciles nodes without losing scroll, selection, focus or expansion', async () => {
+    const main = document.createElement('main');
+    const tree = document.createElement('lm-tree') as LmTree;
+    tree.label = 'Files';
+    tree.style.maxBlockSize = '96px';
+    tree.style.overflow = 'auto';
+    tree.innerHTML = Array.from(
+      { length: 8 },
+      (_, index) =>
+        `<lm-tree-item value="i${index}" label="Item ${index}"></lm-tree-item>`,
+    ).join('');
+    main.append(tree);
+    document.body.append(main);
+    await settle(tree);
+    const items = [...tree.querySelectorAll<LmTreeItem>('lm-tree-item')];
+    tree.select('i1');
+    await settle(tree);
+    items[1]?.focus();
+    tree.scrollTop = 50;
+    expect(tree.scrollTop).toBeGreaterThan(0);
+
+    const result = tree.reconcile([
+      ...items
+        .slice()
+        .reverse()
+        .map((item) => ({ key: item.value })),
+      { key: 'i8', update: (item) => (item.label = 'Item 8') },
+    ]);
+    await settle(tree);
+
+    expect(result.elements[0]).toBe(items[7]);
+    expect(tree.querySelector('lm-tree-item[value="i1"]')).toBe(items[1]);
+    expect(items[1]?.selected).toBe(true);
+    expect(tree.value).toBe('i1');
+    expect(document.activeElement).toBe(items[1]);
+    expect(tree.scrollTop).toBe(50);
+    expect(
+      tree.querySelector<LmTreeItem>('lm-tree-item[value="i8"]')?.label,
+    ).toBe('Item 8');
+
+    const parent = tree.querySelector<LmTreeItem>('lm-tree-item[value="i8"]') as LmTreeItem;
+    parent.expanded = true;
+    parent.hasChildren = true;
+    await settle(tree);
+    tree.reconcile(
+      [{ key: 'nested', update: (item) => (item.label = 'Nested') }],
+      parent,
+    );
+    await settle(tree);
+    expect(parent.expanded).toBe(true);
+    expect(parent.querySelector('lm-tree-item[value="nested"]')).not.toBeNull();
     await expectAxeClean();
   });
 });

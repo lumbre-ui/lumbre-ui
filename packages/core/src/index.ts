@@ -64,6 +64,13 @@ export {
   type ItemCollectionHost,
   type ItemCollectionItem,
 } from './item-collection.js';
+export {
+  reconcileKeyedChildren,
+  resolveActiveKey,
+  type KeyedChild,
+  type ReconcileOptions,
+  type ReconcileResult,
+} from './reconcile.js';
 export { LazyContentController, type LazyContentOptions } from './lazy-content.js';
 export {
   FloatingController,

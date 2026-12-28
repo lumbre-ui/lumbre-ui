@@ -86,6 +86,20 @@ export const itemRowStyles = css`
     outline-offset: -2px;
   }
 
+  :host([data-drop-target][data-drop-position='before']) .base {
+    box-shadow: inset 0 2px 0 0 var(--lm-color-accent, #4666e0);
+  }
+
+  :host([data-drop-target][data-drop-position='after']) .base {
+    box-shadow: inset 0 -2px 0 0 var(--lm-color-accent, #4666e0);
+  }
+
+  :host([data-drop-target][data-drop-position='inside']) .base {
+    outline: 2px dashed var(--lm-color-accent, #4666e0);
+    outline-offset: -2px;
+    background: var(--lm-color-accent-soft, #e7ecff);
+  }
+
   .content {
     display: flex;
     flex: 1;
@@ -157,6 +171,24 @@ export const itemRowStyles = css`
       border-color: Highlight;
       background: Canvas;
       color: CanvasText;
+    }
+
+    :host([data-drop-target][data-drop-position='before']) .base {
+      forced-color-adjust: none;
+      box-shadow: inset 0 2px 0 0 Highlight;
+      outline: none;
+    }
+
+    :host([data-drop-target][data-drop-position='after']) .base {
+      forced-color-adjust: none;
+      box-shadow: inset 0 -2px 0 0 Highlight;
+      outline: none;
+    }
+
+    :host([data-drop-target][data-drop-position='inside']) .base {
+      outline: 2px dashed Highlight;
+      background: Canvas;
+      color: Highlight;
     }
   }
 `;

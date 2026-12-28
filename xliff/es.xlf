@@ -1358,6 +1358,18 @@
   <source>Tree-sitter could not parse this document.</source>
   <target state="translated">Tree-sitter no pudo analizar este documento.</target>
 </trans-unit>
+<trans-unit id="item.dropBefore">
+  <source>Drop before</source>
+  <target state="translated">Soltar antes de</target>
+</trans-unit>
+<trans-unit id="item.dropAfter">
+  <source>Drop after</source>
+  <target state="translated">Soltar después de</target>
+</trans-unit>
+<trans-unit id="item.dropInside">
+  <source>Drop inside</source>
+  <target state="translated">Soltar dentro de</target>
+</trans-unit>
 </body>
 </file>
 </xliff>

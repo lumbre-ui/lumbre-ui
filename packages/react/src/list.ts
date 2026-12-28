@@ -13,5 +13,6 @@ export const List = createComponent({
     onLmEditStart: 'lm-edit-start',
     onLmEditCommit: 'lm-edit-commit',
     onLmEditCancel: 'lm-edit-cancel',
+    onLmDrop: 'lm-drop',
   },
 });

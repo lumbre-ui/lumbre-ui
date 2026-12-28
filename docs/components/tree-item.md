@@ -71,6 +71,10 @@ Lazy node:
   (`Expandir`/`Contraer` in Spanish); node labels are supplied by the application.
 - Row padding and indentation use logical properties for RTL, and the label
   truncates with ellipsis in narrow containers.
+- Inside an `lm-tree` with `drop-targets`, a row receives `data-drop-target`
+  and `data-drop-position` (`before`, `after` or `inside`) while dragging, with
+  before/after lines and an inside dashed outline that map to `Highlight` in
+  forced-colors mode.
 - `prefers-reduced-motion` removes the toggle rotation transition; forced-colors
   mode maps selected, focused and disabled states to `Highlight`,
   `HighlightText` and `GrayText`.

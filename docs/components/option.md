@@ -105,6 +105,10 @@ focus returns to the option and IME composition is respected.
 - Put interactive controls in `actions`, not the default content; the slot is a sibling of the semantic option so real buttons stay outside the `role="option"` subtree.
 - Give repeated action buttons contextual accessible names, such as “Rename Report.pdf”.
 - The parent listbox or menu owns the ARIA role and selected/checked state.
+- When rendered inside `lm-list` with `drop-targets`, the row receives
+  `data-drop-target` and `data-drop-position` (`before`, `after` or `inside`)
+  while dragging; built-in before/after lines and an inside dashed outline use
+  semantic tokens and map to `Highlight` in forced-colors mode.
 - Media and content use logical flex order, mirroring in RTL, and labels truncate
   with ellipsis instead of overflowing narrow containers.
 - Forced-colors mode keeps description text readable with `CanvasText` and the

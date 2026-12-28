@@ -311,6 +311,33 @@ describe('SSR smoke test', () => {
     expect(firstTree).not.toContain('undefined');
   });
 
+  it('renders row drop targets and live status regions deterministically on the server', () => {
+    const list = html`<lm-list drop-targets label="Files"
+      ><lm-option value="a" label="Alpha"></lm-option
+    ></lm-list>`;
+    const tree = html`<lm-tree drop-targets label="Files"
+      ><lm-tree-item value="src" label="src"></lm-tree-item
+    ></lm-tree>`;
+
+    resetIdCounter();
+    const firstList = collectResultSync(render(list));
+    resetIdCounter();
+    expect(collectResultSync(render(list))).toBe(firstList);
+    expect(firstList).toContain('drop-targets');
+    expect(firstList).toContain('part="status"');
+    expect(firstList).toContain('aria-live="polite"');
+    expect(firstList).not.toContain('undefined');
+
+    resetIdCounter();
+    const firstTree = collectResultSync(render(tree));
+    resetIdCounter();
+    expect(collectResultSync(render(tree))).toBe(firstTree);
+    expect(firstTree).toContain('drop-targets');
+    expect(firstTree).toContain('part="status"');
+    expect(firstTree).toContain('aria-live="polite"');
+    expect(firstTree).not.toContain('undefined');
+  });
+
   it('does not touch browser globals while rendering', () => {
     expect(typeof window).toBe('undefined');
     expect(typeof document).toBe('undefined');
