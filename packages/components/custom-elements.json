@@ -31480,6 +31480,14 @@
           "tagName": "lm-list",
           "customElement": true,
           "summary": "Selectable list with keyboard navigation, row drop targets and keyed updates."
+        },
+        {
+          "kind": "variable",
+          "name": "position"
+        },
+        {
+          "kind": "variable",
+          "name": "source"
         }
       ],
       "exports": [
@@ -62201,6 +62209,18 @@
           "tagName": "lm-tree",
           "customElement": true,
           "summary": "Accessible tree with keyboard navigation, row drop targets and keyed updates."
+        },
+        {
+          "kind": "variable",
+          "name": "item"
+        },
+        {
+          "kind": "variable",
+          "name": "position"
+        },
+        {
+          "kind": "variable",
+          "name": "source"
         }
       ],
       "exports": [
