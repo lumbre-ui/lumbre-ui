@@ -598,7 +598,7 @@ describe('lm-list', () => {
     first.focus();
 
     first.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true }));
-    rendered = await settleVirtual(list);
+    await settleVirtual(list);
     const zebra = list.querySelector<LmOption>('lm-option[value="i90"]');
     expect(zebra).not.toBeNull();
     expect(document.activeElement).toBe(zebra);
@@ -608,7 +608,7 @@ describe('lm-list', () => {
     (document.activeElement as LmOption).dispatchEvent(
       new KeyboardEvent('keydown', { key: 'End', bubbles: true }),
     );
-    rendered = await settleVirtual(list);
+    await settleVirtual(list);
     const last = list.querySelector<LmOption>('lm-option[value="i99"]');
     expect(last).not.toBeNull();
     expect(document.activeElement).toBe(last);
