@@ -56,6 +56,8 @@ export class LmList extends LumbreElement {
   private typeahead = '';
   private typeaheadTimer: number | undefined;
   private activeValue = '';
+  private forceGrid = false;
+  private lastGrid = false;
 
   constructor() {
     super();
@@ -109,6 +111,10 @@ export class LmList extends LumbreElement {
       (this.collection.findByValue(editing)?.element as LmOption | undefined)?.cancelEdit();
     }
 
+    if (!this.editable && !this.forceGrid) {
+      this.forceGrid = true;
+      this.requestUpdate();
+    }
     this.activeValue = value;
     this.syncItems();
     this.focusItem(value);
@@ -146,11 +152,12 @@ export class LmList extends LumbreElement {
 
   protected render() {
     const selectable = this.selectionMode !== 'none';
+    const grid = this.usesGrid();
     return html`<lm-scrollbar part="scroll" class="scroll" .focusable=${false}>
       <div
         part="base"
         class="base"
-        role=${selectable ? 'listbox' : 'list'}
+        role=${grid ? 'grid' : selectable ? 'listbox' : 'list'}
         aria-label=${this.label || msg('List', { id: 'list.label' })}
         aria-multiselectable=${this.selectionMode === 'multiple' ? 'true' : undefined}
       >
@@ -290,8 +297,26 @@ export class LmList extends LumbreElement {
     );
   }
 
+  private usesGrid(): boolean {
+    if (this.editable || this.forceGrid) return true;
+    for (const child of this.children) {
+      if (child.localName !== 'lm-option') continue;
+      const item = child as LmOption;
+      if (item.editing || item.hasAttribute('has-actions')) return true;
+      for (const action of item.children) {
+        if (action.getAttribute('slot') === 'actions') return true;
+      }
+    }
+    return false;
+  }
+
   private syncItems(): void {
     const selectable = this.selectionMode !== 'none';
+    const grid = this.usesGrid();
+    if (grid !== this.lastGrid) {
+      this.lastGrid = grid;
+      this.requestUpdate();
+    }
     const items = this.collection.items;
     let active = this.activeValue;
     if (!items.some((item) => item.value === active && !item.disabled)) {
@@ -304,8 +329,11 @@ export class LmList extends LumbreElement {
 
     for (const item of items) {
       const element = item.element as LmOption;
+      if (grid) element.setAttribute('role', 'row');
+      else if (element.getAttribute('role') === 'row') element.removeAttribute('role');
+      element.setGridMode(grid);
       element.syncSemantics({
-        role: selectable ? 'option' : 'listitem',
+        role: grid ? 'gridcell' : selectable ? 'option' : 'listitem',
         tabindex: item.value === active && !item.disabled ? '0' : '-1',
         'aria-selected': selectable ? (item.selected ? 'true' : 'false') : null,
         'aria-disabled': item.disabled ? 'true' : null,

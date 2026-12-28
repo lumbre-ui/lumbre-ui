@@ -163,7 +163,7 @@ describe('lm-tree', () => {
     expect(semantic(file).getAttribute('aria-selected')).toBe('true');
   });
 
-  it('keeps row actions outside the treeitem semantics and ignores their events', async () => {
+  it('keeps row actions accessible in treeitems and ignores their events', async () => {
     const tree = document.createElement('lm-tree') as LmTree;
     tree.innerHTML = `
       <lm-tree-item value="src" label="src">

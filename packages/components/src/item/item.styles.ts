@@ -79,6 +79,7 @@ export const itemRowStyles = css`
     pointer-events: none;
   }
 
+  .base:focus-visible,
   .item:focus-visible {
     outline: 2px solid var(--lm-color-focus, #4666e0);
     outline-offset: -2px;
@@ -146,6 +147,7 @@ export const itemRowStyles = css`
       color: CanvasText;
     }
 
+    .base:focus-visible,
     .item:focus-visible {
       outline-color: Highlight;
     }

@@ -128,7 +128,7 @@ describe('lm-list in the browser', () => {
     const action = items[0]?.querySelector<HTMLButtonElement>('button[slot="actions"]');
     const semantic = items[0]?.shadowRoot?.querySelector<HTMLElement>('[data-lm-semantic]');
     expect(action?.closest('[role="option"]')).toBeNull();
-    expect(semantic?.getAttribute('role')).toBe('option');
+    expect(semantic?.getAttribute('role')).toBe('gridcell');
 
     for (const viewport of ['desktop', 'tablet', 'mobile'] as const) {
       setViewport(viewport);

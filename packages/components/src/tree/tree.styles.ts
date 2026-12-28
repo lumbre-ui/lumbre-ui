@@ -129,7 +129,6 @@ export const treeItemStyles = css`
     align-items: center;
     gap: var(--lm-space-1, 0.25rem);
     min-block-size: 2rem;
-    padding-inline-end: var(--lm-space-2, 0.5rem);
   }
 
   :host([has-actions]) .actions {

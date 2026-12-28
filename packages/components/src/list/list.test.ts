@@ -116,7 +116,7 @@ describe('lm-list', () => {
     expect(items[0]?.selected).toBe(false);
   });
 
-  it('keeps row actions outside the option semantics and ignores their events', async () => {
+  it('keeps row actions accessible in grid cells and ignores their events', async () => {
     const list = document.createElement('lm-list') as LmList;
     list.selectionMode = 'single';
     list.innerHTML = `

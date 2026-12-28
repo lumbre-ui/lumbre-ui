@@ -120,13 +120,12 @@ export class LmTreeItem extends LumbreItemElement {
             <span part="label" class="label" ?hidden=${this.editing}
               ><slot name="label">${this.label}</slot></span
             >
-            ${this.renderEditor(this.editAriaLabel)}
+            ${this.renderEditor(this.editAriaLabel)} ${this.renderActions()}
           </div>
           <div part="group" class="group" role="group" ?hidden=${!this.expanded}>
             <slot @slotchange=${this.handleSlotChange}></slot>
           </div>
         </div>
-        ${this.renderActions()}
       </div>
     `;
   }

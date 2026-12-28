@@ -26,11 +26,9 @@ export class LumbreItemElement extends LumbreElement {
   private editDraft = '';
   private editOriginal = '';
   private composing = false;
+  private gridMode = false;
+  private appliedSemantic: HTMLElement | null = null;
   private readonly semanticAttributes = new Map<string, string | null>();
-  private readonly managedControls = new Map<
-    Element,
-    { ariaHidden: string | null; tabindex: string | null }
-  >();
 
   constructor() {
     super();
@@ -140,8 +138,7 @@ export class LumbreItemElement extends LumbreElement {
   }
 
   /**
-   * Applies ARIA state to the item's internal semantic surface instead of the
-   * host, so a sibling `actions` slot stays outside the option/treeitem subtree.
+   * Applies ARIA state to the item's internal semantic surface.
    *
    * @internal
    */
@@ -151,6 +148,18 @@ export class LumbreItemElement extends LumbreElement {
       this.semanticAttributes.set(name, value ?? null);
     }
     this.applySemantics();
+  }
+
+  /**
+   * Switches the item to grid row semantics so its controls remain accessible
+   * inside a composite collection that supports interactive cells.
+   *
+   * @internal
+   */
+  setGridMode(enabled: boolean): void {
+    if (this.gridMode === enabled) return;
+    this.gridMode = enabled;
+    this.requestUpdate();
   }
 
   protected get editableLabel(): string {
@@ -167,15 +176,12 @@ export class LumbreItemElement extends LumbreElement {
 
   protected renderEditor(ariaLabel: string): TemplateResult | typeof nothing {
     if (!this.editActive) return nothing;
-    const excluded = this.controlsExcludedFromComposite;
     return html`<input
       part="editor"
       class="editor"
       type="text"
       autocomplete="off"
       aria-label=${ariaLabel}
-      aria-hidden=${excluded ? 'true' : nothing}
-      tabindex=${excluded ? '-1' : nothing}
       .value=${this.editDraft}
       @input=${this.handleEditInput}
       @keydown=${this.handleEditKeydown}
@@ -215,6 +221,12 @@ export class LumbreItemElement extends LumbreElement {
   private applySemantics(): void {
     const semantic = this.semanticElement();
     if (!semantic) return;
+    if (this.appliedSemantic && this.appliedSemantic !== semantic) {
+      for (const name of this.semanticAttributes.keys()) {
+        this.appliedSemantic.removeAttribute(name);
+      }
+    }
+    this.appliedSemantic = semantic;
     for (const [name, value] of this.semanticAttributes) {
       if (value === null) semantic.removeAttribute(name);
       else semantic.setAttribute(name, value);
@@ -225,40 +237,11 @@ export class LumbreItemElement extends LumbreElement {
     this.syncActionsState();
   };
 
-  private get controlsExcludedFromComposite(): boolean {
-    return (
-      typeof this.closest === 'function' &&
-      this.closest('lm-list, lm-tree, lm-select') != null
-    );
-  }
-
   private syncActionsState(): void {
-    const actions = [...this.children].filter(
+    const hasActions = [...this.children].some(
       (child) => child.getAttribute('slot') === 'actions',
     );
-    const hasActions = actions.length > 0;
     this.toggleAttribute('has-actions', hasActions);
-
-    const excluded = this.controlsExcludedFromComposite;
-    for (const action of actions) {
-      if (excluded) {
-        if (!this.managedControls.has(action)) {
-          this.managedControls.set(action, {
-            ariaHidden: action.getAttribute('aria-hidden'),
-            tabindex: action.getAttribute('tabindex'),
-          });
-        }
-        action.setAttribute('aria-hidden', 'true');
-        action.setAttribute('tabindex', '-1');
-      } else if (this.managedControls.has(action)) {
-        const original = this.managedControls.get(action);
-        if (original?.ariaHidden == null) action.removeAttribute('aria-hidden');
-        else action.setAttribute('aria-hidden', original.ariaHidden);
-        if (original?.tabindex == null) action.removeAttribute('tabindex');
-        else action.setAttribute('tabindex', original.tabindex);
-        this.managedControls.delete(action);
-      }
-    }
   }
 
   private readonly handleEditInput = (event: Event): void => {
@@ -310,12 +293,13 @@ export class LumbreItemElement extends LumbreElement {
   }
 
   protected render() {
-    return html`<div part="base" class="base">
+    const grid = this.gridMode;
+    return html`<div part="base" class="base" ?data-lm-semantic=${grid}>
       <span part="media" class="media"
         ><slot name="media" @slotchange=${this.handleMediaSlotChange}></slot
       ></span>
       <div class="field ${this.editActive ? 'editing' : ''}">
-        <div part="item" class="item" data-lm-semantic>
+        <div part="item" class="item" ?data-lm-semantic=${!grid}>
           <span part="content" class="content">
             <slot name="label">${this.label}</slot>
             <slot name="description"></slot>
