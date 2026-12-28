@@ -10916,6 +10916,40 @@
     },
     {
       "kind": "javascript-module",
+      "path": "packages/components/src/code-editor/tree-sitter-offsets.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "createByteOffsetMapper",
+          "return": {
+            "type": {
+              "text": "(byteOffset: number) => number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "source",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Maps Tree-sitter UTF-8 byte offsets to UTF-16 offsets used by the editor's\nstring positions."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "createByteOffsetMapper",
+          "declaration": {
+            "name": "createByteOffsetMapper",
+            "module": "packages/components/src/code-editor/tree-sitter-offsets.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "packages/components/src/code/code.ts",
       "declarations": [
         {
