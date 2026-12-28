@@ -215,6 +215,7 @@ export class LmTree extends LumbreElement {
       return { elements: [], created: [], reused: [], removed: [] };
     }
     const scroll = { top: this.scrollTop, left: this.scrollLeft };
+    const activeKey = this.activeValue;
     const hadFocus = this.containsComposed(this.deepActiveElement());
     const descriptors: KeyedChild<LmTreeItem>[] = items.map((item) => {
       const ensure = (node: LmTreeItem): LmTreeItem => {
@@ -237,6 +238,7 @@ export class LmTree extends LumbreElement {
     const result = reconcileKeyedChildren<LmTreeItem>(parent ?? this, descriptors, {
       keyOf: (node) => node.value,
     });
+    this.activeValue = activeKey;
     this.syncItems();
     if (
       this.selectionMode === 'single' &&
@@ -245,7 +247,7 @@ export class LmTree extends LumbreElement {
     ) {
       this.value = '';
     }
-    if (hadFocus && !this.containsComposed(this.deepActiveElement())) {
+    if (hadFocus) {
       const active = this.itemByValue(this.activeValue);
       active?.focus({ preventScroll: true });
     }

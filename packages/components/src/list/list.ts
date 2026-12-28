@@ -232,6 +232,7 @@ export class LmList extends LumbreElement {
    */
   reconcile(items: readonly KeyedChild<LmOption>[]): ReconcileResult<LmOption> {
     const scroll = this.captureScroll();
+    const activeKey = this.activeValue;
     const hadFocus = this.containsComposed(this.deepActiveElement());
     const descriptors: KeyedChild<LmOption>[] = items.map((item) => {
       const ensure = (option: LmOption): LmOption => {
@@ -254,11 +255,12 @@ export class LmList extends LumbreElement {
     const result = reconcileKeyedChildren<LmOption>(this, descriptors, {
       keyOf: (option) => option.value,
     });
+    this.activeValue = activeKey;
     this.syncItems();
     if (this.selectionMode === 'single' && this.value && !this.collection.findByValue(this.value)) {
       this.value = '';
     }
-    if (hadFocus && !this.containsComposed(this.deepActiveElement())) {
+    if (hadFocus) {
       const active = this.collection.findByValue(this.activeValue);
       active?.element.focus({ preventScroll: true });
     }
@@ -528,7 +530,7 @@ export class LmList extends LumbreElement {
 
   private usesGrid(): boolean {
     if (this.editable || this.forceGrid) return true;
-    for (const child of this.children) {
+    for (const child of this.children ?? []) {
       if (child.localName !== 'lm-option') continue;
       const item = child as LmOption;
       if (item.editing || item.hasAttribute('has-actions')) return true;
