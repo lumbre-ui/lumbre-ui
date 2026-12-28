@@ -1330,6 +1330,10 @@
   <source>Interaction canceled</source>
   <target state="translated">Interacción cancelada</target>
 </trans-unit>
+<trans-unit id="item.edit">
+  <source>Edit label</source>
+  <target state="translated">Editar etiqueta</target>
+</trans-unit>
 <trans-unit id="markdown.mermaid.title">
   <source>Mermaid flowchart</source>
   <target state="translated">Diagrama de flujo Mermaid</target>
@@ -1353,6 +1357,18 @@
 <trans-unit id="code.treeSitter.parseFailed">
   <source>Tree-sitter could not parse this document.</source>
   <target state="translated">Tree-sitter no pudo analizar este documento.</target>
+</trans-unit>
+<trans-unit id="item.dropBefore">
+  <source>Drop before</source>
+  <target state="translated">Soltar antes de</target>
+</trans-unit>
+<trans-unit id="item.dropAfter">
+  <source>Drop after</source>
+  <target state="translated">Soltar después de</target>
+</trans-unit>
+<trans-unit id="item.dropInside">
+  <source>Drop inside</source>
+  <target state="translated">Soltar dentro de</target>
 </trans-unit>
 </body>
 </file>

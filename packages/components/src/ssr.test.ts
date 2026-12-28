@@ -280,6 +280,64 @@ describe('SSR smoke test', () => {
     expect(output).toContain('aria-label="Uploads"');
   });
 
+  it('renders row actions and inline edit controls deterministically on the server', () => {
+    const list = html`<lm-list editable label="Files"
+      ><lm-option value="a" label="Alpha"
+        ><button slot="actions" type="button" aria-label="Rename Alpha">Rename</button
+        ></lm-option></lm-list
+    >`;
+    const tree = html`<lm-tree editable label="Files"
+      ><lm-tree-item value="src" label="src" expanded
+        ><button slot="actions" type="button" aria-label="Rename src">Rename</button
+        ></lm-tree-item></lm-tree
+    >`;
+
+    resetIdCounter();
+    const firstList = collectResultSync(render(list));
+    resetIdCounter();
+    expect(collectResultSync(render(list))).toBe(firstList);
+    expect(firstList).toContain('slot="actions"');
+    expect(firstList).toContain('part="actions"');
+    expect(firstList).toContain('aria-label="Rename Alpha"');
+    expect(firstList).not.toContain('undefined');
+
+    resetIdCounter();
+    const firstTree = collectResultSync(render(tree));
+    resetIdCounter();
+    expect(collectResultSync(render(tree))).toBe(firstTree);
+    expect(firstTree).toContain('slot="actions"');
+    expect(firstTree).toContain('part="actions"');
+    expect(firstTree).toContain('aria-label="Rename src"');
+    expect(firstTree).not.toContain('undefined');
+  });
+
+  it('renders row drop targets and live status regions deterministically on the server', () => {
+    const list = html`<lm-list drop-targets label="Files"
+      ><lm-option value="a" label="Alpha"></lm-option
+    ></lm-list>`;
+    const tree = html`<lm-tree drop-targets label="Files"
+      ><lm-tree-item value="src" label="src"></lm-tree-item
+    ></lm-tree>`;
+
+    resetIdCounter();
+    const firstList = collectResultSync(render(list));
+    resetIdCounter();
+    expect(collectResultSync(render(list))).toBe(firstList);
+    expect(firstList).toContain('drop-targets');
+    expect(firstList).toContain('part="status"');
+    expect(firstList).toContain('aria-live="polite"');
+    expect(firstList).not.toContain('undefined');
+
+    resetIdCounter();
+    const firstTree = collectResultSync(render(tree));
+    resetIdCounter();
+    expect(collectResultSync(render(tree))).toBe(firstTree);
+    expect(firstTree).toContain('drop-targets');
+    expect(firstTree).toContain('part="status"');
+    expect(firstTree).toContain('aria-live="polite"');
+    expect(firstTree).not.toContain('undefined');
+  });
+
   it('does not touch browser globals while rendering', () => {
     expect(typeof window).toBe('undefined');
     expect(typeof document).toBe('undefined');

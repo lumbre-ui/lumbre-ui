@@ -14,6 +14,18 @@ export const treeItemStyles = css`
     opacity: 0.5;
   }
 
+  .base {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--lm-space-1, 0.25rem);
+  }
+
+  .item {
+    flex: 1;
+    min-inline-size: 0;
+    outline: none;
+  }
+
   .row {
     display: flex;
     align-items: center;
@@ -33,9 +45,23 @@ export const treeItemStyles = css`
     color: var(--lm-color-accent-text, #2a3f9e);
   }
 
-  :host(:focus-visible) .row {
+  .item:focus-visible > .row {
     outline: 2px solid var(--lm-color-focus, #4666e0);
     outline-offset: -2px;
+  }
+
+  :host([data-drop-target][data-drop-position='before']) .row {
+    box-shadow: inset 0 2px 0 0 var(--lm-color-accent, #4666e0);
+  }
+
+  :host([data-drop-target][data-drop-position='after']) .row {
+    box-shadow: inset 0 -2px 0 0 var(--lm-color-accent, #4666e0);
+  }
+
+  :host([data-drop-target][data-drop-position='inside']) .row {
+    outline: 2px dashed var(--lm-color-accent, #4666e0);
+    outline-offset: -2px;
+    background: var(--lm-color-accent-soft, #e7ecff);
   }
 
   .toggle,
@@ -89,6 +115,40 @@ export const treeItemStyles = css`
     white-space: nowrap;
   }
 
+  .label[hidden] {
+    display: none;
+  }
+
+  .editor {
+    flex: 1;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: 1.5rem;
+    border: 1px solid var(--lm-color-focus, #4666e0);
+    border-radius: var(--lm-radius-sm, 0.375rem);
+    background: var(--lm-color-surface-raised, #ffffff);
+    color: var(--lm-color-text, #16181d);
+    font: inherit;
+    padding-inline: var(--lm-space-1, 0.25rem);
+  }
+
+  .editor:focus-visible {
+    outline: 2px solid var(--lm-color-focus, #4666e0);
+    outline-offset: 1px;
+  }
+
+  .actions {
+    display: none;
+    flex: none;
+    align-items: center;
+    gap: var(--lm-space-1, 0.25rem);
+    min-block-size: 2rem;
+  }
+
+  :host([has-actions]) .actions {
+    display: inline-flex;
+  }
+
   .group {
     margin-inline-start: var(--lm-space-5, 1.25rem);
   }
@@ -114,13 +174,37 @@ export const treeItemStyles = css`
       color: HighlightText;
     }
 
-    :host(:focus-visible) .row {
+    .item:focus-visible > .row {
       outline-color: Highlight;
     }
 
     .toggle:focus-visible {
       outline: 2px solid Highlight;
       outline-offset: 1px;
+    }
+
+    .editor {
+      border-color: Highlight;
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    :host([data-drop-target][data-drop-position='before']) .row {
+      forced-color-adjust: none;
+      box-shadow: inset 0 2px 0 0 Highlight;
+      outline: none;
+    }
+
+    :host([data-drop-target][data-drop-position='after']) .row {
+      forced-color-adjust: none;
+      box-shadow: inset 0 -2px 0 0 Highlight;
+      outline: none;
+    }
+
+    :host([data-drop-target][data-drop-position='inside']) .row {
+      outline: 2px dashed Highlight;
+      background: Canvas;
+      color: Highlight;
     }
   }
 `;
@@ -139,5 +223,17 @@ export const treeStyles = css`
 
   ::slotted(lm-tree-item) {
     margin: 0;
+  }
+
+  .status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 `;

@@ -10,5 +10,9 @@ export const List = createComponent({
   displayName: 'List',
   events: {
     onLmChange: 'lm-change',
+    onLmEditStart: 'lm-edit-start',
+    onLmEditCommit: 'lm-edit-commit',
+    onLmEditCancel: 'lm-edit-cancel',
+    onLmDrop: 'lm-drop',
   },
 });

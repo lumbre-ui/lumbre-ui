@@ -38,17 +38,51 @@ describe('lm-option', () => {
     expect(option.text).toBe('value');
   });
 
-  it('renders the media, label and description slots', async () => {
+  it('renders the media, label, description and actions slots', async () => {
     const option = createOption();
     option.innerHTML = `
       <span slot="media">M</span>
       <span slot="label">Ada</span>
       <span slot="description">ada@example.com</span>
+      <button slot="actions" type="button">Rename</button>
     `;
     await option.updateComplete;
 
     expect(option.shadowRoot?.querySelector('slot[name="media"]')).not.toBeNull();
     expect(option.shadowRoot?.querySelector('slot[name="label"]')).not.toBeNull();
     expect(option.shadowRoot?.querySelector('slot[name="description"]')).not.toBeNull();
+    expect(option.shadowRoot?.querySelector('slot[name="actions"]')).not.toBeNull();
+    expect(option.hasAttribute('has-actions')).toBe(true);
+    expect(option.text).toBe('M Ada ada@example.com');
+  });
+
+  it('edits inline with localized input and keeps action text out of the label', async () => {
+    const option = createOption();
+    option.label = 'Alpha';
+    option.innerHTML = '<button slot="actions" type="button">Delete</button>';
+    await option.updateComplete;
+    const starts: unknown[] = [];
+    const commits: unknown[] = [];
+    option.addEventListener('lm-edit-start', (event) => {
+      starts.push((event as CustomEvent).detail);
+    });
+    option.addEventListener('lm-edit-commit', (event) => {
+      commits.push((event as CustomEvent).detail);
+    });
+
+    expect(option.startEdit()).toBe(true);
+    await option.updateComplete;
+    const input = option.shadowRoot?.querySelector<HTMLInputElement>('[part~="editor"]');
+    expect(input?.value).toBe('Alpha');
+    expect(input?.getAttribute('aria-label')).toBe('Edit label');
+    expect(starts).toEqual([expect.objectContaining({ item: option, value: '', label: 'Alpha' })]);
+
+    if (input) input.value = 'Renamed';
+    input?.dispatchEvent(new Event('input', { bubbles: true }));
+    input?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await option.updateComplete;
+
+    expect(commits).toEqual([expect.objectContaining({ label: 'Renamed' })]);
+    expect(option.editing).toBe(false);
   });
 });

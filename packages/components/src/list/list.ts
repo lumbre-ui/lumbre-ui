@@ -1,5 +1,13 @@
 import { html, type PropertyValues } from 'lit';
-import { defineElement, ItemCollectionController, LumbreElement } from '@lumbre-ui/core';
+import {
+  defineElement,
+  ItemCollectionController,
+  LumbreElement,
+  reconcileKeyedChildren,
+  resolveActiveKey,
+  type KeyedChild,
+  type ReconcileResult,
+} from '@lumbre-ui/core';
 import { msg } from '@lumbre-ui/core/i18n';
 import '../scrollbar/scrollbar.js';
 import { listStyles } from './list.styles.js';
@@ -7,6 +15,40 @@ import type { LmOption } from '../option/option.js';
 import '../option/option.js';
 
 export type ListSelectionMode = 'none' | 'single' | 'multiple';
+
+/** Position of a drop relative to the target row. */
+export type ListDropPosition = 'before' | 'after' | 'inside';
+
+/** Interaction that requested a drop. */
+export type ListDropSource = 'pointer' | 'keyboard' | 'menu' | 'api';
+
+/** Options for `requestDrop`. */
+export interface ListDropRequestOptions {
+  /** Interaction that requested the drop. Defaults to `api`. */
+  source?: ListDropSource;
+  /** Native drag transfer for pointer drags. */
+  dataTransfer?: DataTransfer | null;
+}
+
+/** Detail of the cancelable `lm-drop` event. */
+export interface ListDropDetail {
+  /** Target option element. */
+  item: LmOption;
+  /** Target option value. */
+  value: string;
+  /** Drop position relative to the target row. */
+  position: ListDropPosition;
+  /** Interaction that requested the drop. */
+  source: ListDropSource;
+  /** Native drag transfer, or `null` for keyboard, menu or API requests. */
+  dataTransfer: DataTransfer | null;
+}
+
+interface ScrollState {
+  element: HTMLElement;
+  top: number;
+  left: number;
+}
 
 function searchText(text: string): string {
   return text
@@ -16,10 +58,15 @@ function searchText(text: string): string {
 }
 
 /**
- * A vertical list of `lm-option` elements with optional selection and roving
- * focus.
+ * A vertical list of `lm-option` elements with optional selection, roving
+ * focus, row actions, inline editing, per-row drop targets and keyed child
+ * reconciliation.
  *
- * @summary Selectable list with keyboard navigation.
+ * Drop targets stay declarative: while a drag is over a row it receives
+ * `data-drop-target` and `data-drop-position` (`before`, `after` or `inside`),
+ * and dropping emits a cancelable `lm-drop` event without mutating the list.
+ *
+ * @summary Selectable list with keyboard navigation, row drop targets and keyed updates.
  *
  * @customElement lm-list
  *
@@ -27,8 +74,13 @@ function searchText(text: string): string {
  *
  * @part scroll - The themed scroll container.
  * @part base - The list container.
+ * @part status - Visually hidden live region for drop announcements.
  *
  * @fires lm-change - Emitted when the selection changes. `detail` has `value` and `values`.
+ * @fires lm-edit-start - Inline editing started. `detail` has `item`, `value` and `label`.
+ * @fires lm-edit-commit - Inline editing committed. `detail` has `item`, `value` and `label`.
+ * @fires lm-edit-cancel - Inline editing cancelled. `detail` has `item`, `value` and `label`.
+ * @fires lm-drop - Cancelable drop request. `detail` has `item`, `value`, `position`, `source` and `dataTransfer`.
  */
 export class LmList extends LumbreElement {
   static styles = listStyles;
@@ -37,6 +89,8 @@ export class LmList extends LumbreElement {
     selectionMode: { attribute: 'selection-mode', type: String, reflect: true },
     value: { type: String },
     label: { type: String },
+    editable: { type: Boolean, reflect: true },
+    dropTargets: { attribute: 'drop-targets', type: Boolean, reflect: true },
   };
 
   /** Selection behavior. */
@@ -45,21 +99,40 @@ export class LmList extends LumbreElement {
   declare value: string;
   /** Accessible name for the list. */
   declare label: string;
+  /** Enables inline editing with F2. */
+  declare editable: boolean;
+  /** Enables per-row drop targets and keyboard drop requests. */
+  declare dropTargets: boolean;
 
   private readonly collection = new ItemCollectionController(this);
   private typeahead = '';
   private typeaheadTimer: number | undefined;
+  private activeValue = '';
+  private announcement = '';
+  private forceGrid = false;
+  private lastGrid = false;
+  private dropTarget: LmOption | null = null;
+  private dragDepth = 0;
 
   constructor() {
     super();
     this.selectionMode = 'none';
     this.value = '';
     this.label = '';
+    this.editable = false;
+    this.dropTargets = false;
   }
 
   /** Selected values, in DOM order. */
   get selectedValues(): string[] {
     return this.collection.items.filter((item) => item.selected).map((item) => item.value);
+  }
+
+  /** Value of the item currently being edited, or `null`. */
+  get editingValue(): string | null {
+    return (
+      this.collection.items.find((item) => (item.element as LmOption).editing)?.value ?? null
+    );
   }
 
   /** Selects or deselects an item by value. */
@@ -71,8 +144,10 @@ export class LmList extends LumbreElement {
     if (this.selectionMode === 'single') {
       for (const item of items) this.setItemSelected(item.element, item.value === value);
       this.value = value;
+      this.activeValue = value;
     } else if (this.selectionMode === 'multiple') {
       this.setItemSelected(target.element, selected);
+      if (selected) this.activeValue = value;
     } else {
       return;
     }
@@ -81,9 +156,122 @@ export class LmList extends LumbreElement {
     if (emit) this.emitChange();
   }
 
+  /** Starts inline editing for the item with the given value. */
+  startEdit(value: string): boolean {
+    const item = this.collection.findByValue(value);
+    const element = item?.element as LmOption | undefined;
+    if (!item || item.disabled || !element) return false;
+
+    const editing = this.editingValue;
+    if (editing && editing !== value) {
+      (this.collection.findByValue(editing)?.element as LmOption | undefined)?.cancelEdit();
+    }
+
+    if (!this.editable && !this.forceGrid) {
+      this.forceGrid = true;
+      this.requestUpdate();
+    }
+    this.activeValue = value;
+    this.syncItems();
+    this.focusItem(value);
+    return element.startEdit();
+  }
+
+  /** Commits the active inline edit, optionally with an explicit label. */
+  commitEdit(label?: string): boolean {
+    const editing = this.editingValue;
+    if (!editing) return false;
+    const element = this.collection.findByValue(editing)?.element as LmOption | undefined;
+    return element?.commitEdit(label) ?? false;
+  }
+
+  /** Cancels the active inline edit. */
+  cancelEdit(): boolean {
+    const editing = this.editingValue;
+    if (!editing) return false;
+    const element = this.collection.findByValue(editing)?.element as LmOption | undefined;
+    return element?.cancelEdit() ?? false;
+  }
+
+  /**
+   * Emits a cancelable `lm-drop` for a row without mutating the list.
+   *
+   * Keyboard, menu and API callers can use it to reuse the pointer drop
+   * contract. Returns `true` when the event was emitted and not canceled, and
+   * `false` when drop targets are disabled, the row is missing or disabled, or
+   * a listener called `preventDefault()`.
+   */
+  requestDrop(
+    value: string,
+    position: ListDropPosition,
+    options: ListDropRequestOptions = {},
+  ): boolean {
+    if (!this.dropTargets) return false;
+    const item = this.collection.findByValue(value);
+    if (!item || item.disabled) return false;
+    const source = options.source ?? 'api';
+    const detail: ListDropDetail = {
+      item: item.element as LmOption,
+      value: item.value,
+      position,
+      source,
+      dataTransfer: options.dataTransfer ?? null,
+    };
+    if (source === 'keyboard' || source === 'menu') {
+      this.announceDrop(item.label || item.value, position);
+    }
+    const event = this.emit('lm-drop', detail, { cancelable: true });
+    return !event.defaultPrevented;
+  }
+
+  /**
+   * Reconciles the list children by value key without rebuilding existing
+   * options. Selection, active item focus and scroll are preserved, and a
+   * missing active item falls back to the selected enabled item or the first
+   * enabled item.
+   */
+  reconcile(items: readonly KeyedChild<LmOption>[]): ReconcileResult<LmOption> {
+    const scroll = this.captureScroll();
+    const activeKey = this.activeValue;
+    const hadFocus = this.containsComposed(this.deepActiveElement());
+    const descriptors: KeyedChild<LmOption>[] = items.map((item) => {
+      const ensure = (option: LmOption): LmOption => {
+        option.value = item.key;
+        return option;
+      };
+      const descriptor: KeyedChild<LmOption> = { key: item.key, update: item.update };
+      const create = item.create;
+      if (item.element) descriptor.element = ensure(item.element);
+      else if (create) descriptor.create = () => ensure(create());
+      else {
+        descriptor.create = () => {
+          const option = document.createElement('lm-option') as LmOption;
+          option.value = item.key;
+          return option;
+        };
+      }
+      return descriptor;
+    });
+    const result = reconcileKeyedChildren<LmOption>(this, descriptors, {
+      keyOf: (option) => option.value,
+    });
+    this.activeValue = activeKey;
+    this.syncItems();
+    if (this.selectionMode === 'single' && this.value && !this.collection.findByValue(this.value)) {
+      this.value = '';
+    }
+    if (hadFocus) {
+      const active = this.collection.findByValue(this.activeValue);
+      active?.element.focus({ preventScroll: true });
+    }
+    this.restoreScroll(scroll);
+    return result;
+  }
+
   protected override updated(changed: PropertyValues<this>): void {
     super.updated(changed);
     this.syncItems();
+    if (changed.has('dropTargets') && !this.dropTargets) this.clearDropTarget();
     if (
       changed.has('value') &&
       this.selectionMode === 'single' &&
@@ -96,28 +284,42 @@ export class LmList extends LumbreElement {
 
   protected render() {
     const selectable = this.selectionMode !== 'none';
+    const grid = this.usesGrid();
     return html`<lm-scrollbar part="scroll" class="scroll" .focusable=${false}>
-      <div
-        part="base"
-        class="base"
-        role=${selectable ? 'listbox' : 'list'}
-        aria-label=${this.label || msg('List', { id: 'list.label' })}
-        aria-multiselectable=${this.selectionMode === 'multiple' ? 'true' : undefined}
-      >
-        <slot @slotchange=${this.handleSlotChange}></slot>
-      </div>
-    </lm-scrollbar>`;
+        <div
+          part="base"
+          class="base"
+          role=${grid ? 'grid' : selectable ? 'listbox' : 'list'}
+          aria-label=${this.label || msg('List', { id: 'list.label' })}
+          aria-multiselectable=${this.selectionMode === 'multiple' ? 'true' : undefined}
+        >
+          <slot @slotchange=${this.handleSlotChange}></slot>
+        </div>
+      </lm-scrollbar>
+      <div part="status" class="status" role="status" aria-live="polite" aria-atomic="true">
+        ${this.announcement}
+      </div>`;
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('click', this.handleClick);
     this.addEventListener('keydown', this.handleKeydown);
+    this.addEventListener('dragenter', this.handleDragEnter);
+    this.addEventListener('dragover', this.handleDragOver);
+    this.addEventListener('dragleave', this.handleDragLeave);
+    this.addEventListener('drop', this.handleDrop);
   }
 
   override disconnectedCallback(): void {
     this.removeEventListener('click', this.handleClick);
     this.removeEventListener('keydown', this.handleKeydown);
+    this.removeEventListener('dragenter', this.handleDragEnter);
+    this.removeEventListener('dragover', this.handleDragOver);
+    this.removeEventListener('dragleave', this.handleDragLeave);
+    this.removeEventListener('drop', this.handleDrop);
+    this.dragDepth = 0;
+    this.clearDropTarget();
     window.clearTimeout(this.typeaheadTimer);
     this.typeaheadTimer = undefined;
     super.disconnectedCallback();
@@ -127,15 +329,112 @@ export class LmList extends LumbreElement {
     this.syncItems();
   };
 
+  private readonly handleDragEnter = (event: DragEvent): void => {
+    if (!this.dropTargets) return;
+    this.dragDepth += 1;
+    this.updateDropVisual(event);
+  };
+
+  private readonly handleDragOver = (event: DragEvent): void => {
+    if (!this.dropTargets) return;
+    this.updateDropVisual(event);
+  };
+
+  private readonly handleDragLeave = (event: DragEvent): void => {
+    if (!this.dropTargets) return;
+    this.dragDepth = Math.max(0, this.dragDepth - 1);
+    if (this.dragDepth === 0 || !this.containsComposed(event.relatedTarget as Node | null)) {
+      this.clearDropTarget();
+    }
+  };
+
+  private readonly handleDrop = (event: DragEvent): void => {
+    if (!this.dropTargets) return;
+    const item = this.itemFromEvent(event);
+    const position = item ? this.dropPositionFor(event, item) : null;
+    this.dragDepth = 0;
+    this.clearDropTarget();
+    if (!item || item.disabled || !position) return;
+    event.preventDefault();
+    this.requestDrop(item.value, position, {
+      source: 'pointer',
+      dataTransfer: event.dataTransfer ?? null,
+    });
+  };
+
+  private updateDropVisual(event: DragEvent): void {
+    const item = this.itemFromEvent(event);
+    if (!item || item.disabled) {
+      this.clearDropTarget();
+      return;
+    }
+    const position = this.dropPositionFor(event, item);
+    if (this.dropTarget && this.dropTarget !== item) this.clearDropTarget();
+    this.dropTarget = item;
+    item.setAttribute('data-drop-target', '');
+    item.setAttribute('data-drop-position', position);
+    event.preventDefault();
+  }
+
+  private clearDropTarget(): void {
+    if (this.dropTarget) {
+      this.dropTarget.removeAttribute('data-drop-target');
+      this.dropTarget.removeAttribute('data-drop-position');
+    }
+    for (const child of this.children) {
+      if (!(child instanceof HTMLElement)) continue;
+      if (!child.hasAttribute('data-drop-target')) continue;
+      child.removeAttribute('data-drop-target');
+      child.removeAttribute('data-drop-position');
+    }
+    this.dropTarget = null;
+  }
+
+  private dropPositionFor(event: DragEvent, item: LmOption): ListDropPosition {
+    const rect = item.getBoundingClientRect();
+    if (!(rect.height > 0)) return 'inside';
+    const ratio = (event.clientY - rect.top) / rect.height;
+    if (ratio < 0.25) return 'before';
+    if (ratio > 0.75) return 'after';
+    return 'inside';
+  }
+
   private readonly handleClick = (event: Event): void => {
+    if (this.isNestedControlEvent(event)) return;
     const item = this.itemFromEvent(event);
     if (!item || item.disabled) return;
+    this.activeValue = item.value;
     this.select(item.value, !item.selected);
+    this.focusItem(item.value);
   };
 
   private readonly handleKeydown = (event: KeyboardEvent): void => {
+    if (this.isNestedControlEvent(event)) return;
     const item = this.itemFromEvent(event);
     if (!item) return;
+
+    if (event.key === 'F2' && this.editable) {
+      if (item.disabled) return;
+      event.preventDefault();
+      this.startEdit(item.value);
+      return;
+    }
+
+    if (
+      this.dropTargets &&
+      event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.shiftKey &&
+      (event.key === 'ArrowUp' || event.key === 'ArrowDown' || event.key === 'Enter')
+    ) {
+      if (item.disabled) return;
+      const position: ListDropPosition =
+        event.key === 'ArrowUp' ? 'before' : event.key === 'ArrowDown' ? 'after' : 'inside';
+      event.preventDefault();
+      this.requestDrop(item.value, position, { source: 'keyboard' });
+      return;
+    }
 
     if (this.isTypeaheadKey(event)) {
       event.preventDefault();
@@ -169,6 +468,16 @@ export class LmList extends LumbreElement {
       this.select(item.value, !item.selected);
     }
   };
+
+  private isNestedControlEvent(event: Event): boolean {
+    return event.composedPath().some((node) => {
+      if (!(node instanceof HTMLElement)) return false;
+      if (node.getAttribute('slot') === 'actions') return true;
+      return node.matches(
+        'button, a, input, select, textarea, [contenteditable=""], [contenteditable="true"]',
+      );
+    });
+  }
 
   private isTypeaheadKey(event: KeyboardEvent): boolean {
     return (
@@ -219,30 +528,117 @@ export class LmList extends LumbreElement {
     );
   }
 
+  private usesGrid(): boolean {
+    if (this.editable || this.forceGrid) return true;
+    for (const child of this.children ?? []) {
+      if (child.localName !== 'lm-option') continue;
+      const item = child as LmOption;
+      if (item.editing || item.hasAttribute('has-actions')) return true;
+      for (const action of item.children) {
+        if (action.getAttribute('slot') === 'actions') return true;
+      }
+    }
+    return false;
+  }
+
   private syncItems(): void {
     const selectable = this.selectionMode !== 'none';
+    const grid = this.usesGrid();
+    if (grid !== this.lastGrid) {
+      this.lastGrid = grid;
+      this.requestUpdate();
+    }
     const items = this.collection.items;
-    let active = items.find((item) => item.selected && !item.disabled)?.value;
-    if (!active) active = items.find((item) => !item.disabled)?.value;
+    const enabled = items.filter((item) => !item.disabled);
+    const selected = enabled.find((item) => item.selected)?.value ?? '';
+    this.activeValue = resolveActiveKey(
+      this.activeValue,
+      enabled.map((item) => item.value),
+      selected ? [selected] : [],
+    );
 
     for (const item of items) {
       const element = item.element as LmOption;
-      element.setAttribute('role', selectable ? 'option' : 'listitem');
-      element.tabIndex = item.value === active ? 0 : -1;
-      if (selectable) element.setAttribute('aria-selected', item.selected ? 'true' : 'false');
-      else element.removeAttribute('aria-selected');
-      if (item.disabled) element.setAttribute('aria-disabled', 'true');
-      else element.removeAttribute('aria-disabled');
+      if (grid) element.setAttribute('role', 'row');
+      else if (element.getAttribute('role') === 'row') element.removeAttribute('role');
+      element.setGridMode(grid);
+      element.syncSemantics({
+        role: grid ? 'gridcell' : selectable ? 'option' : 'listitem',
+        tabindex: item.value === this.activeValue && !item.disabled ? '0' : '-1',
+        'aria-selected': selectable ? (item.selected ? 'true' : 'false') : null,
+        'aria-disabled': item.disabled ? 'true' : null,
+      });
     }
   }
 
   private focusItem(value: string): void {
     const item = this.collection.findByValue(value);
-    item?.element.focus();
+    if (!item) return;
+    this.activeValue = value;
+    item.element.focus();
+    this.syncItems();
   }
 
   private setItemSelected(element: HTMLElement, selected: boolean): void {
     (element as LmOption).selected = selected;
+  }
+
+  private announceDrop(label: string, position: ListDropPosition): void {
+    const prefix =
+      position === 'before'
+        ? msg('Drop before', { id: 'item.dropBefore' })
+        : position === 'after'
+          ? msg('Drop after', { id: 'item.dropAfter' })
+          : msg('Drop inside', { id: 'item.dropInside' });
+    const message = `${prefix}: ${label}`;
+    if (this.announcement === message) {
+      this.announcement = '';
+      this.requestUpdate();
+      void this.updateComplete.then(() => {
+        this.announcement = message;
+        this.requestUpdate();
+      });
+      return;
+    }
+    this.announcement = message;
+    this.requestUpdate();
+  }
+
+  private captureScroll(): ScrollState[] {
+    const scrollbar = this.renderRoot?.querySelector('lm-scrollbar');
+    const viewport = scrollbar?.shadowRoot?.querySelector<HTMLElement>('[part~="viewport"]');
+    const elements: HTMLElement[] = [this];
+    if (viewport) elements.push(viewport);
+    return elements.map((element) => ({
+      element,
+      top: element.scrollTop,
+      left: element.scrollLeft,
+    }));
+  }
+
+  private restoreScroll(states: readonly ScrollState[]): void {
+    for (const state of states) {
+      state.element.scrollTop = state.top;
+      state.element.scrollLeft = state.left;
+    }
+  }
+
+  private deepActiveElement(): Element | null {
+    if (typeof document === 'undefined') return null;
+    let active: Element | null = document.activeElement;
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+    return active;
+  }
+
+  private containsComposed(node: Node | null): boolean {
+    let current: Node | null = node;
+    while (current) {
+      if (current === this) return true;
+      if (current.parentNode) current = current.parentNode;
+      else if (current instanceof ShadowRoot) current = current.host;
+      else break;
+    }
+    return false;
   }
 
   private emitChange(): void {

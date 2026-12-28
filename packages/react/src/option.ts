@@ -8,4 +8,9 @@ export const Option = createComponent({
   tagName: 'lm-option',
   elementClass: LmOption,
   displayName: 'Option',
+  events: {
+    onLmEditStart: 'lm-edit-start',
+    onLmEditCommit: 'lm-edit-commit',
+    onLmEditCancel: 'lm-edit-cancel',
+  },
 });

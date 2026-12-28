@@ -11,5 +11,9 @@ export const Tree = createComponent({
   events: {
     onLmChange: 'lm-change',
     onLmExpand: 'lm-expand',
+    onLmEditStart: 'lm-edit-start',
+    onLmEditCommit: 'lm-edit-commit',
+    onLmEditCancel: 'lm-edit-cancel',
+    onLmDrop: 'lm-drop',
   },
 });
