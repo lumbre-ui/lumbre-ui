@@ -7,6 +7,7 @@ import type {
   CodeCompletionProvider,
 } from '../../completion.js';
 import { createDocumentSymbols, type DocumentSymbolOptions } from '../../document-symbols.js';
+import { createByteOffsetMapper } from '../../tree-sitter-offsets.js';
 
 /** Options for {@link createTreeSitterDocumentSymbols}. */
 export interface TreeSitterSymbolsOptions extends DocumentSymbolOptions {
@@ -86,7 +87,7 @@ function declarationName(node: Node): Node | null {
   return node.childForFieldName('key');
 }
 
-function collectSymbols(root: Node): ParsedSymbol[] {
+function collectSymbols(root: Node, toOffset: (byteOffset: number) => number): ParsedSymbol[] {
   const symbols: ParsedSymbol[] = [];
   const stack: Node[] = [root];
 
@@ -101,7 +102,7 @@ function collectSymbols(root: Node): ParsedSymbol[] {
         symbols.push({
           label,
           kind: declarationKind(node.type),
-          index: declared.startIndex,
+          index: toOffset(declared.startIndex),
         });
       }
     }
@@ -109,7 +110,7 @@ function collectSymbols(root: Node): ParsedSymbol[] {
     const kind = leafKind(node.type);
     if (kind) {
       const label = leafLabel(node, kind);
-      if (label) symbols.push({ label, kind, index: node.startIndex });
+      if (label) symbols.push({ label, kind, index: toOffset(node.startIndex) });
     }
 
     const children = node.namedChildren;
@@ -198,7 +199,8 @@ export function createTreeSitterDocumentSymbols(
     }
 
     try {
-      return rankSymbols(collectSymbols(tree.rootNode), context, limit);
+      const toOffset = createByteOffsetMapper(context.value);
+      return rankSymbols(collectSymbols(tree.rootNode, toOffset), context, limit);
     } catch {
       return fallback(context);
     } finally {

@@ -2,6 +2,7 @@ import { msg } from '@lumbre-ui/core/i18n';
 import type { Node, Tree } from 'web-tree-sitter';
 import type { TreeSitterParser } from '../../../code/tree-sitter.js';
 import type { CodeDiagnostic, CodeDiagnosticProvider } from '../../../code/diagnostic.js';
+import { createByteOffsetMapper } from '../../tree-sitter-offsets.js';
 import { createSyntaxDiagnostics } from '../syntax.js';
 
 /** Options for {@link createTreeSitterDiagnostics}. */
@@ -29,21 +30,27 @@ function normalizeLimit(value: number | undefined): number {
   return Math.max(1, Math.floor(value as number));
 }
 
-function nodeRange(node: Node, length: number): DiagnosticRange | undefined {
+function nodeRange(
+  node: Node,
+  length: number,
+  toOffset: (byteOffset: number) => number,
+): DiagnosticRange | undefined {
   if (length <= 0) return undefined;
   if (!Number.isFinite(node.startIndex) || !Number.isFinite(node.endIndex)) return undefined;
 
-  const start = Math.max(0, Math.min(Math.floor(node.startIndex), length));
-  const end = Math.max(start, Math.min(Math.floor(node.endIndex), length));
+  const start = Math.max(0, Math.min(toOffset(node.startIndex), length));
+  const end = Math.max(start, Math.min(toOffset(node.endIndex), length));
   if (end > start) return { start, end };
 
   const fallbackStart = start >= length ? length - 1 : start;
   return { start: fallbackStart, end: fallbackStart + 1 };
 }
 
-function collectDiagnostics(root: Node, length: number, limit: number): CodeDiagnostic[] {
+function collectDiagnostics(root: Node, source: string, limit: number): CodeDiagnostic[] {
   if (!root.hasError) return [];
 
+  const length = source.length;
+  const toOffset = createByteOffsetMapper(source);
   const diagnostics: CodeDiagnostic[] = [];
   const seen = new Set<string>();
   const stack: Node[] = [root];
@@ -53,7 +60,7 @@ function collectDiagnostics(root: Node, length: number, limit: number): CodeDiag
     if (!node) continue;
 
     if (node.isMissing || node.isError) {
-      const range = nodeRange(node, length);
+      const range = nodeRange(node, length, toOffset);
       if (range) {
         const message = node.isMissing
           ? msg('Missing syntax', { id: 'codeEditor.treeSitter.missingSyntax' })
@@ -117,7 +124,7 @@ export function createTreeSitterDiagnostics(
     }
 
     try {
-      return collectDiagnostics(tree.rootNode, value.length, limit);
+      return collectDiagnostics(tree.rootNode, value, limit);
     } catch {
       return fallback({ value, language });
     } finally {

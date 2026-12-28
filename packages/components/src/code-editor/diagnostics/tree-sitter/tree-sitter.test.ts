@@ -88,6 +88,26 @@ describe('createTreeSitterDiagnostics', () => {
     expect(destroy).toHaveBeenCalledTimes(1);
   });
 
+  it('maps UTF-8 byte offsets to UTF-16 string offsets', async () => {
+    const missing = fakeNode({
+      type: 'ERROR',
+      text: ';',
+      startIndex: 14,
+      endIndex: 15,
+      isError: true,
+      hasError: true,
+    });
+    const { tree } = fakeTree(fakeNode({ hasError: true, children: [missing] }));
+    const { parser } = fakeParser(() => tree);
+    const provider = createTreeSitterDiagnostics(parser);
+
+    const diagnostics = await provider({ value: 'const café = ;', language: 'typescript' });
+
+    expect(diagnostics).toEqual([
+      { message: 'Syntax error', severity: 'error', start: 13, end: 14 },
+    ]);
+  });
+
   it('returns no diagnostics for a valid tree without calling the fallback', async () => {
     const { tree } = fakeTree(fakeNode({ hasError: false }));
     const { parser } = fakeParser(() => tree);

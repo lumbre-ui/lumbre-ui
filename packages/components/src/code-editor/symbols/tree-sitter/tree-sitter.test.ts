@@ -160,6 +160,18 @@ describe('createTreeSitterDocumentSymbols', () => {
     expect(exact.map((item) => item.label)).toEqual(['alphabet']);
   });
 
+  it('ranks symbols using UTF-16 offsets rather than UTF-8 byte offsets', async () => {
+    const first = fakeNode({ type: 'identifier', text: 'alpha', startIndex: 8, endIndex: 13 });
+    const second = fakeNode({ type: 'identifier', text: 'beta', startIndex: 14, endIndex: 18 });
+    const { tree } = fakeTree(fakeNode({ children: [first, second] }));
+    const { parser } = fakeParser(() => tree);
+    const provider = createTreeSitterDocumentSymbols(parser);
+
+    const items = await provider(context('😀😀alpha beta', 'typescript', '', 11));
+
+    expect(items.map((item) => item.label)).toEqual(['beta', 'alpha']);
+  });
+
   it('supports markup tags, attributes and CSS-like selectors', async () => {
     const tag = fakeNode({ type: 'tag_name', text: 'button', startIndex: 1, endIndex: 7 });
     const attribute = fakeNode({
