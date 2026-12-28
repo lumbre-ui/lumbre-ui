@@ -9173,9 +9173,15 @@ export const components: ComponentDoc[] = [
   {
     "tagName": "lm-list",
     "name": "LmList",
-    "summary": "Selectable list with keyboard navigation.",
-    "description": "A vertical list of `lm-option` elements with optional selection and roving\nfocus.",
+    "summary": "Selectable list with keyboard navigation, row drop targets and keyed updates.",
+    "description": "A vertical list of `lm-option` elements with optional selection, roving\nfocus, row actions, inline editing, per-row drop targets and keyed child\nreconciliation.\n\nDrop targets stay declarative: while a drag is over a row it receives\n`data-drop-target` and `data-drop-position` (`before`, `after` or `inside`),\nand dropping emits a cancelable `lm-drop` event without mutating the list.",
     "attributes": [
+      {
+        "name": "drop-targets",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables per-row drop targets and keyboard drop requests."
+      },
       {
         "name": "editable",
         "type": "boolean",
@@ -9202,6 +9208,12 @@ export const components: ComponentDoc[] = [
       }
     ],
     "properties": [
+      {
+        "name": "dropTargets",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables per-row drop targets and keyboard drop requests."
+      },
       {
         "name": "editable",
         "type": "boolean",
@@ -9247,6 +9259,12 @@ export const components: ComponentDoc[] = [
         "description": "Emitted when the selection changes. `detail` has `value` and `values`."
       },
       {
+        "name": "lm-drop",
+        "type": "",
+        "default": "",
+        "description": "Cancelable drop request. `detail` has `item`, `value`, `position`, `source` and `dataTransfer`."
+      },
+      {
         "name": "lm-edit-cancel",
         "type": "",
         "default": "",
@@ -9285,6 +9303,12 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "The themed scroll container."
+      },
+      {
+        "name": "status",
+        "type": "",
+        "default": "",
+        "description": "Visually hidden live region for drop announcements."
       }
     ],
     "cssProperties": []
@@ -18044,9 +18068,15 @@ export const components: ComponentDoc[] = [
   {
     "tagName": "lm-tree",
     "name": "LmTree",
-    "summary": "Accessible tree with keyboard navigation.",
-    "description": "A hierarchical tree of `lm-tree-item` elements with roving focus, selection\nand lazy expansion.\n\nExpanding an item with `has-children` and no loaded children emits\n`lm-expand`; the host can then append child items.",
+    "summary": "Accessible tree with keyboard navigation, row drop targets and keyed updates.",
+    "description": "A hierarchical tree of `lm-tree-item` elements with roving focus, selection,\nlazy expansion, row actions, inline editing, per-row drop targets and keyed\nchild reconciliation.\n\nExpanding an item with `has-children` and no loaded children emits\n`lm-expand`; the host can then append child items. Drop targets stay\ndeclarative: while a drag is over a row it receives `data-drop-target` and\n`data-drop-position` (`before`, `after` or `inside`), and dropping emits a\ncancelable `lm-drop` event without mutating the tree.",
     "attributes": [
+      {
+        "name": "drop-targets",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables per-row drop targets and keyboard drop requests."
+      },
       {
         "name": "editable",
         "type": "boolean",
@@ -18073,6 +18103,12 @@ export const components: ComponentDoc[] = [
       }
     ],
     "properties": [
+      {
+        "name": "dropTargets",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables per-row drop targets and keyboard drop requests."
+      },
       {
         "name": "editable",
         "type": "boolean",
@@ -18118,6 +18154,12 @@ export const components: ComponentDoc[] = [
         "description": "Selection changed. `detail` has `value` and `values`."
       },
       {
+        "name": "lm-drop",
+        "type": "",
+        "default": "",
+        "description": "Cancelable drop request. `detail` has `item`, `value`, `position`, `source` and `dataTransfer`."
+      },
+      {
         "name": "lm-edit-cancel",
         "type": "",
         "default": "",
@@ -18156,6 +18198,12 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "The tree container."
+      },
+      {
+        "name": "status",
+        "type": "",
+        "default": "",
+        "description": "Visually hidden live region for drop announcements."
       }
     ],
     "cssProperties": []

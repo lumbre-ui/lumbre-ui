@@ -134,7 +134,7 @@ const templates: Record<string, TemplateResult> = {
     ><lm-keyboard-key value="b" label="B"></lm-keyboard-key
   ></lm-keyboard>`,
   'keyboard-key': html`<lm-keyboard-key value="a" label="A"></lm-keyboard-key>`,
-  list: html`<lm-list selection-mode="single" editable
+  list: html`<lm-list selection-mode="single" editable drop-targets
     ><lm-option value="a" label="A"
       ><button slot="actions" type="button" aria-label="Rename A">Rename</button></lm-option
     ><lm-option value="b">B</lm-option></lm-list
@@ -274,7 +274,7 @@ const templates: Record<string, TemplateResult> = {
   ></lm-timezone-picker>`,
   toast: html`<lm-toast label="Notifications"></lm-toast>`,
   tooltip: html`<lm-tooltip content="Helpful text"><button>Trigger</button></lm-tooltip>`,
-  tree: html`<lm-tree label="Files" editable>
+  tree: html`<lm-tree label="Files" editable drop-targets>
     <lm-tree-item value="src" label="src" expanded
       ><button slot="actions" type="button" aria-label="Rename src">Rename</button
       ><lm-tree-item value="index" label="index.ts"></lm-tree-item

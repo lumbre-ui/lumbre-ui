@@ -30734,6 +30734,38 @@
         },
         {
           "kind": "js",
+          "name": "ListDropDetail",
+          "declaration": {
+            "name": "ListDropDetail",
+            "module": "./list.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ListDropPosition",
+          "declaration": {
+            "name": "ListDropPosition",
+            "module": "./list.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ListDropRequestOptions",
+          "declaration": {
+            "name": "ListDropRequestOptions",
+            "module": "./list.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ListDropSource",
+          "declaration": {
+            "name": "ListDropSource",
+            "module": "./list.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "ListSelectionMode",
           "declaration": {
             "name": "ListSelectionMode",
@@ -30748,7 +30780,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A vertical list of `lm-option` elements with optional selection and roving\nfocus.",
+          "description": "A vertical list of `lm-option` elements with optional selection, roving\nfocus, row actions, inline editing, per-row drop targets and keyed child\nreconciliation.\n\nDrop targets stay declarative: while a drag is over a row it receives\n`data-drop-target` and `data-drop-position` (`before`, `after` or `inside`),\nand dropping emits a cancelable `lm-drop` event without mutating the list.",
           "name": "LmList",
           "cssParts": [
             {
@@ -30758,6 +30790,10 @@
             {
               "description": "The list container.",
               "name": "base"
+            },
+            {
+              "description": "Visually hidden live region for drop announcements.",
+              "name": "status"
             }
           ],
           "slots": [
@@ -31122,6 +31158,250 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "dropTargets",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables per-row drop targets and keyboard drop requests.",
+              "default": "false",
+              "attribute": "drop-targets",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "announcement",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "dropTarget",
+              "type": {
+                "text": "LmOption | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "dragDepth",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "0"
+            },
+            {
+              "kind": "field",
+              "name": "handleDragEnter",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleDragOver",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleDragLeave",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleDrop",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "requestDrop",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "position",
+                  "type": {
+                    "text": "ListDropPosition"
+                  }
+                },
+                {
+                  "name": "options",
+                  "default": "{}",
+                  "type": {
+                    "text": "ListDropRequestOptions"
+                  }
+                }
+              ],
+              "description": "Emits a cancelable `lm-drop` for a row without mutating the list.\n\nKeyboard, menu and API callers can use it to reuse the pointer drop\ncontract. Returns `true` when the event was emitted and not canceled, and\n`false` when drop targets are disabled, the row is missing or disabled, or\na listener called `preventDefault()`."
+            },
+            {
+              "kind": "method",
+              "name": "reconcile",
+              "return": {
+                "type": {
+                  "text": "ReconcileResult<LmOption>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "items",
+                  "type": {
+                    "text": "readonly KeyedChild<LmOption>[]"
+                  }
+                }
+              ],
+              "description": "Reconciles the list children by value key without rebuilding existing\noptions. Selection, active item focus and scroll are preserved, and a\nmissing active item falls back to the selected enabled item or the first\nenabled item."
+            },
+            {
+              "kind": "method",
+              "name": "updateDropVisual",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "DragEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "clearDropTarget",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "dropPositionFor",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ListDropPosition"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "DragEvent"
+                  }
+                },
+                {
+                  "name": "item",
+                  "type": {
+                    "text": "LmOption"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "announceDrop",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "label",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "position",
+                  "type": {
+                    "text": "ListDropPosition"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "captureScroll",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ScrollState[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "restoreScroll",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "states",
+                  "type": {
+                    "text": "readonly ScrollState[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "deepActiveElement",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Element | null"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "containsComposed",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "node",
+                  "type": {
+                    "text": "Node | null"
+                  }
+                }
+              ]
             }
           ],
           "events": [
@@ -31140,6 +31420,10 @@
             {
               "description": "Inline editing cancelled. `detail` has `item`, `value` and `label`.",
               "name": "lm-edit-cancel"
+            },
+            {
+              "description": "Cancelable drop request. `detail` has `item`, `value`, `position`, `source` and `dataTransfer`.",
+              "name": "lm-drop"
             }
           ],
           "attributes": [
@@ -31178,6 +31462,15 @@
               "description": "Enables inline editing with F2.",
               "default": "false",
               "fieldName": "editable"
+            },
+            {
+              "name": "drop-targets",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables per-row drop targets and keyboard drop requests.",
+              "default": "false",
+              "fieldName": "dropTargets"
             }
           ],
           "superclass": {
@@ -31186,7 +31479,15 @@
           },
           "tagName": "lm-list",
           "customElement": true,
-          "summary": "Selectable list with keyboard navigation."
+          "summary": "Selectable list with keyboard navigation, row drop targets and keyed updates."
+        },
+        {
+          "kind": "variable",
+          "name": "position"
+        },
+        {
+          "kind": "variable",
+          "name": "source"
         }
       ],
       "exports": [
@@ -60964,6 +61265,38 @@
         },
         {
           "kind": "js",
+          "name": "TreeDropDetail",
+          "declaration": {
+            "name": "TreeDropDetail",
+            "module": "./tree.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TreeDropPosition",
+          "declaration": {
+            "name": "TreeDropPosition",
+            "module": "./tree.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TreeDropRequestOptions",
+          "declaration": {
+            "name": "TreeDropRequestOptions",
+            "module": "./tree.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TreeDropSource",
+          "declaration": {
+            "name": "TreeDropSource",
+            "module": "./tree.js"
+          }
+        },
+        {
+          "kind": "js",
           "name": "TreeSelectionMode",
           "declaration": {
             "name": "TreeSelectionMode",
@@ -61185,12 +61518,16 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A hierarchical tree of `lm-tree-item` elements with roving focus, selection\nand lazy expansion.\n\nExpanding an item with `has-children` and no loaded children emits\n`lm-expand`; the host can then append child items.",
+          "description": "A hierarchical tree of `lm-tree-item` elements with roving focus, selection,\nlazy expansion, row actions, inline editing, per-row drop targets and keyed\nchild reconciliation.\n\nExpanding an item with `has-children` and no loaded children emits\n`lm-expand`; the host can then append child items. Drop targets stay\ndeclarative: while a drag is over a row it receives `data-drop-target` and\n`data-drop-position` (`before`, `after` or `inside`), and dropping emits a\ncancelable `lm-drop` event without mutating the tree.",
           "name": "LmTree",
           "cssParts": [
             {
               "description": "The tree container.",
               "name": "base"
+            },
+            {
+              "description": "Visually hidden live region for drop announcements.",
+              "name": "status"
             }
           ],
           "slots": [
@@ -61567,6 +61904,229 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "dropTargets",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables per-row drop targets and keyboard drop requests.",
+              "default": "false",
+              "attribute": "drop-targets",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "announcement",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "dropTarget",
+              "type": {
+                "text": "LmTreeItem | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "dragDepth",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "0"
+            },
+            {
+              "kind": "field",
+              "name": "handleDragEnter",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleDragOver",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleDragLeave",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "handleDrop",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "requestDrop",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "position",
+                  "type": {
+                    "text": "TreeDropPosition"
+                  }
+                },
+                {
+                  "name": "options",
+                  "default": "{}",
+                  "type": {
+                    "text": "TreeDropRequestOptions"
+                  }
+                }
+              ],
+              "description": "Emits a cancelable `lm-drop` for a node without mutating the tree.\n\nKeyboard, menu and API callers can use it to reuse the pointer drop\ncontract. Returns `true` when the event was emitted and not canceled, and\n`false` when drop targets are disabled, the node is missing or disabled,\nor a listener called `preventDefault()`."
+            },
+            {
+              "kind": "method",
+              "name": "reconcile",
+              "return": {
+                "type": {
+                  "text": "ReconcileResult<LmTreeItem>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "items",
+                  "type": {
+                    "text": "readonly KeyedChild<LmTreeItem>[]"
+                  }
+                },
+                {
+                  "name": "parent",
+                  "default": "null",
+                  "type": {
+                    "text": "LmTreeItem | null"
+                  }
+                }
+              ],
+              "description": "Reconciles tree children under the tree root or under `parent` by value\nkey without rebuilding existing nodes. Selection, expansion, active item\nfocus and scroll are preserved, and a missing active item falls back to\nthe selected enabled item or the first enabled visible item."
+            },
+            {
+              "kind": "method",
+              "name": "updateDropVisual",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "DragEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "clearDropTarget",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "dropPositionFor",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "TreeDropPosition"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "DragEvent"
+                  }
+                },
+                {
+                  "name": "item",
+                  "type": {
+                    "text": "LmTreeItem"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "announceDrop",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "label",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "position",
+                  "type": {
+                    "text": "TreeDropPosition"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "deepActiveElement",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Element | null"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "containsComposed",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "node",
+                  "type": {
+                    "text": "Node | null"
+                  }
+                }
+              ]
             }
           ],
           "events": [
@@ -61589,6 +62149,10 @@
             {
               "description": "Inline editing cancelled. `detail` has `item`, `value` and `label`.",
               "name": "lm-edit-cancel"
+            },
+            {
+              "description": "Cancelable drop request. `detail` has `item`, `value`, `position`, `source` and `dataTransfer`.",
+              "name": "lm-drop"
             }
           ],
           "attributes": [
@@ -61627,6 +62191,15 @@
               "description": "Enables inline editing with F2.",
               "default": "false",
               "fieldName": "editable"
+            },
+            {
+              "name": "drop-targets",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables per-row drop targets and keyboard drop requests.",
+              "default": "false",
+              "fieldName": "dropTargets"
             }
           ],
           "superclass": {
@@ -61635,7 +62208,19 @@
           },
           "tagName": "lm-tree",
           "customElement": true,
-          "summary": "Accessible tree with keyboard navigation."
+          "summary": "Accessible tree with keyboard navigation, row drop targets and keyed updates."
+        },
+        {
+          "kind": "variable",
+          "name": "item"
+        },
+        {
+          "kind": "variable",
+          "name": "position"
+        },
+        {
+          "kind": "variable",
+          "name": "source"
         }
       ],
       "exports": [

@@ -52,6 +52,26 @@ async function settle(list: LmList, items: LmOption[]): Promise<void> {
   await Promise.all(items.map((item) => item.updateComplete));
 }
 
+function dragEvent(
+  type: string,
+  clientY: number,
+  dataTransfer: DataTransfer | null = null,
+): DragEvent {
+  const event = new Event(type, { bubbles: true, composed: true, cancelable: true });
+  Object.defineProperty(event, 'clientY', { value: clientY });
+  Object.defineProperty(event, 'dataTransfer', { value: dataTransfer });
+  Object.defineProperty(event, 'relatedTarget', { value: null });
+  return event as DragEvent;
+}
+
+function fakeTransfer(): DataTransfer {
+  return {
+    types: ['text/plain'],
+    dropEffect: 'none',
+    effectAllowed: 'all',
+  } as unknown as DataTransfer;
+}
+
 afterEach(() => {
   document.body.replaceChildren();
   document.documentElement.removeAttribute('data-lm-theme');
@@ -203,6 +223,130 @@ describe('lm-list in the browser', () => {
     expect(styles).toContain('inset-inline');
     expect(styles).not.toContain('animation:');
     expect(styles).not.toContain('transition:');
+    await expectAxeClean();
+  });
+
+  it('shows row drop indicators, emits cancelable lm-drop and supports keyboard drops', async () => {
+    document.documentElement.dir = 'rtl';
+    const { list, items } = createList();
+    list.dropTargets = true;
+    await settle(list, items);
+    const target = items[0] as LmOption;
+    const rect = target.getBoundingClientRect();
+    const drops: Array<{ position: string; source: string; value: string }> = [];
+    list.addEventListener('lm-drop', (event) => {
+      const detail = (event as CustomEvent).detail as {
+        position: string;
+        source: string;
+        value: string;
+      };
+      drops.push({ position: detail.position, source: detail.source, value: detail.value });
+    });
+    const transfer = fakeTransfer();
+
+    target.dispatchEvent(dragEvent('dragover', rect.top + rect.height * 0.1, transfer));
+    expect(target.getAttribute('data-drop-position')).toBe('before');
+    target.dispatchEvent(dragEvent('dragover', rect.top + rect.height * 0.5, transfer));
+    expect(target.getAttribute('data-drop-position')).toBe('inside');
+    target.dispatchEvent(dragEvent('dragover', rect.top + rect.height * 0.9, transfer));
+    expect(target.getAttribute('data-drop-position')).toBe('after');
+    await expectAxeClean();
+
+    const drop = dragEvent('drop', rect.top + rect.height * 0.9, transfer);
+    target.dispatchEvent(drop);
+    await settle(list, items);
+    expect(drop.defaultPrevented).toBe(true);
+    expect(target.hasAttribute('data-drop-target')).toBe(false);
+    expect(drops).toEqual([{ position: 'after', source: 'pointer', value: 'a' }]);
+    expect(list.children).toHaveLength(3);
+    expect(list.value).toBe('');
+
+    target.focus();
+    target.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        altKey: true,
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      }),
+    );
+    await settle(list, items);
+    expect(drops[1]).toEqual({ position: 'after', source: 'keyboard', value: 'a' });
+    expect(document.activeElement).toBe(target);
+    expect(list.matches(':dir(rtl)')).toBe(true);
+    const styles = `${listStyles.cssText}\n${optionStyles.cssText}`;
+    expect(styles).toContain('data-drop-position');
+    expect(styles).toContain('forced-colors: active');
+    expect(styles).toContain('Highlight');
+    expect(list.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth + 1);
+    await expectAxeClean();
+  });
+
+  it('announces keyboard drops in Spanish', async () => {
+    await configureLumbreLocalization({ locale: 'es' });
+    const { list, items } = createList();
+    list.dropTargets = true;
+    await settle(list, items);
+    const target = items[0] as LmOption;
+    target.focus();
+    target.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowUp',
+        altKey: true,
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      }),
+    );
+    await list.updateComplete;
+    expect(list.shadowRoot?.querySelector('[part="status"]')?.textContent).toContain(
+      'Soltar antes de: Alpha',
+    );
+    await configureLumbreLocalization({ locale: 'en' });
+  });
+
+  it('reconciles rows without losing scroll, selection or focus', async () => {
+    const main = document.createElement('main');
+    const list = document.createElement('lm-list') as LmList;
+    list.label = 'Files';
+    list.selectionMode = 'single';
+    list.style.maxBlockSize = '110px';
+    list.innerHTML = Array.from(
+      { length: 8 },
+      (_, index) => `<lm-option value="i${index}" label="Item ${index}">Item ${index}</lm-option>`,
+    ).join('');
+    main.append(list);
+    document.body.append(main);
+    const items = [...list.querySelectorAll<LmOption>('lm-option')];
+    await settle(list, items);
+    list.select('i1');
+    await settle(list, items);
+    const active = list.querySelector<LmOption>('lm-option[value="i1"]') as LmOption;
+    active.focus();
+    const viewport = list.shadowRoot
+      ?.querySelector('lm-scrollbar')
+      ?.shadowRoot?.querySelector<HTMLElement>('[part~="viewport"]');
+    if (!viewport) throw new Error('Missing list viewport');
+    viewport.scrollTop = 60;
+    expect(viewport.scrollTop).toBeGreaterThan(0);
+
+    const result = list.reconcile([
+      ...items
+        .slice()
+        .reverse()
+        .map((item) => ({ key: item.value })),
+      { key: 'i8', update: (option) => (option.label = 'Item 8') },
+    ]);
+    await settle(list, [...result.elements]);
+
+    expect(result.elements[0]).toBe(items[7]);
+    expect(list.querySelector('lm-option[value="i1"]')).toBe(active);
+    expect(active.selected).toBe(true);
+    expect(list.value).toBe('i1');
+    expect(document.activeElement).toBe(active);
+    expect(viewport.scrollTop).toBe(60);
+    expect(list.querySelector<LmOption>('lm-option[value="i8"]')?.label).toBe('Item 8');
     await expectAxeClean();
   });
 });
