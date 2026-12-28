@@ -1330,6 +1330,10 @@
   <source>Interaction canceled</source>
   <target state="translated">Interacción cancelada</target>
 </trans-unit>
+<trans-unit id="item.edit">
+  <source>Edit label</source>
+  <target state="translated">Editar etiqueta</target>
+</trans-unit>
 <trans-unit id="markdown.mermaid.title">
   <source>Mermaid flowchart</source>
   <target state="translated">Diagrama de flujo Mermaid</target>

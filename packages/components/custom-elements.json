@@ -30999,12 +30999,147 @@
                   "text": "void"
                 }
               }
+            },
+            {
+              "kind": "field",
+              "name": "editable",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables inline editing with F2.",
+              "default": "false",
+              "attribute": "editable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "activeValue",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "forceGrid",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "lastGrid",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "method",
+              "name": "usesGrid",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "editingValue",
+              "type": {
+                "text": "string | null"
+              },
+              "description": "Value of the item currently being edited, or `null`.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "startEdit",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Starts inline editing for the item with the given value."
+            },
+            {
+              "kind": "method",
+              "name": "commitEdit",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "label",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Commits the active inline edit, optionally with an explicit label."
+            },
+            {
+              "kind": "method",
+              "name": "cancelEdit",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Cancels the active inline edit."
+            },
+            {
+              "kind": "method",
+              "name": "isNestedControlEvent",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
             }
           ],
           "events": [
             {
               "description": "Emitted when the selection changes. `detail` has `value` and `values`.",
               "name": "lm-change"
+            },
+            {
+              "description": "Inline editing started. `detail` has `item`, `value` and `label`.",
+              "name": "lm-edit-start"
+            },
+            {
+              "description": "Inline editing committed. `detail` has `item`, `value` and `label`.",
+              "name": "lm-edit-commit"
+            },
+            {
+              "description": "Inline editing cancelled. `detail` has `item`, `value` and `label`.",
+              "name": "lm-edit-cancel"
             }
           ],
           "attributes": [
@@ -31034,6 +31169,15 @@
               "description": "Accessible name for the list.",
               "default": "''",
               "fieldName": "label"
+            },
+            {
+              "name": "editable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables inline editing with F2.",
+              "default": "false",
+              "fieldName": "editable"
             }
           ],
           "superclass": {
@@ -34369,7 +34513,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A rich option for `lm-select`, `lm-list` and other listbox components.\n\nThe default slot accepts arbitrary content. The named slots are optional\nsemantic hints for the common media + label + description layout. Selection\nstate is managed by the parent component.",
+          "description": "A rich option for `lm-select`, `lm-list` and other listbox components.\n\nThe default slot accepts arbitrary content. The named slots are optional\nsemantic hints for the common media + label + description layout. The\n`actions` slot hosts per-row controls; in `lm-list` grid mode they render\ninside the row's gridcell surface. Selection state is managed by the parent\ncomponent.",
           "name": "LmOption",
           "cssProperties": [
             {
@@ -34401,6 +34545,18 @@
             {
               "description": "The label and description wrapper.",
               "name": "content"
+            },
+            {
+              "description": "The semantic option surface.",
+              "name": "item"
+            },
+            {
+              "description": "The row actions wrapper.",
+              "name": "actions"
+            },
+            {
+              "description": "The inline edit input.",
+              "name": "editor"
             }
           ],
           "slots": [
@@ -34419,6 +34575,10 @@
             {
               "description": "Secondary text.",
               "name": "description"
+            },
+            {
+              "description": "Optional row actions such as rename or delete buttons.",
+              "name": "actions"
             }
           ],
           "members": [
@@ -34433,6 +34593,29 @@
               "default": "false",
               "attribute": "selected",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "editAriaLabel",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "protected",
+              "readonly": true
+            }
+          ],
+          "events": [
+            {
+              "description": "Inline editing started. `detail` has `item`, `value` and `label`.",
+              "name": "lm-edit-start"
+            },
+            {
+              "description": "Inline editing committed. `detail` has `item`, `value` and `label`.",
+              "name": "lm-edit-commit"
+            },
+            {
+              "description": "Inline editing cancelled. `detail` has `item`, `value` and `label`.",
+              "name": "lm-edit-cancel"
             }
           ],
           "attributes": [
@@ -60803,7 +60986,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A node inside `lm-tree`.\n\nNested `lm-tree-item` elements go in the default slot. Use `has-children` for\nlazy nodes that have no children loaded yet.",
+          "description": "A node inside `lm-tree`.\n\nNested `lm-tree-item` elements go in the default slot. Use `has-children` for\nlazy nodes that have no children loaded yet. The `actions` slot hosts per-row\ncontrols inside the treeitem row surface so they remain accessible.",
           "name": "LmTreeItem",
           "cssParts": [
             {
@@ -60825,6 +61008,22 @@
             {
               "description": "Nested children group.",
               "name": "group"
+            },
+            {
+              "description": "The node row wrapper.",
+              "name": "base"
+            },
+            {
+              "description": "The semantic treeitem surface.",
+              "name": "item"
+            },
+            {
+              "description": "The row actions wrapper.",
+              "name": "actions"
+            },
+            {
+              "description": "The inline edit input.",
+              "name": "editor"
             }
           ],
           "slots": [
@@ -60839,6 +61038,10 @@
             {
               "description": "Node label.",
               "name": "label"
+            },
+            {
+              "description": "Optional row actions such as rename or delete buttons.",
+              "name": "actions"
             }
           ],
           "members": [
@@ -60898,12 +61101,33 @@
               "name": "handleToggle",
               "privacy": "private",
               "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "editAriaLabel",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "protected",
+              "readonly": true
             }
           ],
           "events": [
             {
               "description": "Emitted when the node is expanded or collapsed.",
               "name": "lm-toggle"
+            },
+            {
+              "description": "Inline editing started. `detail` has `item`, `value` and `label`.",
+              "name": "lm-edit-start"
+            },
+            {
+              "description": "Inline editing committed. `detail` has `item`, `value` and `label`.",
+              "name": "lm-edit-commit"
+            },
+            {
+              "description": "Inline editing cancelled. `detail` has `item`, `value` and `label`.",
+              "name": "lm-edit-cancel"
             }
           ],
           "attributes": [
@@ -61257,6 +61481,92 @@
                   "text": "void"
                 }
               }
+            },
+            {
+              "kind": "field",
+              "name": "editable",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables inline editing with F2.",
+              "default": "false",
+              "attribute": "editable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "editingValue",
+              "type": {
+                "text": "string | null"
+              },
+              "description": "Value of the item currently being edited, or `null`.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "startEdit",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Starts inline editing for the node with the given value."
+            },
+            {
+              "kind": "method",
+              "name": "commitEdit",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "label",
+                  "optional": true,
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Commits the active inline edit, optionally with an explicit label."
+            },
+            {
+              "kind": "method",
+              "name": "cancelEdit",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Cancels the active inline edit."
+            },
+            {
+              "kind": "method",
+              "name": "isNestedControlEvent",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
             }
           ],
           "events": [
@@ -61267,6 +61577,18 @@
             {
               "description": "A lazy node needs children. `detail` has `item` and `value`.",
               "name": "lm-expand"
+            },
+            {
+              "description": "Inline editing started. `detail` has `item`, `value` and `label`.",
+              "name": "lm-edit-start"
+            },
+            {
+              "description": "Inline editing committed. `detail` has `item`, `value` and `label`.",
+              "name": "lm-edit-commit"
+            },
+            {
+              "description": "Inline editing cancelled. `detail` has `item`, `value` and `label`.",
+              "name": "lm-edit-cancel"
             }
           ],
           "attributes": [
@@ -61296,6 +61618,15 @@
               "description": "Accessible name for the tree.",
               "default": "''",
               "fieldName": "label"
+            },
+            {
+              "name": "editable",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables inline editing with F2.",
+              "default": "false",
+              "fieldName": "editable"
             }
           ],
           "superclass": {

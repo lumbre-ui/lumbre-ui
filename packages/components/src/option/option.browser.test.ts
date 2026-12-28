@@ -141,6 +141,31 @@ describe('lm-option in the browser', () => {
     expect(styles).toContain('forced-colors: active');
     expect(styles).toContain('CanvasText');
     expect(styles).toContain('min-inline-size');
+    expect(styles).toContain('inset-inline');
+    expect(styles).toContain('Highlight');
+    await expectAxeClean();
+  });
+
+  it('renders row actions outside option semantics and edits inline accessibly', async () => {
+    const main = document.createElement('main');
+    const option = document.createElement('lm-option') as LmOption;
+    option.value = 'report';
+    option.label = 'Report.pdf';
+    option.innerHTML = `<button slot="actions" type="button" aria-label="Rename Report.pdf">Rename</button>`;
+    main.append(option);
+    document.body.append(main);
+    await option.updateComplete;
+
+    const action = option.querySelector<HTMLButtonElement>('button[slot="actions"]');
+    const semantic = option.shadowRoot?.querySelector<HTMLElement>('[data-lm-semantic]');
+    expect(action?.closest('[role="option"]')).toBeNull();
+    expect(semantic?.querySelector('button')).toBeNull();
+    await expectAxeClean();
+
+    option.startEdit();
+    await option.updateComplete;
+    const input = option.shadowRoot?.querySelector<HTMLInputElement>('[part~="editor"]');
+    expect(input?.value).toBe('Report.pdf');
     await expectAxeClean();
   });
 });
