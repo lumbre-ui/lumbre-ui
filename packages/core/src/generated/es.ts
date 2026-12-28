@@ -95,6 +95,8 @@
 'codeEditor.syntax.unterminatedString': `Cadena sin cerrar`,
 'codeEditor.syntax.unterminatedTag': `Etiqueta sin terminar`,
 'codeEditor.syntax.unterminatedTemplate': `Expresión de plantilla sin cerrar`,
+'codeEditor.treeSitter.missingSyntax': `Falta sintaxis`,
+'codeEditor.treeSitter.syntaxError': `Error de sintaxis`,
 'codeEditor.warnings': `Advertencias`,
 'colorPicker.alpha': `Alfa`,
 'colorPicker.areaLabel': `Saturación y brillo`,

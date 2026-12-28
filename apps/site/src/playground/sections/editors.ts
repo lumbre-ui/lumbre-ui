@@ -5,12 +5,21 @@ import '@lumbre-ui/components/editor';
 import '@lumbre-ui/components/select';
 import '@lumbre-ui/components/code';
 import { createSyntaxDiagnostics } from '@lumbre-ui/components/code-editor/diagnostics';
+import {
+  createTreeSitterDiagnostics,
+} from '@lumbre-ui/components/code-editor/diagnostics/tree-sitter';
 import { withDocumentSymbols } from '@lumbre-ui/components/code-editor/symbols';
+import {
+  createTreeSitterDocumentSymbols,
+} from '@lumbre-ui/components/code-editor/symbols/tree-sitter';
 import { registerCodeHighlighter } from '@lumbre-ui/components/code';
+import { createTreeSitterParser } from '@lumbre-ui/components/code/tree-sitter';
 import { allHighlighters } from '@lumbre-ui/components/code/highlighters/all';
+import webTreeSitterWasm from 'web-tree-sitter/web-tree-sitter.wasm?url';
 import { CODE_SAMPLES } from './samples.js';
 import type {
   CodeCompletionItem,
+  CodeCompletionProvider,
   LmButton,
   LmCodeEditor,
   LmEditor,
@@ -29,6 +38,7 @@ const markup = `
           <option value="json">JSON · package.json</option>
           <option value="css">CSS · styles.css</option>
           <option value="completion">Autocomplete · suggestions.ts</option>
+          <option value="treeSitter">Tree-sitter · parser.js</option>
           <option value="broken">Diagnostics · broken.ts</option>
           <option value="embedded">Diagnostics · embedded.html</option>
           <option value="jsxBroken">Diagnostics · broken.jsx</option>
@@ -49,6 +59,10 @@ const markup = `
           <option value="plain">Plain</option>
           <option value="wrap">Wrap</option>
         </lm-select>
+        <lm-select id="editor-parser" label="Parser" value="lexical">
+          <option value="lexical">Lexical (default)</option>
+          <option value="tree-sitter">Tree-sitter · opt-in</option>
+        </lm-select>
       </div>
       <lm-code-editor
         id="editor-demo"
@@ -63,7 +77,10 @@ const markup = `
         <code>co</code>, or press Ctrl/Cmd+Space at the end of a word. Document symbols appear
         before provider keywords. Load <strong>Diagnostics · broken.ts</strong> to see syntax
         underlines and the status counters, or <strong>Diagnostics · embedded.html</strong> to
-        see diagnostics inside <code>script</code> and <code>style</code>.
+        see diagnostics inside <code>script</code> and <code>style</code>. Load
+        <strong>Tree-sitter · parser.js</strong> with <strong>Parser</strong> set to
+        <strong>Tree-sitter · opt-in</strong> to try parser-backed diagnostics and symbols; the
+        JavaScript grammar loads on demand and the lexical providers stay as fallback.
       </p>
 
       <h3 style="margin-block-start: var(--lm-space-6)">Thin host</h3>
@@ -94,6 +111,7 @@ export function setup(): void {
   const editorSample = document.querySelector<LmSelect>('#editor-sample');
   const editorMode = document.querySelector<LmSelect>('#editor-mode');
   const editorLayout = document.querySelector<LmSelect>('#editor-layout');
+  const editorParser = document.querySelector<LmSelect>('#editor-parser');
   const editorStatus = document.querySelector<HTMLElement>('#editor-status');
   const editorHost = document.querySelector<LmEditor>('#editor-host');
   const editorHostSave = document.querySelector<LmButton>('#editor-host-save');
@@ -136,11 +154,36 @@ export function setup(): void {
     if (editorStatus) editorStatus.textContent = `Inserted ${detail.item.label}.`;
   });
 
-  if (editorDemo) {
-    editorDemo.completions = withDocumentSymbols(
-      ({ language }) => EDITOR_COMPLETIONS[language]?.map((item) => ({ ...item })) ?? [],
-    );
-    editorDemo.diagnostics = createSyntaxDiagnostics();
+  const keywordCompletions: CodeCompletionProvider = ({ language }) =>
+    EDITOR_COMPLETIONS[language]?.map((item) => ({ ...item })) ?? [];
+  const lexicalCompletions = withDocumentSymbols(keywordCompletions);
+  const lexicalDiagnostics = createSyntaxDiagnostics();
+  const treeSitterParser = createTreeSitterParser({
+    runtime: { wasm: { url: webTreeSitterWasm } },
+    grammars: {
+      javascript: {
+        url: 'https://unpkg.com/tree-sitter-javascript@0.25.0/tree-sitter-javascript.wasm',
+      },
+    },
+  });
+  const treeSitterDiagnostics = createTreeSitterDiagnostics(treeSitterParser, {
+    fallback: lexicalDiagnostics,
+  });
+  const treeSitterSymbols = createTreeSitterDocumentSymbols(treeSitterParser, {
+    fallback: lexicalCompletions,
+  });
+  const treeSitterCompletions: CodeCompletionProvider = async (context) => {
+    const symbols = await treeSitterSymbols(context);
+    const keywords = await keywordCompletions(context);
+    const seen = new Set(symbols.map((item) => item.label));
+    return [...symbols, ...keywords.filter((item) => !seen.has(item.label))];
+  };
+
+  function updateEditorParser(): void {
+    if (!editorDemo) return;
+    const parser = editorParser?.value === 'tree-sitter' ? 'tree-sitter' : 'lexical';
+    editorDemo.diagnostics = parser === 'tree-sitter' ? treeSitterDiagnostics : lexicalDiagnostics;
+    editorDemo.completions = parser === 'tree-sitter' ? treeSitterCompletions : lexicalCompletions;
   }
 
   function updateEditorDemo(): void {
@@ -156,15 +199,24 @@ export function setup(): void {
     editorDemo.lineNumbers = editorLayout.value !== 'wrap';
     editorDemo.wrap = editorLayout.value === 'wrap';
     if (editorStatus) {
-      editorStatus.textContent = `${editorDemo.resolvedLanguage} · ${editorMode.value} · ${
-        editorLayout.value
-      }`;
+      const parser = editorParser?.value === 'tree-sitter' ? 'tree-sitter' : 'lexical';
+      editorStatus.textContent = [
+        editorDemo.resolvedLanguage,
+        editorMode.value,
+        editorLayout.value,
+        parser,
+      ].join(' · ');
     }
   }
 
   for (const select of [editorSample, editorMode, editorLayout]) {
     select?.addEventListener('lm-change', updateEditorDemo);
   }
+  editorParser?.addEventListener('lm-change', () => {
+    updateEditorParser();
+    updateEditorDemo();
+  });
+  updateEditorParser();
 
   editorDemo?.addEventListener('lm-input', () => {
     if (editorStatus)

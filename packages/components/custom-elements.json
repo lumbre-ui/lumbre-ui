@@ -10026,6 +10026,47 @@
     },
     {
       "kind": "javascript-module",
+      "path": "packages/components/src/code-editor/diagnostics/tree-sitter/index.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "createTreeSitterDiagnostics",
+          "return": {
+            "type": {
+              "text": "CodeDiagnosticProvider"
+            }
+          },
+          "parameters": [
+            {
+              "name": "parser",
+              "type": {
+                "text": "TreeSitterParser"
+              }
+            },
+            {
+              "name": "options",
+              "default": "{}",
+              "type": {
+                "text": "TreeSitterDiagnosticsOptions"
+              }
+            }
+          ],
+          "description": "Creates an opt-in diagnostic provider backed by a web-tree-sitter parser.\n\nThe provider adapts syntax `ERROR` and `MISSING` nodes to the existing\n`CodeDiagnosticProvider` contract without changing the editor. It uses the\nparser language pinned in `options.language`, or the editor's language\notherwise, deletes the returned tree after reading it, and falls back to the\nlexical provider when the parser, grammar or tree traversal is unavailable."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "createTreeSitterDiagnostics",
+          "declaration": {
+            "name": "createTreeSitterDiagnostics",
+            "module": "packages/components/src/code-editor/diagnostics/tree-sitter/index.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "packages/components/src/code-editor/document-symbols.ts",
       "declarations": [
         {
@@ -10828,6 +10869,81 @@
           "declaration": {
             "name": "DocumentSymbolOptions",
             "module": "../document-symbols.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/code-editor/symbols/tree-sitter/index.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "createTreeSitterDocumentSymbols",
+          "return": {
+            "type": {
+              "text": "CodeCompletionProvider"
+            }
+          },
+          "parameters": [
+            {
+              "name": "parser",
+              "type": {
+                "text": "TreeSitterParser"
+              }
+            },
+            {
+              "name": "options",
+              "default": "{}",
+              "type": {
+                "text": "TreeSitterSymbolsOptions"
+              }
+            }
+          ],
+          "description": "Creates an opt-in document-symbol completion provider backed by\nweb-tree-sitter and the existing completion contract.\n\nThe provider walks named AST nodes, avoids comments and strings by\nconstruction, filters by the current prefix and ranks symbols closest to the\ncaret first. It falls back to the lexical document-symbol provider when the\nparser, grammar or tree traversal is unavailable. Existing keyword or\ncompletion providers can still wrap or merge its output."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "createTreeSitterDocumentSymbols",
+          "declaration": {
+            "name": "createTreeSitterDocumentSymbols",
+            "module": "packages/components/src/code-editor/symbols/tree-sitter/index.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "packages/components/src/code-editor/tree-sitter-offsets.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "createByteOffsetMapper",
+          "return": {
+            "type": {
+              "text": "(byteOffset: number) => number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "source",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "description": "Maps Tree-sitter UTF-8 byte offsets to UTF-16 offsets used by the editor's\nstring positions."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "createByteOffsetMapper",
+          "declaration": {
+            "name": "createByteOffsetMapper",
+            "module": "packages/components/src/code-editor/tree-sitter-offsets.ts"
           }
         }
       ]

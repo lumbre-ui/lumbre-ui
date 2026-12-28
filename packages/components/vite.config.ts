@@ -104,8 +104,14 @@ export default defineConfig({
         'code-editor/diagnostics/index': fileURLToPath(
           new URL('./src/code-editor/diagnostics/index.ts', import.meta.url),
         ),
+        'code-editor/diagnostics/tree-sitter/index': fileURLToPath(
+          new URL('./src/code-editor/diagnostics/tree-sitter/index.ts', import.meta.url),
+        ),
         'code-editor/symbols/index': fileURLToPath(
           new URL('./src/code-editor/symbols/index.ts', import.meta.url),
+        ),
+        'code-editor/symbols/tree-sitter/index': fileURLToPath(
+          new URL('./src/code-editor/symbols/tree-sitter/index.ts', import.meta.url),
         ),
         'color-picker/index': fileURLToPath(
           new URL('./src/color-picker/index.ts', import.meta.url),

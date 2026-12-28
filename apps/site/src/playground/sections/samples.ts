@@ -85,6 +85,15 @@ export const CODE_SAMPLES = {
       '  items: [1, 2, 3,',
     ].join('\n'),
   },
+  treeSitter: {
+    name: 'parser.js',
+    code: [
+      '// Tree-sitter demo: diagnostics and document symbols come from the opt-in parser.',
+      'const settings = {',
+      '  name: "Lumbre",',
+      '  items: [1, 2, 3,',
+    ].join('\n'),
+  },
   embedded: {
     name: 'embedded.html',
     code: [

@@ -240,9 +240,17 @@
       "types": "./dist/code-editor/diagnostics/index.d.ts",
       "import": "./dist/code-editor/diagnostics/index.js"
     },
+    "./code-editor/diagnostics/tree-sitter": {
+      "types": "./dist/code-editor/diagnostics/tree-sitter/index.d.ts",
+      "import": "./dist/code-editor/diagnostics/tree-sitter/index.js"
+    },
     "./code-editor/symbols": {
       "types": "./dist/code-editor/symbols/index.d.ts",
       "import": "./dist/code-editor/symbols/index.js"
+    },
+    "./code-editor/symbols/tree-sitter": {
+      "types": "./dist/code-editor/symbols/tree-sitter/index.d.ts",
+      "import": "./dist/code-editor/symbols/tree-sitter/index.js"
     },
     "./color-picker": {
       "types": "./dist/color-picker/index.d.ts",

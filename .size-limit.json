@@ -282,10 +282,22 @@
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
   },
   {
+    "name": "lm-code-editor/diagnostics/tree-sitter",
+    "path": "packages/components/dist/code-editor/diagnostics/tree-sitter/index.js",
+    "limit": "11 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*", "web-tree-sitter"]
+  },
+  {
     "name": "lm-code-editor/symbols",
     "path": "packages/components/dist/code-editor/symbols/index.js",
     "limit": "4 kB",
     "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*"]
+  },
+  {
+    "name": "lm-code-editor/symbols/tree-sitter",
+    "path": "packages/components/dist/code-editor/symbols/tree-sitter/index.js",
+    "limit": "4 kB",
+    "ignore": ["lit", "lit/*", "@lumbre-ui/core", "@lumbre-ui/core/*", "web-tree-sitter"]
   },
   {
     "name": "lm-color-picker",

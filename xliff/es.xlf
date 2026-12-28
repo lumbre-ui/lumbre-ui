@@ -1354,6 +1354,14 @@
   <source>Tree-sitter could not parse this document.</source>
   <target state="translated">Tree-sitter no pudo analizar este documento.</target>
 </trans-unit>
+<trans-unit id="codeEditor.treeSitter.missingSyntax">
+  <source>Missing syntax</source>
+  <target state="translated">Falta sintaxis</target>
+</trans-unit>
+<trans-unit id="codeEditor.treeSitter.syntaxError">
+  <source>Syntax error</source>
+  <target state="translated">Error de sintaxis</target>
+</trans-unit>
 </body>
 </file>
 </xliff>
