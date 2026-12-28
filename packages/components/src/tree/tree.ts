@@ -584,7 +584,7 @@ export class LmTree extends LumbreElement {
       const { item, depth } = entry;
       item.syncSemantics({
         role: 'treeitem',
-        tabindex: item.value === active && !item.disabled ? '0' : '-1',
+        tabindex: item.value === this.activeValue && !item.disabled ? '0' : '-1',
         'aria-level': String(depth),
         'aria-expanded': item.hasNestedItems ? (item.expanded ? 'true' : 'false') : null,
         'aria-selected': selectable ? (item.selected ? 'true' : 'false') : null,

@@ -562,7 +562,7 @@ export class LmList extends LumbreElement {
       element.setGridMode(grid);
       element.syncSemantics({
         role: grid ? 'gridcell' : selectable ? 'option' : 'listitem',
-        tabindex: item.value === active && !item.disabled ? '0' : '-1',
+        tabindex: item.value === this.activeValue && !item.disabled ? '0' : '-1',
         'aria-selected': selectable ? (item.selected ? 'true' : 'false') : null,
         'aria-disabled': item.disabled ? 'true' : null,
       });
