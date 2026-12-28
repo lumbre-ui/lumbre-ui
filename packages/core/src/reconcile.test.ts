@@ -111,7 +111,7 @@ describe('reconcileKeyedChildren', () => {
       { key: 'id' },
       { key: 'value' },
       { key: 'data' },
-      { key: 'new' },
+      { key: 'new', create: () => document.createElement('div') },
     ]);
 
     expect(result.elements.map((element) => element.textContent)).toEqual(['Id', 'Value', 'Data', '']);
