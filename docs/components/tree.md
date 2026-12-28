@@ -120,9 +120,10 @@ Parts: `base`, `item`, `row`, `toggle`, `media`, `label`, `group`, `actions`,
 Events: `lm-toggle` with `{ value, expanded }`; `lm-edit-start`,
 `lm-edit-commit` and `lm-edit-cancel` with `{ item, value, label }`.
 
-The `actions` slot is opt-in and sits outside the `role="treeitem"` surface;
-use real buttons with contextual names. Edit commit is controlled: update
-`item.label` or the label slot in your handler.
+The `actions` slot is opt-in and renders inside the `role="treeitem"` row
+surface alongside the label so its controls remain accessible; use real buttons
+with contextual names. Edit commit is controlled: update `item.label` or the
+label slot in your handler.
 
 ## Keyboard
 
@@ -149,7 +150,9 @@ use real buttons with contextual names. Edit commit is controlled: update
 
 - The tree exposes `role="tree"` and each `lm-tree-item` exposes
   `role="treeitem"` with `aria-level`, `aria-expanded` and `aria-selected` state
-  managed by the parent. Actions are rendered outside that treeitem subtree.
+  managed by the parent. Row actions and the inline editor render in the
+  treeitem's row surface so they remain reachable by keyboard and screen
+  readers without violating `role="tree"` child ownership.
 - Arrow Up/Down move the active node, Arrow Right expands or enters children,
   Arrow Left collapses or moves to the parent, and Home/End jump to the first or
   last visible node; disabled items are skipped.

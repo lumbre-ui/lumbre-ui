@@ -7,8 +7,9 @@ import { optionStyles } from './option.styles.js';
  *
  * The default slot accepts arbitrary content. The named slots are optional
  * semantic hints for the common media + label + description layout. The
- * `actions` slot hosts per-row controls outside the semantic option subtree.
- * Selection state is managed by the parent component.
+ * `actions` slot hosts per-row controls; in `lm-list` grid mode they render
+ * inside the row's gridcell surface. Selection state is managed by the parent
+ * component.
  *
  * @summary Rich selectable option with arbitrary content.
  *

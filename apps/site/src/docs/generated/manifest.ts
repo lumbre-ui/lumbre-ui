@@ -10483,7 +10483,7 @@ export const components: ComponentDoc[] = [
     "tagName": "lm-option",
     "name": "LmOption",
     "summary": "Rich selectable option with arbitrary content.",
-    "description": "A rich option for `lm-select`, `lm-list` and other listbox components.\n\nThe default slot accepts arbitrary content. The named slots are optional\nsemantic hints for the common media + label + description layout. The\n`actions` slot hosts per-row controls outside the semantic option subtree.\nSelection state is managed by the parent component.",
+    "description": "A rich option for `lm-select`, `lm-list` and other listbox components.\n\nThe default slot accepts arbitrary content. The named slots are optional\nsemantic hints for the common media + label + description layout. The\n`actions` slot hosts per-row controls; in `lm-list` grid mode they render\ninside the row's gridcell surface. Selection state is managed by the parent\ncomponent.",
     "attributes": [
       {
         "name": "selected",
@@ -18164,7 +18164,7 @@ export const components: ComponentDoc[] = [
     "tagName": "lm-tree-item",
     "name": "LmTreeItem",
     "summary": "Tree node with expansion and selection.",
-    "description": "A node inside `lm-tree`.\n\nNested `lm-tree-item` elements go in the default slot. Use `has-children` for\nlazy nodes that have no children loaded yet. The `actions` slot hosts per-row\ncontrols outside the semantic treeitem subtree.",
+    "description": "A node inside `lm-tree`.\n\nNested `lm-tree-item` elements go in the default slot. Use `has-children` for\nlazy nodes that have no children loaded yet. The `actions` slot hosts per-row\ncontrols inside the treeitem row surface so they remain accessible.",
     "attributes": [
       {
         "name": "expanded",

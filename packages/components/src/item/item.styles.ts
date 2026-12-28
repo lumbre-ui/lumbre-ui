@@ -4,8 +4,9 @@ import { css } from 'lit';
  * Shared row styles for selectable items.
  *
  * Components add their own tokens on top; the row contract is media + label +
- * description with selected, active and disabled states. Row actions live in a
- * sibling slot outside the semantic option/treeitem surface.
+ * description with selected, active and disabled states. Row actions use the
+ * opt-in actions slot and stay inside the owning row surface when grid mode is
+ * active.
  */
 export const itemRowStyles = css`
   :host {

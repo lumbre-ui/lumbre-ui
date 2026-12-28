@@ -102,7 +102,8 @@ Events:
 Edit events bubble from the item and are controlled: update `item.label` or the
 item's label slot in your commit handler.
 
-Parts: `scroll` (themed scroll container) and `base` (listbox/list wrapper).
+Parts: `scroll` (themed scroll container) and `base` (listbox/list/grid
+wrapper).
 
 ### `lm-option`
 
@@ -118,9 +119,12 @@ selection state is managed by the parent.
 
 Slots: default, `media`, `label`, `description`, `actions`.
 
-The `actions` slot is opt-in and renders sibling to the semantic option surface,
-so real buttons or menus inside it are outside the `role="option"` subtree.
-Give every repeated action button a contextual accessible name.
+The `actions` slot is opt-in. In a standalone option or a plain `lm-select`
+list it renders sibling to the semantic option surface, outside the
+`role="option"` subtree; in `lm-list` grid mode (enabled by `editable` or row
+actions) the semantic surface becomes a `gridcell` that contains the label,
+inline editor and actions so all controls remain accessible. Give every repeated
+action button a contextual accessible name.
 
 Parts: `base`, `item`, `media`, `content`, `actions`, `editor`.
 
@@ -135,17 +139,25 @@ Parts: `base`, `item`, `media`, `content`, `actions`, `editor`.
 
 ## Accessibility
 
-- Selectable lists use `role="listbox"` and items expose `role="option"` on the
-  semantic surface; plain lists use `role="list"` and `role="listitem"`.
+- Selectable lists without row actions or inline editing use `role="listbox"`
+  with `role="option"` on each item's semantic surface; plain lists use
+  `role="list"` and `role="listitem"`.
+- When `editable` is enabled, inline editing starts programmatically, or any
+  item exposes row actions, the list switches to `role="grid"`: each option host
+  becomes a `role="row"`, its base surface becomes a `role="gridcell"`
+  containing the label, inline editor and actions, and selection state stays on
+  that cell. This keeps interactive controls outside the restricted
+  `listbox`/`option` ownership rules while remaining keyboard and screen-reader
+  accessible.
 - The selected or first enabled item owns the tab stop.
 - Arrow keys, Home and End move focus; Enter and Space select.
 - Typing a printable character jumps to the next item whose label starts with
   that text. Repeating the same character cycles through matching items and
   the buffer clears after 500 ms. Typeahead moves focus without changing the
   selection.
-- Row actions live outside the option subtree and remain reachable by keyboard;
-  activating them or pressing keys inside them does not select or navigate the
-  list.
+- Row actions and the inline editor are exposed inside the row's `gridcell` and
+  remain reachable by keyboard; activating actions or pressing keys inside them
+  does not select or navigate the list.
 - When `editable` is set, F2 starts editing the focused item. Enter commits,
   Escape cancels, IME composition is respected and focus returns to the row
   without changing selection or the active item.

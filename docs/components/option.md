@@ -40,7 +40,8 @@ Arbitrary content is also valid:
 </lm-option>
 ```
 
-Row actions live outside the option's semantic subtree:
+Row actions can be placed in the opt-in `actions` slot (in `lm-list` grid mode
+they are exposed inside the row's gridcell):
 
 ```html
 <lm-option value="report" label="Quarterly report">

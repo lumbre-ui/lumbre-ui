@@ -8,7 +8,7 @@ import { treeItemStyles } from './tree.styles.js';
  *
  * Nested `lm-tree-item` elements go in the default slot. Use `has-children` for
  * lazy nodes that have no children loaded yet. The `actions` slot hosts per-row
- * controls outside the semantic treeitem subtree.
+ * controls inside the treeitem row surface so they remain accessible.
  *
  * @summary Tree node with expansion and selection.
  *
