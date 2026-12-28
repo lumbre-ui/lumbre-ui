@@ -344,4 +344,55 @@ describe('SSR smoke test', () => {
 
     expect(() => collectResultSync(render(html`<lm-input label="Name"></lm-input>`))).not.toThrow();
   });
+
+  it('renders virtual list and tree windows deterministically on the server', () => {
+    const list = html`<lm-list
+      virtual
+      row-height="32"
+      overscan="2"
+      selection-mode="single"
+      label="Files"
+      >${Array.from(
+        { length: 20 },
+        (_, index) =>
+          html`<lm-option value="i${index}" label="File ${index}">File ${index}</lm-option>`,
+      )}</lm-list
+    >`;
+    const tree = html`<lm-tree
+      virtual
+      row-height="32"
+      overscan="2"
+      label="Project"
+      ><lm-tree-item value="src" label="src" expanded
+        ><lm-tree-item value="index" label="index.ts"></lm-tree-item></lm-tree-item
+      >${Array.from(
+        { length: 20 },
+        (_, index) =>
+          html`<lm-tree-item value="f${index}" label="File ${index}"></lm-tree-item>`,
+      )}</lm-tree
+    >`;
+
+    resetIdCounter();
+    const firstList = collectResultSync(render(list));
+    resetIdCounter();
+    const secondList = collectResultSync(render(list));
+    expect(secondList).toBe(firstList);
+    expect(firstList).toContain('virtual');
+    expect(firstList).toContain('row-height="32"');
+    expect(firstList).toContain('overscan="2"');
+    expect(firstList).toContain('--lm-row-height: 32px');
+    expect(firstList).toContain('File 19');
+    expect(firstList).not.toContain('undefined');
+
+    resetIdCounter();
+    const firstTree = collectResultSync(render(tree));
+    resetIdCounter();
+    const secondTree = collectResultSync(render(tree));
+    expect(secondTree).toBe(firstTree);
+    expect(firstTree).toContain('virtual');
+    expect(firstTree).toContain('--lm-row-height: 32px');
+    expect(firstTree).toContain('index.ts');
+    expect(firstTree).toContain('File 19');
+    expect(firstTree).not.toContain('undefined');
+  });
 });

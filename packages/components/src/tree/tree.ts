@@ -4,6 +4,7 @@ import {
   LumbreElement,
   reconcileKeyedChildren,
   resolveActiveKey,
+  VirtualWindowWatcher,
   type KeyedChild,
   type ReconcileResult,
 } from '@lumbre-ui/core';
@@ -11,6 +12,12 @@ import { msg } from '@lumbre-ui/core/i18n';
 import { treeStyles } from './tree.styles.js';
 import type { LmTreeItem } from './tree-item.js';
 import './tree-item.js';
+import {
+  normalizeOverscan,
+  normalizeRowHeight,
+  reconcileVirtualItems,
+  virtualWindowSize,
+} from '../item/virtual.js';
 
 export type TreeSelectionMode = 'none' | 'single' | 'multiple';
 
@@ -48,18 +55,30 @@ interface TreeEntry {
   parent: LmTreeItem | null;
 }
 
+interface VirtualTreeNode {
+  item: LmTreeItem;
+  parent: VirtualTreeNode | null;
+  children: VirtualTreeNode[];
+}
+
+const DEFAULT_ROW_HEIGHT = 32;
+const DEFAULT_OVERSCAN = 4;
+
 /**
  * A hierarchical tree of `lm-tree-item` elements with roving focus, selection,
- * lazy expansion, row actions, inline editing, per-row drop targets and keyed
- * child reconciliation.
+ * lazy expansion, row actions, inline editing, per-row drop targets, keyed
+ * child reconciliation and an opt-in virtual window for large trees.
  *
  * Expanding an item with `has-children` and no loaded children emits
- * `lm-expand`; the host can then append child items. Drop targets stay
+ * `lm-expand`; the host can then reconcile child items. Drop targets stay
  * declarative: while a drag is over a row it receives `data-drop-target` and
  * `data-drop-position` (`before`, `after` or `inside`), and dropping emits a
- * cancelable `lm-drop` event without mutating the tree.
+ * cancelable `lm-drop` event without mutating the tree. With `virtual`, only
+ * the visible window plus overscan stays mounted and rows expose `aria-setsize`
+ * and `aria-posinset` while keyboard, expansion, editing, actions and drops
+ * keep working across the whole tree.
  *
- * @summary Accessible tree with keyboard navigation, row drop targets and keyed updates.
+ * @summary Accessible tree with keyboard navigation, row actions and opt-in virtualization.
  *
  * @customElement lm-tree
  *
@@ -84,6 +103,9 @@ export class LmTree extends LumbreElement {
     label: { type: String },
     editable: { type: Boolean, reflect: true },
     dropTargets: { attribute: 'drop-targets', type: Boolean, reflect: true },
+    virtual: { type: Boolean, reflect: true },
+    rowHeight: { attribute: 'row-height', type: Number, reflect: true },
+    overscan: { type: Number, reflect: true },
   };
 
   /** Selection behavior. */
@@ -96,12 +118,27 @@ export class LmTree extends LumbreElement {
   declare editable: boolean;
   /** Enables per-row drop targets and keyboard drop requests. */
   declare dropTargets: boolean;
+  /** Enables the bounded virtual window for large trees. */
+  declare virtual: boolean;
+  /** Fixed row height in pixels when `virtual` is enabled. */
+  declare rowHeight: number;
+  /** Rows kept above and below the viewport when `virtual` is enabled. */
+  declare overscan: number;
 
   private activeValue = '';
   private announcement = '';
   private observer: MutationObserver | null = null;
   private dropTarget: LmTreeItem | null = null;
   private dragDepth = 0;
+  private virtualRoots: VirtualTreeNode[] | null = null;
+  private virtualNodeByItem = new Map<LmTreeItem, VirtualTreeNode>();
+  private virtualFlatItems: LmTreeItem[] = [];
+  private virtualVisibleCache: TreeEntry[] | null = null;
+  private renderedVirtualItems = new Set<LmTreeItem>();
+  private virtualViewportHeight = 0;
+  private observedVirtualViewport: HTMLElement | null = null;
+  private virtualResizeObserver: ResizeObserver | null = null;
+  private readonly virtualWindow = this.createVirtualWindow();
 
   constructor() {
     super();
@@ -110,6 +147,40 @@ export class LmTree extends LumbreElement {
     this.label = '';
     this.editable = false;
     this.dropTargets = false;
+    this.virtual = false;
+    this.rowHeight = DEFAULT_ROW_HEIGHT;
+    this.overscan = DEFAULT_OVERSCAN;
+  }
+
+  private createVirtualWindow(): VirtualWindowWatcher {
+    return new VirtualWindowWatcher({
+      count: () => (this.virtual && this.virtualRoots ? this.visibleEntries().length : 0),
+      rowHeight: () => this.resolvedRowHeight,
+      windowSize: () =>
+        virtualWindowSize(
+          this.virtualViewportHeight,
+          this.resolvedRowHeight,
+          this.resolvedOverscan,
+        ),
+      overscan: () => this.resolvedOverscan,
+      scrollElement: () => this.virtualScrollElement,
+      onChange: () => {
+        if (this.virtual) this.requestUpdate();
+      },
+    });
+  }
+
+  private get resolvedRowHeight(): number {
+    return normalizeRowHeight(this.rowHeight, DEFAULT_ROW_HEIGHT);
+  }
+
+  private get resolvedOverscan(): number {
+    return normalizeOverscan(this.overscan);
+  }
+
+  private get virtualScrollElement(): HTMLElement | null {
+    if (typeof window === 'undefined' || !this.virtual || !this.isConnected) return null;
+    return this;
   }
 
   /** Selected values, in DOM order. */
@@ -211,30 +282,15 @@ export class LmTree extends LumbreElement {
     items: readonly KeyedChild<LmTreeItem>[],
     parent: LmTreeItem | null = null,
   ): ReconcileResult<LmTreeItem> {
+    const virtualMode = Boolean(this.virtual && this.virtualRoots);
+    if (virtualMode) return this.reconcileVirtual(items, parent);
     if (parent && !this.contains(parent)) {
       return { elements: [], created: [], reused: [], removed: [] };
     }
     const scroll = { top: this.scrollTop, left: this.scrollLeft };
     const activeKey = this.activeValue;
     const hadFocus = this.containsComposed(this.deepActiveElement());
-    const descriptors: KeyedChild<LmTreeItem>[] = items.map((item) => {
-      const ensure = (node: LmTreeItem): LmTreeItem => {
-        node.value = item.key;
-        return node;
-      };
-      const descriptor: KeyedChild<LmTreeItem> = { key: item.key, update: item.update };
-      const create = item.create;
-      if (item.element) descriptor.element = ensure(item.element);
-      else if (create) descriptor.create = () => ensure(create());
-      else {
-        descriptor.create = () => {
-          const node = document.createElement('lm-tree-item') as LmTreeItem;
-          node.value = item.key;
-          return node;
-        };
-      }
-      return descriptor;
-    });
+    const descriptors = this.describeChildren(items);
     const result = reconcileKeyedChildren<LmTreeItem>(parent ?? this, descriptors, {
       keyOf: (node) => node.value,
     });
@@ -256,6 +312,314 @@ export class LmTree extends LumbreElement {
     return result;
   }
 
+  private describeChildren(
+    items: readonly KeyedChild<LmTreeItem>[],
+  ): KeyedChild<LmTreeItem>[] {
+    return items.map((item) => {
+      const ensure = (node: LmTreeItem): LmTreeItem => {
+        node.value = item.key;
+        return node;
+      };
+      const descriptor: KeyedChild<LmTreeItem> = { key: item.key, update: item.update };
+      const create = item.create;
+      if (item.element) descriptor.element = ensure(item.element);
+      else if (create) descriptor.create = () => ensure(create());
+      else {
+        descriptor.create = () => {
+          const node = document.createElement('lm-tree-item') as LmTreeItem;
+          node.value = item.key;
+          return node;
+        };
+      }
+      return descriptor;
+    });
+  }
+
+  private reconcileVirtual(
+    items: readonly KeyedChild<LmTreeItem>[],
+    parent: LmTreeItem | null,
+  ): ReconcileResult<LmTreeItem> {
+    const parentNode = parent ? this.virtualNodeByItem.get(parent) : null;
+    if (parent && !parentNode) {
+      return { elements: [], created: [], reused: [], removed: [] };
+    }
+    const scroll = { top: this.scrollTop, left: this.scrollLeft };
+    const activeKey = this.activeValue;
+    const hadFocus = this.containsComposed(this.deepActiveElement());
+    const existingNodes = parentNode ? parentNode.children : (this.virtualRoots ?? []);
+    const existingNodesByItem = new Map<LmTreeItem, VirtualTreeNode>(
+      existingNodes.map((node): [LmTreeItem, VirtualTreeNode] => [node.item, node]),
+    );
+    const result = reconcileVirtualItems<LmTreeItem>(
+      existingNodes.map((node) => node.item),
+      this.describeChildren(items),
+      {
+        keyOf: (node) => node.value,
+        create: (key) => {
+          const node = document.createElement('lm-tree-item') as LmTreeItem;
+          node.value = key;
+          return node;
+        },
+      },
+    );
+    const requested = new Set(result.elements);
+    for (const node of existingNodes) {
+      if (!requested.has(node.item)) this.removeVirtualNode(node);
+    }
+    const nextNodes = result.elements.map((element) => {
+      const direct = existingNodesByItem.get(element);
+      if (direct) {
+        direct.parent = parentNode;
+        return direct;
+      }
+      const existing = this.virtualNodeByItem.get(element);
+      if (existing) {
+        if (existing.parent) {
+          existing.parent.children = existing.parent.children.filter((node) => node !== existing);
+        }
+        existing.parent = parentNode;
+        return existing;
+      }
+      return this.adoptVirtualNode(element, parentNode);
+    });
+    if (parentNode) parentNode.children = nextNodes;
+    else this.virtualRoots = nextNodes;
+    this.invalidateVirtualVisible();
+    this.rebuildVirtualIndex();
+    this.applyVirtualTreeAttributes();
+    this.activeValue = activeKey;
+    this.requestUpdate();
+    this.syncItems();
+    if (this.selectionMode === 'single' && this.value && !this.itemByValue(this.value)) {
+      this.value = '';
+    }
+    if (hadFocus) {
+      const active = this.itemByValue(this.activeValue);
+      if (active && this.renderedVirtualItems.has(active)) {
+        active.focus({ preventScroll: true });
+      } else {
+        const fallback = this.visibleEntries().find(
+          (entry) => this.renderedVirtualItems.has(entry.item) && !entry.item.disabled,
+        )?.item;
+        fallback?.focus({ preventScroll: true });
+      }
+    }
+    this.scrollTop = scroll.top;
+    this.scrollLeft = scroll.left;
+    return result;
+  }
+
+  private adoptVirtualNode(
+    item: LmTreeItem,
+    parent: VirtualTreeNode | null,
+  ): VirtualTreeNode {
+    const node: VirtualTreeNode = { item, parent, children: [] };
+    const nested = [...(item.children ?? [])].filter(
+      (child): child is LmTreeItem => child.localName === 'lm-tree-item',
+    );
+    for (const child of nested) child.remove();
+    node.children = nested.map((child) => this.adoptVirtualNode(child, node));
+    return node;
+  }
+
+  private removeVirtualNode(node: VirtualTreeNode): void {
+    for (const child of node.children) this.removeVirtualNode(child);
+    node.item.removeAttribute('data-lm-virtual');
+    node.item.removeAttribute('data-lm-virtual-children');
+    node.item.style.removeProperty('--lm-row-height');
+    node.item.style.removeProperty('--lm-tree-depth');
+    node.item.remove();
+  }
+
+  private rebuildVirtualIndex(): void {
+    this.virtualNodeByItem.clear();
+    const flat: LmTreeItem[] = [];
+    const walk = (nodes: readonly VirtualTreeNode[]): void => {
+      for (const node of nodes) {
+        this.virtualNodeByItem.set(node.item, node);
+        flat.push(node.item);
+        walk(node.children);
+      }
+    };
+    walk(this.virtualRoots ?? []);
+    this.virtualFlatItems = flat;
+  }
+
+  private invalidateVirtualVisible(): void {
+    this.virtualVisibleCache = null;
+  }
+
+  protected override willUpdate(changed: PropertyValues<this>): void {
+    super.willUpdate(changed);
+    if (typeof document === 'undefined') return;
+    if (this.virtual && !this.virtualRoots) this.captureVirtual();
+    else if (!this.virtual && this.virtualRoots) this.restoreVirtual();
+    else if (this.virtual && (changed.has('rowHeight') || changed.has('overscan'))) {
+      this.applyVirtualTreeAttributes();
+    }
+    if (changed.has('virtual')) this.virtualWindow.refresh();
+  }
+
+  private captureVirtual(): void {
+    const rootItems = [...(this.children ?? [])].filter(
+      (child): child is LmTreeItem => child.localName === 'lm-tree-item',
+    );
+    for (const item of rootItems) item.remove();
+    const adopt = (item: LmTreeItem, parent: VirtualTreeNode | null): VirtualTreeNode => {
+      const nested = [...(item.children ?? [])].filter(
+        (child): child is LmTreeItem => child.localName === 'lm-tree-item',
+      );
+      for (const child of nested) child.remove();
+      const node: VirtualTreeNode = { item, parent, children: [] };
+      node.children = nested.map((child) => adopt(child, node));
+      return node;
+    };
+    this.virtualRoots = rootItems.map((item) => adopt(item, null));
+    this.invalidateVirtualVisible();
+    this.rebuildVirtualIndex();
+    this.applyVirtualTreeAttributes();
+    this.virtualWindow.alignTo(0);
+    this.virtualWindow.refresh();
+  }
+
+  private restoreVirtual(): void {
+    this.clearDropTarget();
+    const roots = this.virtualRoots ?? [];
+    for (const item of this.virtualFlatItems) {
+      if (item.parentElement === this) item.remove();
+      item.removeAttribute('data-lm-virtual');
+      item.removeAttribute('data-lm-virtual-children');
+      item.style.removeProperty('--lm-row-height');
+      item.style.removeProperty('--lm-tree-depth');
+      item.requestUpdate();
+    }
+    const build = (node: VirtualTreeNode): void => {
+      for (const child of node.children) build(child);
+      for (const child of node.children) node.item.append(child.item);
+    };
+    for (const root of roots) {
+      build(root);
+      this.append(root.item);
+    }
+    this.virtualRoots = null;
+    this.virtualNodeByItem.clear();
+    this.virtualFlatItems = [];
+    this.invalidateVirtualVisible();
+    this.renderedVirtualItems = new Set();
+    this.virtualViewportHeight = 0;
+    this.syncVirtualObserver(null);
+    this.virtualWindow.refresh();
+  }
+
+  private applyVirtualTreeAttributes(): void {
+    for (const item of this.virtualFlatItems) {
+      const node = this.virtualNodeByItem.get(item);
+      item.setAttribute('data-lm-virtual', '');
+      item.style.setProperty('--lm-row-height', `${this.resolvedRowHeight}px`);
+      const hasChildren = Boolean(node && node.children.length > 0);
+      const hadChildren = item.hasAttribute('data-lm-virtual-children');
+      if (hasChildren) item.setAttribute('data-lm-virtual-children', '');
+      else item.removeAttribute('data-lm-virtual-children');
+      if (hasChildren !== hadChildren) item.requestUpdate();
+    }
+  }
+
+  private visibleVirtualEntries(): TreeEntry[] {
+    if (this.virtualVisibleCache) return this.virtualVisibleCache;
+    const entries: TreeEntry[] = [];
+    const walk = (
+      nodes: readonly VirtualTreeNode[],
+      depth: number,
+      parent: LmTreeItem | null,
+    ): void => {
+      for (const node of nodes) {
+        entries.push({ item: node.item, depth, parent });
+        if (node.item.expanded) walk(node.children, depth + 1, node.item);
+      }
+    };
+    walk(this.virtualRoots ?? [], 1, null);
+    this.virtualVisibleCache = entries;
+    return entries;
+  }
+
+  private syncVirtualDom(): void {
+    if (!this.virtual || !this.virtualRoots) return;
+    const entries = this.visibleEntries();
+    const start = this.virtualWindow.startIndex;
+    const end = this.virtualWindow.endIndex;
+    const desired = entries.slice(start, end);
+    const desiredSet = new Set(desired.map((entry) => entry.item));
+    for (const item of this.virtualFlatItems) {
+      if (item.parentElement === this && !desiredSet.has(item)) item.remove();
+    }
+    let anchor: Element | null = null;
+    for (let index = desired.length - 1; index >= 0; index -= 1) {
+      const entry = desired[index]!;
+      const item = entry.item;
+      const depth = String(entry.depth - 1);
+      if (item.style.getPropertyValue('--lm-tree-depth') !== depth) {
+        item.style.setProperty('--lm-tree-depth', depth);
+      }
+      if (item.parentElement !== this || item.nextElementSibling !== anchor) {
+        this.insertBefore(item, anchor);
+      }
+      anchor = item;
+    }
+    this.renderedVirtualItems = desiredSet;
+    if (this.dropTarget && !desiredSet.has(this.dropTarget)) this.clearDropTarget();
+    this.observer?.takeRecords();
+  }
+
+  private revealVirtualIndex(index: number): boolean {
+    if (!this.virtual || !this.virtualRoots || index < 0) return false;
+    const entries = this.visibleEntries();
+    const entryIndex = index;
+    if (entryIndex < 0 || entryIndex >= entries.length) return false;
+    const windowChanged = entryIndex < this.virtualWindow.startIndex || entryIndex >= this.virtualWindow.endIndex;
+    if (windowChanged) this.virtualWindow.alignTo(entryIndex);
+    const rowHeight = this.resolvedRowHeight;
+    if (this.clientHeight > 0) {
+      const top = entryIndex * rowHeight;
+      if (top < this.scrollTop) this.scrollTop = top;
+      else if (top + rowHeight > this.scrollTop + this.clientHeight) {
+        this.scrollTop = top + rowHeight - this.clientHeight;
+      }
+    } else if (windowChanged) {
+      this.virtualWindow.scrollToIndex(entryIndex);
+    }
+    return windowChanged;
+  }
+
+  private syncVirtualObserver(target: HTMLElement | null): void {
+    if (typeof ResizeObserver === 'undefined') return;
+    if (this.observedVirtualViewport === target) return;
+    if (this.observedVirtualViewport) {
+      this.virtualResizeObserver?.unobserve(this.observedVirtualViewport);
+    }
+    this.observedVirtualViewport = target;
+    if (!target) return;
+    if (!this.virtualResizeObserver) {
+      this.virtualResizeObserver = new ResizeObserver(() => {
+        this.measureVirtualViewport();
+      });
+    }
+    this.virtualResizeObserver.observe(target);
+  }
+
+  private measureVirtualViewport(): void {
+    if (!this.virtual) {
+      this.syncVirtualObserver(null);
+      return;
+    }
+    this.syncVirtualObserver(this);
+    const measured = this.clientHeight || this.getBoundingClientRect?.().height || 0;
+    const next = Math.max(0, Math.round(measured));
+    if (next !== this.virtualViewportHeight) {
+      this.virtualViewportHeight = next;
+      this.requestUpdate();
+    }
+  }
+
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('click', this.handleClick);
@@ -266,13 +630,20 @@ export class LmTree extends LumbreElement {
     this.addEventListener('dragleave', this.handleDragLeave);
     this.addEventListener('drop', this.handleDrop);
     if (typeof MutationObserver !== 'undefined') {
-      this.observer = new MutationObserver(() => this.requestUpdate());
+      this.observer = new MutationObserver(() => {
+        if (this.virtual) this.invalidateVirtualVisible();
+        this.requestUpdate();
+      });
       this.observer.observe(this, {
         childList: true,
         subtree: true,
         attributes: true,
         attributeFilter: ['expanded', 'disabled', 'selected', 'has-children'],
       });
+    }
+    if (this.virtual) {
+      this.virtualWindow.refresh();
+      this.requestUpdate();
     }
   }
 
@@ -288,11 +659,21 @@ export class LmTree extends LumbreElement {
     this.removeEventListener('drop', this.handleDrop);
     this.dragDepth = 0;
     this.clearDropTarget();
+    this.syncVirtualObserver(null);
+    this.virtualResizeObserver?.disconnect();
+    this.virtualResizeObserver = null;
+    this.virtualWindow.refresh();
     super.disconnectedCallback();
   }
 
   protected override updated(changed: PropertyValues<this>): void {
     super.updated(changed);
+    if (this.virtual) {
+      this.virtualWindow.refresh();
+      this.measureVirtualViewport();
+    } else {
+      this.virtualWindow.refresh();
+    }
     this.syncItems();
     if (changed.has('dropTargets') && !this.dropTargets) this.clearDropTarget();
     if (changed.has('value') && this.selectionMode === 'single') {
@@ -302,12 +683,21 @@ export class LmTree extends LumbreElement {
   }
 
   protected render() {
+    const virtual = Boolean(this.virtual);
+    const rowHeight = this.resolvedRowHeight;
+    const count = virtual && this.virtualRoots ? this.visibleEntries().length : 0;
+    const start = virtual ? this.virtualWindow.startIndex : 0;
+    const end = virtual ? this.virtualWindow.endIndex : 0;
+    const virtualStyle = virtual
+      ? `--lm-row-height: ${rowHeight}px; padding-block-start: ${start * rowHeight}px; padding-block-end: ${Math.max(0, count - end) * rowHeight}px;`
+      : undefined;
     return html`<div
         part="base"
         class="base"
         role="tree"
         aria-label=${this.label || msg('Tree', { id: 'tree.label' })}
         aria-multiselectable=${this.selectionMode === 'multiple' ? 'true' : undefined}
+        style=${virtualStyle}
       >
         <slot @slotchange=${this.handleSlotChange}></slot>
       </div>
@@ -405,6 +795,10 @@ export class LmTree extends LumbreElement {
     if (!item || !detail?.expanded) return;
     if (item.hasChildren && !this.hasLoadedChildren(item)) {
       this.emit('lm-expand', { item, value: item.value });
+    }
+    if (this.virtualRoots) {
+      this.invalidateVirtualVisible();
+      this.requestUpdate();
     }
     this.syncItems();
   };
@@ -513,14 +907,28 @@ export class LmTree extends LumbreElement {
     if (expanded && item.hasChildren && !this.hasLoadedChildren(item)) {
       this.emit('lm-expand', { item, value: item.value });
     }
+    if (this.virtualRoots) {
+      this.invalidateVirtualVisible();
+      this.requestUpdate();
+    }
     this.syncItems();
   }
 
   private hasLoadedChildren(item: LmTreeItem): boolean {
+    if (this.virtualRoots) {
+      return (this.virtualNodeByItem.get(item)?.children.length ?? 0) > 0;
+    }
     return [...item.children].some((child) => child.localName === 'lm-tree-item');
   }
 
   private firstEnabledChildItem(item: LmTreeItem): LmTreeItem | null {
+    if (this.virtualRoots) {
+      return (
+        this.virtualNodeByItem
+          .get(item)
+          ?.children.find((child) => !child.item.disabled)?.item ?? null
+      );
+    }
     return (
       [...item.children].find(
         (child): child is LmTreeItem =>
@@ -530,6 +938,9 @@ export class LmTree extends LumbreElement {
   }
 
   private parentOf(item: LmTreeItem): LmTreeItem | undefined {
+    if (this.virtualRoots) {
+      return this.virtualNodeByItem.get(item)?.parent?.item;
+    }
     let parent = item.parentElement;
     while (parent) {
       if (parent.localName === 'lm-tree-item') return parent as LmTreeItem;
@@ -550,6 +961,7 @@ export class LmTree extends LumbreElement {
   }
 
   private items(): LmTreeItem[] {
+    if (this.virtualRoots) return [...this.virtualFlatItems];
     return [...this.querySelectorAll<LmTreeItem>('lm-tree-item')];
   }
 
@@ -558,6 +970,7 @@ export class LmTree extends LumbreElement {
   }
 
   private visibleEntries(): TreeEntry[] {
+    if (this.virtualRoots) return this.visibleVirtualEntries();
     const entries: TreeEntry[] = [];
     const walk = (parent: LmTreeItem | LmTree, depth: number, parentItem: LmTreeItem | null) => {
       for (const child of [...parent.children]) {
@@ -572,6 +985,7 @@ export class LmTree extends LumbreElement {
   }
 
   private syncItems(): void {
+    if (this.virtual && this.virtualRoots) this.syncVirtualDom();
     const selectable = this.selectionMode !== 'none';
     const entries = this.visibleEntries();
     const enabled = entries.filter((entry) => !entry.item.disabled).map((entry) => entry.item);
@@ -582,15 +996,43 @@ export class LmTree extends LumbreElement {
       selected ? [selected] : [],
     );
 
-    for (const entry of entries) {
+    const virtualMode = Boolean(this.virtual && this.virtualRoots);
+    let tabStop = this.activeValue;
+    let renderedEntries: Array<{ entry: TreeEntry; index: number }> = entries.map(
+      (entry, index) => ({ entry, index }),
+    );
+    if (virtualMode) {
+      const rendered = this.renderedVirtualItems;
+      const activeEntry = entries.find(
+        (entry) => entry.item.value === this.activeValue && !entry.item.disabled,
+      );
+      if (!activeEntry || !rendered.has(activeEntry.item)) {
+        const fallback = entries.find(
+          (entry) => rendered.has(entry.item) && !entry.item.disabled,
+        );
+        tabStop = fallback?.item.value ?? '';
+      }
+      const start = this.virtualWindow.startIndex;
+      const end = this.virtualWindow.endIndex;
+      renderedEntries = [];
+      for (let index = start; index < end; index += 1) {
+        const entry = entries[index];
+        if (entry) renderedEntries.push({ entry, index });
+      }
+    }
+
+    const total = entries.length;
+    for (const { entry, index } of renderedEntries) {
       const { item, depth } = entry;
       item.syncSemantics({
         role: 'treeitem',
-        tabindex: item.value === this.activeValue && !item.disabled ? '0' : '-1',
+        tabindex: item.value === tabStop && !item.disabled ? '0' : '-1',
         'aria-level': String(depth),
         'aria-expanded': item.hasNestedItems ? (item.expanded ? 'true' : 'false') : null,
         'aria-selected': selectable ? (item.selected ? 'true' : 'false') : null,
         'aria-disabled': item.disabled ? 'true' : null,
+        'aria-posinset': virtualMode ? String(index + 1) : null,
+        'aria-setsize': virtualMode ? String(total) : null,
       });
     }
   }
@@ -599,6 +1041,15 @@ export class LmTree extends LumbreElement {
     const item = this.itemByValue(value);
     if (!item) return;
     this.activeValue = value;
+    if (this.virtual && this.virtualRoots) {
+      const entries = this.visibleEntries();
+      const index = entries.findIndex((entry) => entry.item === item);
+      const windowChanged = this.revealVirtualIndex(index);
+      if (windowChanged) this.requestUpdate();
+      this.syncItems();
+      item.focus({ preventScroll: true });
+      return;
+    }
     item.focus();
     this.syncItems();
   }

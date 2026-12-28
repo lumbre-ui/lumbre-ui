@@ -9173,8 +9173,8 @@ export const components: ComponentDoc[] = [
   {
     "tagName": "lm-list",
     "name": "LmList",
-    "summary": "Selectable list with keyboard navigation, row drop targets and keyed updates.",
-    "description": "A vertical list of `lm-option` elements with optional selection, roving\nfocus, row actions, inline editing, per-row drop targets and keyed child\nreconciliation.\n\nDrop targets stay declarative: while a drag is over a row it receives\n`data-drop-target` and `data-drop-position` (`before`, `after` or `inside`),\nand dropping emits a cancelable `lm-drop` event without mutating the list.",
+    "summary": "Selectable list with keyboard navigation, row actions and opt-in virtualization.",
+    "description": "A vertical list of `lm-option` elements with optional selection, roving\nfocus, row actions, inline editing, per-row drop targets, keyed child\nreconciliation and an opt-in virtual window for large collections.\n\nDrop targets stay declarative: while a drag is over a row it receives\n`data-drop-target` and `data-drop-position` (`before`, `after` or `inside`),\nand dropping emits a cancelable `lm-drop` event without mutating the list.\nWith `virtual`, only the visible window plus overscan stays mounted and rows\nexpose `aria-setsize` and `aria-posinset` while keyboard, typeahead, editing,\nactions and drops keep working across the whole collection.",
     "attributes": [
       {
         "name": "drop-targets",
@@ -9195,6 +9195,18 @@ export const components: ComponentDoc[] = [
         "description": "Accessible name for the list."
       },
       {
+        "name": "overscan",
+        "type": "number",
+        "default": "4",
+        "description": "Rows kept above and below the viewport when `virtual` is enabled."
+      },
+      {
+        "name": "row-height",
+        "type": "number",
+        "default": "36",
+        "description": "Fixed row height in pixels when `virtual` is enabled."
+      },
+      {
         "name": "selection-mode",
         "type": "ListSelectionMode",
         "default": "'none'",
@@ -9205,6 +9217,12 @@ export const components: ComponentDoc[] = [
         "type": "string",
         "default": "''",
         "description": "Selected value in single-selection mode."
+      },
+      {
+        "name": "virtual",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables the bounded virtual window for large collections."
       }
     ],
     "properties": [
@@ -9233,6 +9251,18 @@ export const components: ComponentDoc[] = [
         "description": "Accessible name for the list."
       },
       {
+        "name": "overscan",
+        "type": "number",
+        "default": "4",
+        "description": "Rows kept above and below the viewport when `virtual` is enabled."
+      },
+      {
+        "name": "rowHeight",
+        "type": "number",
+        "default": "36",
+        "description": "Fixed row height in pixels when `virtual` is enabled."
+      },
+      {
         "name": "selectedValues",
         "type": "string[]",
         "default": "",
@@ -9249,6 +9279,12 @@ export const components: ComponentDoc[] = [
         "type": "string",
         "default": "''",
         "description": "Selected value in single-selection mode."
+      },
+      {
+        "name": "virtual",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables the bounded virtual window for large collections."
       }
     ],
     "events": [
@@ -18068,8 +18104,8 @@ export const components: ComponentDoc[] = [
   {
     "tagName": "lm-tree",
     "name": "LmTree",
-    "summary": "Accessible tree with keyboard navigation, row drop targets and keyed updates.",
-    "description": "A hierarchical tree of `lm-tree-item` elements with roving focus, selection,\nlazy expansion, row actions, inline editing, per-row drop targets and keyed\nchild reconciliation.\n\nExpanding an item with `has-children` and no loaded children emits\n`lm-expand`; the host can then append child items. Drop targets stay\ndeclarative: while a drag is over a row it receives `data-drop-target` and\n`data-drop-position` (`before`, `after` or `inside`), and dropping emits a\ncancelable `lm-drop` event without mutating the tree.",
+    "summary": "Accessible tree with keyboard navigation, row actions and opt-in virtualization.",
+    "description": "A hierarchical tree of `lm-tree-item` elements with roving focus, selection,\nlazy expansion, row actions, inline editing, per-row drop targets, keyed\nchild reconciliation and an opt-in virtual window for large trees.\n\nExpanding an item with `has-children` and no loaded children emits\n`lm-expand`; the host can then reconcile child items. Drop targets stay\ndeclarative: while a drag is over a row it receives `data-drop-target` and\n`data-drop-position` (`before`, `after` or `inside`), and dropping emits a\ncancelable `lm-drop` event without mutating the tree. With `virtual`, only\nthe visible window plus overscan stays mounted and rows expose `aria-setsize`\nand `aria-posinset` while keyboard, expansion, editing, actions and drops\nkeep working across the whole tree.",
     "attributes": [
       {
         "name": "drop-targets",
@@ -18090,6 +18126,18 @@ export const components: ComponentDoc[] = [
         "description": "Accessible name for the tree."
       },
       {
+        "name": "overscan",
+        "type": "number",
+        "default": "4",
+        "description": "Rows kept above and below the viewport when `virtual` is enabled."
+      },
+      {
+        "name": "row-height",
+        "type": "number",
+        "default": "32",
+        "description": "Fixed row height in pixels when `virtual` is enabled."
+      },
+      {
         "name": "selection-mode",
         "type": "TreeSelectionMode",
         "default": "'single'",
@@ -18100,6 +18148,12 @@ export const components: ComponentDoc[] = [
         "type": "string",
         "default": "''",
         "description": "Selected value in single-selection mode."
+      },
+      {
+        "name": "virtual",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables the bounded virtual window for large trees."
       }
     ],
     "properties": [
@@ -18128,6 +18182,18 @@ export const components: ComponentDoc[] = [
         "description": "Accessible name for the tree."
       },
       {
+        "name": "overscan",
+        "type": "number",
+        "default": "4",
+        "description": "Rows kept above and below the viewport when `virtual` is enabled."
+      },
+      {
+        "name": "rowHeight",
+        "type": "number",
+        "default": "32",
+        "description": "Fixed row height in pixels when `virtual` is enabled."
+      },
+      {
         "name": "selectedValues",
         "type": "string[]",
         "default": "",
@@ -18144,6 +18210,12 @@ export const components: ComponentDoc[] = [
         "type": "string",
         "default": "''",
         "description": "Selected value in single-selection mode."
+      },
+      {
+        "name": "virtual",
+        "type": "boolean",
+        "default": "false",
+        "description": "Enables the bounded virtual window for large trees."
       }
     ],
     "events": [

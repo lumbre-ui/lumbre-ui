@@ -81,4 +81,31 @@ describe('VirtualWindowWatcher', () => {
     scroll.dispatchEvent(new Event('scroll'));
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it('supports a dynamic window size and configurable overscan', () => {
+    const scroll = createScroll();
+    let size = 10;
+    const onChange = vi.fn();
+    const controller = new VirtualWindowWatcher({
+      count: () => 1000,
+      rowHeight: () => 20,
+      windowSize: () => size,
+      overscan: () => 2,
+      scrollElement: () => scroll,
+      onChange,
+    });
+
+    expect(controller.size).toBe(10);
+    expect(controller.overscanRows).toBe(2);
+    expect(controller.endIndex).toBe(10);
+
+    scroll.scrollTop = 50 * 20;
+    scroll.dispatchEvent(new Event('scroll'));
+    expect(controller.startIndex).toBe(48);
+    expect(controller.endIndex).toBe(58);
+
+    size = 15;
+    expect(controller.endIndex).toBe(63);
+    controller.destroy();
+  });
 });

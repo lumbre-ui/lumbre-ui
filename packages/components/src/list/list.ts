@@ -5,6 +5,7 @@ import {
   LumbreElement,
   reconcileKeyedChildren,
   resolveActiveKey,
+  VirtualWindowWatcher,
   type KeyedChild,
   type ReconcileResult,
 } from '@lumbre-ui/core';
@@ -13,6 +14,12 @@ import '../scrollbar/scrollbar.js';
 import { listStyles } from './list.styles.js';
 import type { LmOption } from '../option/option.js';
 import '../option/option.js';
+import {
+  normalizeOverscan,
+  normalizeRowHeight,
+  reconcileVirtualItems,
+  virtualWindowSize,
+} from '../item/virtual.js';
 
 export type ListSelectionMode = 'none' | 'single' | 'multiple';
 
@@ -50,6 +57,17 @@ interface ScrollState {
   left: number;
 }
 
+interface ListItemRecord {
+  element: LmOption;
+  value: string;
+  label: string;
+  disabled: boolean;
+  selected: boolean;
+}
+
+const DEFAULT_ROW_HEIGHT = 36;
+const DEFAULT_OVERSCAN = 4;
+
 function searchText(text: string): string {
   return text
     .normalize('NFD')
@@ -59,14 +77,17 @@ function searchText(text: string): string {
 
 /**
  * A vertical list of `lm-option` elements with optional selection, roving
- * focus, row actions, inline editing, per-row drop targets and keyed child
- * reconciliation.
+ * focus, row actions, inline editing, per-row drop targets, keyed child
+ * reconciliation and an opt-in virtual window for large collections.
  *
  * Drop targets stay declarative: while a drag is over a row it receives
  * `data-drop-target` and `data-drop-position` (`before`, `after` or `inside`),
  * and dropping emits a cancelable `lm-drop` event without mutating the list.
+ * With `virtual`, only the visible window plus overscan stays mounted and rows
+ * expose `aria-setsize` and `aria-posinset` while keyboard, typeahead, editing,
+ * actions and drops keep working across the whole collection.
  *
- * @summary Selectable list with keyboard navigation, row drop targets and keyed updates.
+ * @summary Selectable list with keyboard navigation, row actions and opt-in virtualization.
  *
  * @customElement lm-list
  *
@@ -91,6 +112,9 @@ export class LmList extends LumbreElement {
     label: { type: String },
     editable: { type: Boolean, reflect: true },
     dropTargets: { attribute: 'drop-targets', type: Boolean, reflect: true },
+    virtual: { type: Boolean, reflect: true },
+    rowHeight: { attribute: 'row-height', type: Number, reflect: true },
+    overscan: { type: Number, reflect: true },
   };
 
   /** Selection behavior. */
@@ -103,6 +127,12 @@ export class LmList extends LumbreElement {
   declare editable: boolean;
   /** Enables per-row drop targets and keyboard drop requests. */
   declare dropTargets: boolean;
+  /** Enables the bounded virtual window for large collections. */
+  declare virtual: boolean;
+  /** Fixed row height in pixels when `virtual` is enabled. */
+  declare rowHeight: number;
+  /** Rows kept above and below the viewport when `virtual` is enabled. */
+  declare overscan: number;
 
   private readonly collection = new ItemCollectionController(this);
   private typeahead = '';
@@ -113,6 +143,12 @@ export class LmList extends LumbreElement {
   private lastGrid = false;
   private dropTarget: LmOption | null = null;
   private dragDepth = 0;
+  private virtualItems: LmOption[] | null = null;
+  private renderedVirtualItems = new Set<LmOption>();
+  private virtualViewportHeight = 0;
+  private observedVirtualViewport: HTMLElement | null = null;
+  private virtualResizeObserver: ResizeObserver | null = null;
+  private readonly virtualWindow = this.createVirtualWindow();
 
   constructor() {
     super();
@@ -121,23 +157,104 @@ export class LmList extends LumbreElement {
     this.label = '';
     this.editable = false;
     this.dropTargets = false;
+    this.virtual = false;
+    this.rowHeight = DEFAULT_ROW_HEIGHT;
+    this.overscan = DEFAULT_OVERSCAN;
+  }
+
+  private createVirtualWindow(): VirtualWindowWatcher {
+    return new VirtualWindowWatcher({
+      count: () => (this.virtual && this.virtualItems ? this.virtualItems.length : 0),
+      rowHeight: () => this.resolvedRowHeight,
+      windowSize: () =>
+        virtualWindowSize(
+          this.virtualViewportHeight,
+          this.resolvedRowHeight,
+          this.resolvedOverscan,
+        ),
+      overscan: () => this.resolvedOverscan,
+      scrollElement: () => this.virtualScrollViewport,
+      onChange: () => {
+        if (this.virtual) this.requestUpdate();
+      },
+    });
+  }
+
+  private get resolvedRowHeight(): number {
+    return normalizeRowHeight(this.rowHeight, DEFAULT_ROW_HEIGHT);
+  }
+
+  private get resolvedOverscan(): number {
+    return normalizeOverscan(this.overscan);
+  }
+
+  private get virtualScrollViewport(): HTMLElement | null {
+    if (
+      typeof window === 'undefined' ||
+      !this.virtual ||
+      !this.isConnected ||
+      !this.renderRoot
+    ) {
+      return null;
+    }
+    const scrollbar = this.renderRoot.querySelector('lm-scrollbar');
+    return scrollbar?.shadowRoot?.querySelector<HTMLElement>('[part~="viewport"]') ?? null;
   }
 
   /** Selected values, in DOM order. */
   get selectedValues(): string[] {
-    return this.collection.items.filter((item) => item.selected).map((item) => item.value);
+    return this.itemRecords()
+      .filter((item) => item.selected)
+      .map((item) => item.value);
   }
 
   /** Value of the item currently being edited, or `null`. */
   get editingValue(): string | null {
-    return (
-      this.collection.items.find((item) => (item.element as LmOption).editing)?.value ?? null
-    );
+    return this.itemRecords().find((item) => item.element.editing)?.value ?? null;
+  }
+
+  private itemRecords(): ListItemRecord[] {
+    if (this.virtual && this.virtualItems) {
+      return this.virtualItems.map((element) => ({
+        element,
+        value: element.value,
+        label: element.label || element.text || element.value,
+        disabled: element.disabled === true,
+        selected: element.selected === true,
+      }));
+    }
+    return this.collection.items.map((item) => ({
+      element: item.element as LmOption,
+      value: item.value,
+      label: item.label,
+      disabled: item.disabled,
+      selected: item.selected,
+    }));
+  }
+
+  private recordByValue(value: string): ListItemRecord | undefined {
+    return this.itemRecords().find((item) => item.value === value);
+  }
+
+  private enabledRecords(): ListItemRecord[] {
+    return this.itemRecords().filter((item) => !item.disabled);
+  }
+
+  private nextEnabledRecord(value: string, direction: 1 | -1): ListItemRecord | undefined {
+    const items = this.itemRecords();
+    if (items.length === 0) return undefined;
+    const index = items.findIndex((item) => item.value === value);
+    const start = index >= 0 ? index : direction === 1 ? -1 : 0;
+    for (let step = 1; step <= items.length; step += 1) {
+      const candidate = items[(start + direction * step + items.length) % items.length];
+      if (candidate && !candidate.disabled) return candidate;
+    }
+    return undefined;
   }
 
   /** Selects or deselects an item by value. */
   select(value: string, selected = true, emit = true): void {
-    const items = this.collection.items;
+    const items = this.itemRecords();
     const target = items.find((item) => item.value === value);
     if (!target || target.disabled) return;
 
@@ -158,13 +275,13 @@ export class LmList extends LumbreElement {
 
   /** Starts inline editing for the item with the given value. */
   startEdit(value: string): boolean {
-    const item = this.collection.findByValue(value);
-    const element = item?.element as LmOption | undefined;
+    const item = this.recordByValue(value);
+    const element = item?.element;
     if (!item || item.disabled || !element) return false;
 
     const editing = this.editingValue;
     if (editing && editing !== value) {
-      (this.collection.findByValue(editing)?.element as LmOption | undefined)?.cancelEdit();
+      this.recordByValue(editing)?.element.cancelEdit();
     }
 
     if (!this.editable && !this.forceGrid) {
@@ -181,7 +298,7 @@ export class LmList extends LumbreElement {
   commitEdit(label?: string): boolean {
     const editing = this.editingValue;
     if (!editing) return false;
-    const element = this.collection.findByValue(editing)?.element as LmOption | undefined;
+    const element = this.recordByValue(editing)?.element;
     return element?.commitEdit(label) ?? false;
   }
 
@@ -189,7 +306,7 @@ export class LmList extends LumbreElement {
   cancelEdit(): boolean {
     const editing = this.editingValue;
     if (!editing) return false;
-    const element = this.collection.findByValue(editing)?.element as LmOption | undefined;
+    const element = this.recordByValue(editing)?.element;
     return element?.cancelEdit() ?? false;
   }
 
@@ -207,11 +324,11 @@ export class LmList extends LumbreElement {
     options: ListDropRequestOptions = {},
   ): boolean {
     if (!this.dropTargets) return false;
-    const item = this.collection.findByValue(value);
+    const item = this.recordByValue(value);
     if (!item || item.disabled) return false;
     const source = options.source ?? 'api';
     const detail: ListDropDetail = {
-      item: item.element as LmOption,
+      item: item.element,
       value: item.value,
       position,
       source,
@@ -252,24 +369,182 @@ export class LmList extends LumbreElement {
       }
       return descriptor;
     });
-    const result = reconcileKeyedChildren<LmOption>(this, descriptors, {
-      keyOf: (option) => option.value,
-    });
+    const result =
+      this.virtual && this.virtualItems
+        ? reconcileVirtualItems<LmOption>(this.virtualItems, descriptors, {
+            keyOf: (option) => option.value,
+            create: (key) => {
+              const option = document.createElement('lm-option') as LmOption;
+              option.value = key;
+              return option;
+            },
+          })
+        : reconcileKeyedChildren<LmOption>(this, descriptors, {
+            keyOf: (option) => option.value,
+          });
+    if (this.virtual && this.virtualItems) {
+      this.virtualItems = result.elements;
+      this.applyVirtualRowAttributes();
+    }
     this.activeValue = activeKey;
+    if (this.virtual && this.virtualItems) this.requestUpdate();
     this.syncItems();
-    if (this.selectionMode === 'single' && this.value && !this.collection.findByValue(this.value)) {
+    if (this.selectionMode === 'single' && this.value && !this.recordByValue(this.value)) {
       this.value = '';
     }
     if (hadFocus) {
-      const active = this.collection.findByValue(this.activeValue);
-      active?.element.focus({ preventScroll: true });
+      const active = this.recordByValue(this.activeValue);
+      if (active && (!this.virtual || active.element.parentElement === this)) {
+        active.element.focus({ preventScroll: true });
+      } else if (this.virtual && this.virtualItems) {
+        const fallback = this.virtualItems.find(
+          (element) => this.renderedVirtualItems.has(element) && !element.disabled,
+        );
+        fallback?.focus({ preventScroll: true });
+      }
     }
     this.restoreScroll(scroll);
     return result;
   }
 
+  protected override willUpdate(changed: PropertyValues<this>): void {
+    super.willUpdate(changed);
+    if (typeof document === 'undefined') return;
+    if (this.virtual && !this.virtualItems) this.captureVirtual();
+    else if (!this.virtual && this.virtualItems) this.restoreVirtual();
+    else if (this.virtual && (changed.has('rowHeight') || changed.has('overscan'))) {
+      this.applyVirtualRowAttributes();
+    }
+    if (changed.has('virtual')) this.virtualWindow.refresh();
+  }
+
+  private captureVirtual(): void {
+    const items = [...(this.children ?? [])].filter(
+      (child): child is LmOption => child.localName === 'lm-option',
+    );
+    for (const item of items) item.remove();
+    this.virtualItems = items;
+    this.renderedVirtualItems = new Set();
+    this.applyVirtualRowAttributes();
+    this.virtualWindow.alignTo(0);
+    this.virtualWindow.refresh();
+  }
+
+  private restoreVirtual(): void {
+    this.clearDropTarget();
+    const items = this.virtualItems ?? [];
+    for (const item of items) {
+      if (item.parentElement === this) item.remove();
+      item.removeAttribute('data-lm-virtual');
+      item.style.removeProperty('--lm-row-height');
+    }
+    for (const item of items) this.append(item);
+    this.virtualItems = null;
+    this.renderedVirtualItems = new Set();
+    this.virtualViewportHeight = 0;
+    this.syncVirtualObserver(null);
+    this.virtualWindow.refresh();
+  }
+
+  private applyVirtualRowAttributes(): void {
+    if (!this.virtualItems) return;
+    for (const item of this.virtualItems) {
+      item.setAttribute('data-lm-virtual', '');
+      item.style.setProperty('--lm-row-height', `${this.resolvedRowHeight}px`);
+    }
+  }
+
+  private syncVirtualDom(): void {
+    if (!this.virtual || !this.virtualItems) return;
+    const items = this.virtualItems;
+    const start = this.virtualWindow.startIndex;
+    const end = this.virtualWindow.endIndex;
+    const desired = items.slice(start, end);
+    const desiredSet = new Set(desired);
+    for (const item of items) {
+      if (item.parentElement === this && !desiredSet.has(item)) item.remove();
+    }
+    let anchor: Element | null = null;
+    for (let index = desired.length - 1; index >= 0; index -= 1) {
+      const item = desired[index]!;
+      if (item.parentElement !== this || item.nextElementSibling !== anchor) {
+        this.insertBefore(item, anchor);
+      }
+      anchor = item;
+    }
+    this.renderedVirtualItems = desiredSet;
+    if (this.dropTarget && !desiredSet.has(this.dropTarget)) this.clearDropTarget();
+  }
+
+  private revealVirtualIndex(index: number): boolean {
+    if (!this.virtual || !this.virtualItems || index < 0) return false;
+    const windowChanged = index < this.virtualWindow.startIndex || index >= this.virtualWindow.endIndex;
+    if (windowChanged) this.virtualWindow.alignTo(index);
+    const viewport = this.virtualScrollViewport;
+    const rowHeight = this.resolvedRowHeight;
+    if (viewport && viewport.clientHeight > 0) {
+      const top = index * rowHeight;
+      if (top < viewport.scrollTop) viewport.scrollTop = top;
+      else if (top + rowHeight > viewport.scrollTop + viewport.clientHeight) {
+        viewport.scrollTop = top + rowHeight - viewport.clientHeight;
+      }
+    } else if (windowChanged) {
+      this.virtualWindow.scrollToIndex(index);
+    }
+    return windowChanged;
+  }
+
+  private syncVirtualObserver(target: HTMLElement | null): void {
+    if (typeof ResizeObserver === 'undefined') return;
+    if (this.observedVirtualViewport === target) return;
+    if (this.observedVirtualViewport) {
+      this.virtualResizeObserver?.unobserve(this.observedVirtualViewport);
+    }
+    this.observedVirtualViewport = target;
+    if (!target) return;
+    if (!this.virtualResizeObserver) {
+      this.virtualResizeObserver = new ResizeObserver(() => {
+        this.measureVirtualViewport();
+      });
+    }
+    this.virtualResizeObserver.observe(target);
+  }
+
+  private refreshVirtualScroll(): void {
+    this.virtualWindow.refresh();
+    const scrollbar = this.renderRoot?.querySelector('lm-scrollbar') as
+      | (HTMLElement & { updateComplete?: Promise<unknown> })
+      | null;
+    if (!scrollbar?.updateComplete) return;
+    void scrollbar.updateComplete.then(() => {
+      if (!this.isConnected || !this.virtual) return;
+      this.virtualWindow.refresh();
+      this.measureVirtualViewport();
+    });
+  }
+
+  private measureVirtualViewport(): void {
+    if (!this.virtual) {
+      this.syncVirtualObserver(null);
+      return;
+    }
+    const viewport = this.virtualScrollViewport;
+    this.syncVirtualObserver(viewport ?? this);
+    const measured = viewport
+      ? viewport.clientHeight || viewport.getBoundingClientRect?.().height || 0
+      : 0;
+    const fallback = measured > 0 ? measured : this.clientHeight || 0;
+    const next = Math.max(0, Math.round(fallback));
+    if (next !== this.virtualViewportHeight) {
+      this.virtualViewportHeight = next;
+      this.requestUpdate();
+    }
+  }
+
   protected override updated(changed: PropertyValues<this>): void {
     super.updated(changed);
+    this.refreshVirtualScroll();
+    if (this.virtual) this.measureVirtualViewport();
     this.syncItems();
     if (changed.has('dropTargets') && !this.dropTargets) this.clearDropTarget();
     if (
@@ -285,6 +560,16 @@ export class LmList extends LumbreElement {
   protected render() {
     const selectable = this.selectionMode !== 'none';
     const grid = this.usesGrid();
+    const virtual = Boolean(this.virtual);
+    const rowHeight = this.resolvedRowHeight;
+    const virtualCount = virtual && this.virtualItems ? this.virtualItems.length : 0;
+    const virtualStart = virtual ? this.virtualWindow.startIndex : 0;
+    const virtualEnd = virtual ? this.virtualWindow.endIndex : 0;
+    const virtualStyle = virtual
+      ? `--lm-row-height: ${rowHeight}px; padding-block-start: ${
+          virtualStart * rowHeight
+        }px; padding-block-end: ${Math.max(0, virtualCount - virtualEnd) * rowHeight}px;`
+      : undefined;
     return html`<lm-scrollbar part="scroll" class="scroll" .focusable=${false}>
         <div
           part="base"
@@ -292,6 +577,7 @@ export class LmList extends LumbreElement {
           role=${grid ? 'grid' : selectable ? 'listbox' : 'list'}
           aria-label=${this.label || msg('List', { id: 'list.label' })}
           aria-multiselectable=${this.selectionMode === 'multiple' ? 'true' : undefined}
+          style=${virtualStyle}
         >
           <slot @slotchange=${this.handleSlotChange}></slot>
         </div>
@@ -309,6 +595,10 @@ export class LmList extends LumbreElement {
     this.addEventListener('dragover', this.handleDragOver);
     this.addEventListener('dragleave', this.handleDragLeave);
     this.addEventListener('drop', this.handleDrop);
+    if (this.virtual) {
+      this.virtualWindow.refresh();
+      this.requestUpdate();
+    }
   }
 
   override disconnectedCallback(): void {
@@ -322,6 +612,10 @@ export class LmList extends LumbreElement {
     this.clearDropTarget();
     window.clearTimeout(this.typeaheadTimer);
     this.typeaheadTimer = undefined;
+    this.syncVirtualObserver(null);
+    this.virtualResizeObserver?.disconnect();
+    this.virtualResizeObserver = null;
+    this.virtualWindow.refresh();
     super.disconnectedCallback();
   }
 
@@ -381,7 +675,8 @@ export class LmList extends LumbreElement {
       this.dropTarget.removeAttribute('data-drop-target');
       this.dropTarget.removeAttribute('data-drop-position');
     }
-    for (const child of this.children) {
+    const candidates: Element[] = this.virtual && this.virtualItems ? this.virtualItems : [...this.children];
+    for (const child of candidates) {
       if (!(child instanceof HTMLElement)) continue;
       if (!child.hasAttribute('data-drop-target')) continue;
       child.removeAttribute('data-drop-target');
@@ -443,9 +738,8 @@ export class LmList extends LumbreElement {
     }
 
     if (event.key === 'Home' || event.key === 'End') {
-      const first = this.collection.firstEnabled();
-      const last = this.collection.lastEnabled();
-      const target = event.key === 'Home' ? first : last;
+      const enabled = this.enabledRecords();
+      const target = event.key === 'Home' ? enabled[0] : enabled[enabled.length - 1];
       if (!target) return;
       event.preventDefault();
       this.focusItem(target.value);
@@ -454,7 +748,7 @@ export class LmList extends LumbreElement {
     }
 
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      const next = this.collection.nextEnabled(item.value, event.key === 'ArrowDown' ? 1 : -1);
+      const next = this.nextEnabledRecord(item.value, event.key === 'ArrowDown' ? 1 : -1);
       if (next) {
         event.preventDefault();
         this.focusItem(next.value);
@@ -497,7 +791,7 @@ export class LmList extends LumbreElement {
       this.typeahead = '';
     }, 500);
 
-    const items = this.collection.items;
+    const items = this.itemRecords();
     const currentIndex = items.findIndex((item) => item.element === current);
     const start = currentIndex >= 0 ? currentIndex + 1 : 0;
 
@@ -509,7 +803,7 @@ export class LmList extends LumbreElement {
         searchText(candidate.label).startsWith(this.typeahead)
       ) {
         this.focusItem(candidate.value);
-        (candidate.element as LmOption).scrollIntoView?.({ block: 'nearest' });
+        candidate.element.scrollIntoView?.({ block: 'nearest' });
         return;
       }
     }
@@ -530,7 +824,9 @@ export class LmList extends LumbreElement {
 
   private usesGrid(): boolean {
     if (this.editable || this.forceGrid) return true;
-    for (const child of this.children ?? []) {
+    const items: Element[] =
+      this.virtual && this.virtualItems ? this.virtualItems : [...(this.children ?? [])];
+    for (const child of items) {
       if (child.localName !== 'lm-option') continue;
       const item = child as LmOption;
       if (item.editing || item.hasAttribute('has-actions')) return true;
@@ -542,13 +838,14 @@ export class LmList extends LumbreElement {
   }
 
   private syncItems(): void {
+    if (this.virtual && this.virtualItems) this.syncVirtualDom();
     const selectable = this.selectionMode !== 'none';
     const grid = this.usesGrid();
     if (grid !== this.lastGrid) {
       this.lastGrid = grid;
       this.requestUpdate();
     }
-    const items = this.collection.items;
+    const items = this.itemRecords();
     const enabled = items.filter((item) => !item.disabled);
     const selected = enabled.find((item) => item.selected)?.value ?? '';
     this.activeValue = resolveActiveKey(
@@ -557,24 +854,67 @@ export class LmList extends LumbreElement {
       selected ? [selected] : [],
     );
 
-    for (const item of items) {
-      const element = item.element as LmOption;
+    const virtualMode = Boolean(this.virtual && this.virtualItems);
+    let tabStop = this.activeValue;
+    let renderedRecords: Array<{ record: ListItemRecord; index: number }> = items.map(
+      (record, index) => ({ record, index }),
+    );
+    if (virtualMode) {
+      const rendered = this.renderedVirtualItems;
+      const activeRendered = rendered.has(
+        items.find((record) => record.value === this.activeValue)?.element as LmOption,
+      );
+      if (!activeRendered) {
+        const fallback = this.virtualItems?.find(
+          (element) => rendered.has(element) && !element.disabled,
+        );
+        tabStop = fallback?.value ?? '';
+      }
+      const start = this.virtualWindow.startIndex;
+      const end = this.virtualWindow.endIndex;
+      renderedRecords = [];
+      for (let index = start; index < end; index += 1) {
+        const record = items[index];
+        if (record) renderedRecords.push({ record, index });
+      }
+    }
+
+    const total = items.length;
+    for (const { record, index } of renderedRecords) {
+      const element = record.element;
       if (grid) element.setAttribute('role', 'row');
       else if (element.getAttribute('role') === 'row') element.removeAttribute('role');
+      if (virtualMode && grid) {
+        element.setAttribute('aria-posinset', String(index + 1));
+        element.setAttribute('aria-setsize', String(total));
+      } else {
+        element.removeAttribute('aria-posinset');
+        element.removeAttribute('aria-setsize');
+      }
       element.setGridMode(grid);
       element.syncSemantics({
         role: grid ? 'gridcell' : selectable ? 'option' : 'listitem',
-        tabindex: item.value === this.activeValue && !item.disabled ? '0' : '-1',
-        'aria-selected': selectable ? (item.selected ? 'true' : 'false') : null,
-        'aria-disabled': item.disabled ? 'true' : null,
+        tabindex: record.value === tabStop && !record.disabled ? '0' : '-1',
+        'aria-selected': selectable ? (record.selected ? 'true' : 'false') : null,
+        'aria-disabled': record.disabled ? 'true' : null,
+        'aria-posinset': virtualMode && !grid ? String(index + 1) : null,
+        'aria-setsize': virtualMode && !grid ? String(total) : null,
       });
     }
   }
 
   private focusItem(value: string): void {
-    const item = this.collection.findByValue(value);
+    const item = this.recordByValue(value);
     if (!item) return;
     this.activeValue = value;
+    if (this.virtual && this.virtualItems) {
+      const index = this.virtualItems.indexOf(item.element);
+      const windowChanged = this.revealVirtualIndex(index);
+      if (windowChanged) this.requestUpdate();
+      this.syncItems();
+      item.element.focus({ preventScroll: true });
+      return;
+    }
     item.element.focus();
     this.syncItems();
   }

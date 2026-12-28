@@ -4,7 +4,8 @@ Status: **experimental**.
 
 `<lm-tree>` is a hierarchical list of `<lm-tree-item>` nodes with roving focus,
 single or multiple selection, lazy expansion, row actions, inline editing,
-per-row drop targets and keyed child reconciliation.
+per-row drop targets, keyed child reconciliation and an opt-in virtual window
+for large trees.
 
 ## Installation
 
@@ -109,6 +110,58 @@ users request `before` with `Alt+ArrowUp`, `after` with `Alt+ArrowDown` and
 `requestDrop(value, position, { source: 'menu' })`. Keyboard and menu requests
 announce their target and position in a polite live region.
 
+Virtualized project tree:
+
+```html
+<lm-tree
+  id="large-project"
+  virtual
+  row-height="32"
+  overscan="4"
+  selection-mode="single"
+  editable
+  drop-targets
+  label="Project files"
+  style="max-block-size: 24rem; overflow: auto"
+>
+  <!-- reconcile the root and each expanded folder; only visible rows mount -->
+</lm-tree>
+```
+
+```ts
+const project = document.querySelector('#large-project');
+project.reconcile(
+  projectFiles.map((file) => ({
+    key: file.path,
+    update: (node) => {
+      node.label = file.name;
+      node.hasChildren = file.isDirectory && !file.loaded;
+      node.expanded = file.expanded ?? false;
+    },
+  })),
+);
+
+project.addEventListener('lm-expand', async (event) => {
+  const { item } = event.detail;
+  const children = await loadChildren(item.value);
+  project.reconcile(
+    children.map((child) => ({ key: child.path, update: (node) => (node.label = child.name) })),
+    item,
+  );
+});
+```
+
+With `virtual`, only the visible window plus `overscan` rows is mounted. The
+tree keeps the full logical hierarchy in memory, flattens only the mounted
+window into light DOM rows, applies depth indentation through logical padding
+and updates `aria-level`, `aria-expanded`, `aria-setsize` and `aria-posinset`.
+Expanding or collapsing a node rebuilds the window, keyboard navigation and
+focus scroll the window to the active node, and `reconcile(items, parent?)`
+works for detached folders as well as the root. Use `reconcile` rather than
+appending children directly when virtualized, including in `lm-expand`
+handlers. Actions, inline editing and drop targets work on mounted rows. See
+the [file explorer and project tree recipe](../recipes/file-explorer.md).
+
 Reconcile nodes by value, at the root or under a specific parent, without
 rebuilding the DOM:
 
@@ -144,6 +197,9 @@ exported from `@lumbre-ui/core`.
 | `label`          | `label`         | `string`                     | `""`     | Accessible name                |
 | `editable`       | `editable`      | `boolean`                    | `false`  | Enables inline editing with F2  |
 | `drop-targets`   | `dropTargets`   | `boolean`                    | `false`  | Enables per-row drop targets    |
+| `virtual`        | `virtual`       | `boolean`                    | `false`  | Mounts only the visible row window |
+| `row-height`     | `rowHeight`     | `number` (px)                | `32`     | Fixed row height when virtual   |
+| `overscan`       | `overscan`      | `number`                     | `4`      | Rows mounted above and below window |
 
 Methods and properties: `select(value, selected?)`, `selectedValues`,
 `startEdit(value)`, `commitEdit(label?)`, `cancelEdit()`, `editingValue`,
@@ -221,6 +277,13 @@ label slot in your handler.
   by value without rebuilding DOM, preserving selection, expansion, active
   focus and scroll, with deterministic fallback when the active node is
   removed.
+- With `virtual`, only the mounted window is present in light DOM as flat row
+  elements; depth is rendered through logical padding and every mounted row
+  carries `aria-level`, `aria-expanded`, `aria-setsize` and `aria-posinset`.
+  Arrow keys, Home/End, expand/collapse, focus and scroll continue to operate
+  on the full logical tree, and mounted actions, inline editing and drop
+  targets behave as in the non-virtual tree. Use `reconcile` for structural
+  changes, including lazy children from `lm-expand`, while virtualized.
 
 ## Accessibility
 
@@ -257,3 +320,4 @@ label slot in your handler.
 
 - [List](./list.md)
 - [Menu](./menu.md)
+- [File explorer and project tree recipe](../recipes/file-explorer.md)

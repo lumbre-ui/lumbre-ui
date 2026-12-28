@@ -29105,6 +29105,155 @@
     },
     {
       "kind": "javascript-module",
+      "path": "packages/components/src/item/virtual.ts",
+      "declarations": [
+        {
+          "kind": "function",
+          "name": "normalizeRowHeight",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "fallback",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Normalizes a configurable fixed row height."
+        },
+        {
+          "kind": "function",
+          "name": "normalizeOverscan",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "value",
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "Normalizes the number of rows kept above and below the viewport."
+        },
+        {
+          "kind": "function",
+          "name": "virtualWindowSize",
+          "return": {
+            "type": {
+              "text": "number"
+            }
+          },
+          "parameters": [
+            {
+              "name": "viewportHeight",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "rowHeight",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "overscan",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "fallbackRows",
+              "type": {
+                "text": "number"
+              },
+              "default": "8"
+            }
+          ],
+          "description": "Resolves how many rows fit in the viewport plus both overscan bands.\n\nWhen the viewport has not been measured yet (SSR, first paint or tests), a\ndeterministic eight-row fallback keeps the initial window bounded."
+        },
+        {
+          "kind": "function",
+          "name": "reconcileVirtualItems",
+          "return": {
+            "type": {
+              "text": "ReconcileResult<T>"
+            }
+          },
+          "parameters": [
+            {
+              "name": "existing",
+              "type": {
+                "text": "readonly T[]"
+              }
+            },
+            {
+              "name": "items",
+              "type": {
+                "text": "readonly KeyedChild<T>[]"
+              }
+            },
+            {
+              "name": "options",
+              "type": {
+                "text": "{ keyOf: (element: T) => string; create: (key: string) => T }"
+              }
+            }
+          ],
+          "description": "Reconciles keyed elements kept in a logical array instead of the live DOM.\n\nExisting elements keep identity and state; duplicates and obsolete keys are\nremoved, new elements are created lazily through `create`, and descriptors\nupdate in the requested order. The caller decides which returned elements\nare attached to the live window."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "normalizeRowHeight",
+          "declaration": {
+            "name": "normalizeRowHeight",
+            "module": "packages/components/src/item/virtual.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "normalizeOverscan",
+          "declaration": {
+            "name": "normalizeOverscan",
+            "module": "packages/components/src/item/virtual.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "virtualWindowSize",
+          "declaration": {
+            "name": "virtualWindowSize",
+            "module": "packages/components/src/item/virtual.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "reconcileVirtualItems",
+          "declaration": {
+            "name": "reconcileVirtualItems",
+            "module": "packages/components/src/item/virtual.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "packages/components/src/kanban/index.ts",
       "declarations": [],
       "exports": [
@@ -30780,7 +30929,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A vertical list of `lm-option` elements with optional selection, roving\nfocus, row actions, inline editing, per-row drop targets and keyed child\nreconciliation.\n\nDrop targets stay declarative: while a drag is over a row it receives\n`data-drop-target` and `data-drop-position` (`before`, `after` or `inside`),\nand dropping emits a cancelable `lm-drop` event without mutating the list.",
+          "description": "A vertical list of `lm-option` elements with optional selection, roving\nfocus, row actions, inline editing, per-row drop targets, keyed child\nreconciliation and an opt-in virtual window for large collections.\n\nDrop targets stay declarative: while a drag is over a row it receives\n`data-drop-target` and `data-drop-position` (`before`, `after` or `inside`),\nand dropping emits a cancelable `lm-drop` event without mutating the list.\nWith `virtual`, only the visible window plus overscan stays mounted and rows\nexpose `aria-setsize` and `aria-posinset` while keyboard, typeahead, editing,\nactions and drops keep working across the whole collection.",
           "name": "LmList",
           "cssParts": [
             {
@@ -31402,6 +31551,286 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "virtual",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables the bounded virtual window for large collections.",
+              "default": "false",
+              "attribute": "virtual",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "rowHeight",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "description": "Fixed row height in pixels when `virtual` is enabled.",
+              "default": "36",
+              "attribute": "row-height",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "overscan",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "description": "Rows kept above and below the viewport when `virtual` is enabled.",
+              "default": "4",
+              "attribute": "overscan",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "virtualItems",
+              "type": {
+                "text": "LmOption[] | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "renderedVirtualItems",
+              "privacy": "private",
+              "default": "new Set<LmOption>()"
+            },
+            {
+              "kind": "field",
+              "name": "virtualViewportHeight",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "0"
+            },
+            {
+              "kind": "field",
+              "name": "observedVirtualViewport",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "virtualResizeObserver",
+              "type": {
+                "text": "ResizeObserver | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "virtualWindow",
+              "privacy": "private",
+              "readonly": true,
+              "default": "this.createVirtualWindow()"
+            },
+            {
+              "kind": "field",
+              "name": "resolvedRowHeight",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "resolvedOverscan",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "virtualScrollViewport",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "createVirtualWindow",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "VirtualWindowWatcher"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "itemRecords",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ListItemRecord[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "recordByValue",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ListItemRecord | undefined"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "enabledRecords",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ListItemRecord[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "nextEnabledRecord",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ListItemRecord | undefined"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "direction",
+                  "type": {
+                    "text": "1 | -1"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "captureVirtual",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "restoreVirtual",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "applyVirtualRowAttributes",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "syncVirtualDom",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "revealVirtualIndex",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "syncVirtualObserver",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "HTMLElement | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "refreshVirtualScroll",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "measureVirtualViewport",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
             }
           ],
           "events": [
@@ -31471,6 +31900,33 @@
               "description": "Enables per-row drop targets and keyboard drop requests.",
               "default": "false",
               "fieldName": "dropTargets"
+            },
+            {
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables the bounded virtual window for large collections.",
+              "default": "false",
+              "fieldName": "virtual"
+            },
+            {
+              "name": "row-height",
+              "type": {
+                "text": "number"
+              },
+              "description": "Fixed row height in pixels when `virtual` is enabled.",
+              "default": "36",
+              "fieldName": "rowHeight"
+            },
+            {
+              "name": "overscan",
+              "type": {
+                "text": "number"
+              },
+              "description": "Rows kept above and below the viewport when `virtual` is enabled.",
+              "default": "4",
+              "fieldName": "overscan"
             }
           ],
           "superclass": {
@@ -31479,7 +31935,7 @@
           },
           "tagName": "lm-list",
           "customElement": true,
-          "summary": "Selectable list with keyboard navigation, row drop targets and keyed updates."
+          "summary": "Selectable list with keyboard navigation, row actions and opt-in virtualization."
         },
         {
           "kind": "variable",
@@ -61518,7 +61974,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A hierarchical tree of `lm-tree-item` elements with roving focus, selection,\nlazy expansion, row actions, inline editing, per-row drop targets and keyed\nchild reconciliation.\n\nExpanding an item with `has-children` and no loaded children emits\n`lm-expand`; the host can then append child items. Drop targets stay\ndeclarative: while a drag is over a row it receives `data-drop-target` and\n`data-drop-position` (`before`, `after` or `inside`), and dropping emits a\ncancelable `lm-drop` event without mutating the tree.",
+          "description": "A hierarchical tree of `lm-tree-item` elements with roving focus, selection,\nlazy expansion, row actions, inline editing, per-row drop targets, keyed\nchild reconciliation and an opt-in virtual window for large trees.\n\nExpanding an item with `has-children` and no loaded children emits\n`lm-expand`; the host can then reconcile child items. Drop targets stay\ndeclarative: while a drag is over a row it receives `data-drop-target` and\n`data-drop-position` (`before`, `after` or `inside`), and dropping emits a\ncancelable `lm-drop` event without mutating the tree. With `virtual`, only\nthe visible window plus overscan stays mounted and rows expose `aria-setsize`\nand `aria-posinset` while keyboard, expansion, editing, actions and drops\nkeep working across the whole tree.",
           "name": "LmTree",
           "cssParts": [
             {
@@ -62127,6 +62583,352 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "virtual",
+              "privacy": "public",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables the bounded virtual window for large trees.",
+              "default": "false",
+              "attribute": "virtual",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "rowHeight",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "description": "Fixed row height in pixels when `virtual` is enabled.",
+              "default": "32",
+              "attribute": "row-height",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "overscan",
+              "privacy": "public",
+              "type": {
+                "text": "number"
+              },
+              "description": "Rows kept above and below the viewport when `virtual` is enabled.",
+              "default": "4",
+              "attribute": "overscan",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "virtualRoots",
+              "type": {
+                "text": "VirtualTreeNode[] | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "virtualNodeByItem",
+              "privacy": "private",
+              "default": "new Map<LmTreeItem, VirtualTreeNode>()"
+            },
+            {
+              "kind": "field",
+              "name": "virtualFlatItems",
+              "type": {
+                "text": "LmTreeItem[]"
+              },
+              "privacy": "private",
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "virtualVisibleCache",
+              "type": {
+                "text": "TreeEntry[] | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "renderedVirtualItems",
+              "privacy": "private",
+              "default": "new Set<LmTreeItem>()"
+            },
+            {
+              "kind": "field",
+              "name": "virtualViewportHeight",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "0"
+            },
+            {
+              "kind": "field",
+              "name": "observedVirtualViewport",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "virtualResizeObserver",
+              "type": {
+                "text": "ResizeObserver | null"
+              },
+              "privacy": "private",
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "virtualWindow",
+              "privacy": "private",
+              "readonly": true,
+              "default": "this.createVirtualWindow()"
+            },
+            {
+              "kind": "field",
+              "name": "resolvedRowHeight",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "resolvedOverscan",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "virtualScrollElement",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "createVirtualWindow",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "VirtualWindowWatcher"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "describeChildren",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "KeyedChild<LmTreeItem>[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "items",
+                  "type": {
+                    "text": "readonly KeyedChild<LmTreeItem>[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "reconcileVirtual",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ReconcileResult<LmTreeItem>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "items",
+                  "type": {
+                    "text": "readonly KeyedChild<LmTreeItem>[]"
+                  }
+                },
+                {
+                  "name": "parent",
+                  "type": {
+                    "text": "LmTreeItem | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "adoptVirtualNode",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "VirtualTreeNode"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "item",
+                  "type": {
+                    "text": "LmTreeItem"
+                  }
+                },
+                {
+                  "name": "parent",
+                  "type": {
+                    "text": "VirtualTreeNode | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "removeVirtualNode",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "node",
+                  "type": {
+                    "text": "VirtualTreeNode"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "rebuildVirtualIndex",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "invalidateVirtualVisible",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "captureVirtual",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "restoreVirtual",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "applyVirtualTreeAttributes",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "visibleVirtualEntries",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "TreeEntry[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "syncVirtualDom",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "revealVirtualIndex",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "syncVirtualObserver",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "target",
+                  "type": {
+                    "text": "HTMLElement | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "measureVirtualViewport",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
             }
           ],
           "events": [
@@ -62200,6 +63002,33 @@
               "description": "Enables per-row drop targets and keyboard drop requests.",
               "default": "false",
               "fieldName": "dropTargets"
+            },
+            {
+              "name": "virtual",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Enables the bounded virtual window for large trees.",
+              "default": "false",
+              "fieldName": "virtual"
+            },
+            {
+              "name": "row-height",
+              "type": {
+                "text": "number"
+              },
+              "description": "Fixed row height in pixels when `virtual` is enabled.",
+              "default": "32",
+              "fieldName": "rowHeight"
+            },
+            {
+              "name": "overscan",
+              "type": {
+                "text": "number"
+              },
+              "description": "Rows kept above and below the viewport when `virtual` is enabled.",
+              "default": "4",
+              "fieldName": "overscan"
             }
           ],
           "superclass": {
@@ -62208,7 +63037,7 @@
           },
           "tagName": "lm-tree",
           "customElement": true,
-          "summary": "Accessible tree with keyboard navigation, row drop targets and keyed updates."
+          "summary": "Accessible tree with keyboard navigation, row actions and opt-in virtualization."
         },
         {
           "kind": "variable",

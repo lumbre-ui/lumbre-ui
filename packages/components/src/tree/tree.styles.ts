@@ -45,6 +45,29 @@ export const treeItemStyles = css`
     color: var(--lm-color-accent-text, #2a3f9e);
   }
 
+  :host([data-lm-virtual]) {
+    block-size: var(--lm-row-height);
+  }
+
+  :host([data-lm-virtual]) .base,
+  :host([data-lm-virtual]) .item {
+    block-size: 100%;
+  }
+
+  :host([data-lm-virtual]) .row {
+    box-sizing: border-box;
+    block-size: 100%;
+    min-block-size: 0;
+    padding-inline-start: calc(
+      var(--lm-space-2, 0.5rem) +
+        var(--lm-tree-depth, 0) * var(--lm-space-4, 1rem)
+    );
+  }
+
+  :host([data-lm-virtual]) .group {
+    display: none;
+  }
+
   .item:focus-visible > .row {
     outline: 2px solid var(--lm-color-focus, #4666e0);
     outline-offset: -2px;
@@ -221,8 +244,18 @@ export const treeStyles = css`
     gap: 1px;
   }
 
+  :host([virtual]) .base {
+    box-sizing: border-box;
+    gap: 0;
+  }
+
   ::slotted(lm-tree-item) {
     margin: 0;
+  }
+
+  :host([virtual]) ::slotted(lm-tree-item) {
+    flex: none;
+    block-size: var(--lm-row-height);
   }
 
   .status {

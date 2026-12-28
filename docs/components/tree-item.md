@@ -75,6 +75,9 @@ Lazy node:
   and `data-drop-position` (`before`, `after` or `inside`) while dragging, with
   before/after lines and an inside dashed outline that map to `Highlight` in
   forced-colors mode.
+- Inside a virtualized `lm-tree`, mounted nodes use the configured fixed row
+  height and logical depth indentation; the toggle, actions, editor and drop
+  indicators stay aligned in the row while off-window nodes remain unrendered.
 - `prefers-reduced-motion` removes the toggle rotation transition; forced-colors
   mode maps selected, focused and disabled states to `Highlight`,
   `HighlightText` and `GrayText`.

@@ -36,6 +36,16 @@ export const itemRowStyles = css`
     background: var(--lm-item-bg-active, var(--lm-color-surface-sunken, #eceff4));
   }
 
+  :host([data-lm-virtual]) {
+    block-size: var(--lm-row-height);
+  }
+
+  :host([data-lm-virtual]) .base {
+    box-sizing: border-box;
+    block-size: 100%;
+    min-block-size: 0;
+  }
+
   .base {
     display: flex;
     align-items: center;

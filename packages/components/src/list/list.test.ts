@@ -63,6 +63,54 @@ function semantic(item: LmOption): HTMLElement {
   return element;
 }
 
+
+function createVirtualList(
+  count = 120,
+  options: { editable?: boolean; dropTargets?: boolean; labels?: (index: number) => string } = {},
+): LmList {
+  const list = document.createElement('lm-list') as LmList;
+  list.label = 'Files';
+  list.selectionMode = 'single';
+  list.virtual = true;
+  list.rowHeight = 32;
+  list.overscan = 2;
+  list.editable = options.editable ?? false;
+  list.dropTargets = options.dropTargets ?? false;
+  list.innerHTML = Array.from({ length: count }, (_, index) => {
+    const label = options.labels?.(index) ?? `Item ${index}`;
+    const actions = options.editable
+      ? `<button slot="actions" type="button" aria-label="Rename ${label}">Rename</button>`
+      : '';
+    return `<lm-option value="i${index}" label="${label}">${label}${actions}</lm-option>`;
+  }).join('');
+  document.body.append(list);
+  return list;
+}
+
+async function settleVirtual(list: LmList): Promise<LmOption[]> {
+  await list.updateComplete;
+  const scrollbar = list.shadowRoot?.querySelector('lm-scrollbar') as
+    | (HTMLElement & { updateComplete?: Promise<unknown> })
+    | null;
+  await scrollbar?.updateComplete;
+  await Promise.resolve();
+  const rendered = [...list.children].filter(
+    (child): child is LmOption => child.localName === 'lm-option',
+  );
+  await Promise.all(rendered.map((item) => item.updateComplete));
+  await list.updateComplete;
+  return [...list.children].filter(
+    (child): child is LmOption => child.localName === 'lm-option',
+  );
+}
+
+function listViewport(list: LmList): HTMLElement {
+  const scrollbar = list.shadowRoot?.querySelector('lm-scrollbar');
+  const viewport = scrollbar?.shadowRoot?.querySelector<HTMLElement>('[part~="viewport"]');
+  if (!viewport) throw new Error('Missing list viewport');
+  return viewport;
+}
+
 afterEach(() => {
   document.body.replaceChildren();
 });
@@ -511,5 +559,165 @@ describe('lm-list', () => {
       .querySelector<LmOption>('lm-option[value="a"]')
       ?.shadowRoot?.querySelector('[data-lm-semantic]');
     expect(activeSurface?.getAttribute('tabindex')).toBe('0');
+  });
+
+  it('virtualizes large lists with configurable row height and overscan', async () => {
+    const list = createVirtualList(120);
+    let rendered = await settleVirtual(list);
+
+    expect(rendered).toHaveLength(12);
+    expect(rendered.map((item) => item.value)).toEqual(
+      Array.from({ length: 12 }, (_, index) => `i${index}`),
+    );
+    const first = rendered[0] as LmOption;
+    expect(semantic(first).getAttribute('aria-setsize')).toBe('120');
+    expect(semantic(first).getAttribute('aria-posinset')).toBe('1');
+    expect(first.hasAttribute('data-lm-virtual')).toBe(true);
+    expect(list.querySelector('lm-option[value="i50"]')).toBeNull();
+    const base = list.shadowRoot?.querySelector<HTMLElement>('[part="base"]');
+    expect(base?.getAttribute('style')).toContain('--lm-row-height: 32px');
+    expect(base?.getAttribute('style')).toContain(`padding-block-end: ${(120 - 12) * 32}px`);
+
+    const viewport = listViewport(list);
+    viewport.scrollTop = 50 * 32;
+    viewport.dispatchEvent(new Event('scroll'));
+    rendered = await settleVirtual(list);
+
+    expect(rendered[0]?.value).toBe('i48');
+    expect(semantic(rendered[0] as LmOption).getAttribute('aria-posinset')).toBe('49');
+    expect(list.querySelector('lm-option[value="i0"]')).toBeNull();
+    expect(list.querySelector('lm-option[value="i50"]')).toBe(rendered[2]);
+  });
+
+  it('navigates, selects and typeaheads across the full virtual list', async () => {
+    const list = createVirtualList(100, {
+      labels: (index) => (index === 90 ? 'Zebra 90' : `Item ${index}`),
+    });
+    let rendered = await settleVirtual(list);
+    const first = rendered[0] as LmOption;
+    first.focus();
+
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true }));
+    rendered = await settleVirtual(list);
+    const zebra = list.querySelector<LmOption>('lm-option[value="i90"]');
+    expect(zebra).not.toBeNull();
+    expect(document.activeElement).toBe(zebra);
+    expect(list.value).toBe('');
+    expect(semantic(zebra as LmOption).getAttribute('aria-posinset')).toBe('91');
+
+    (document.activeElement as LmOption).dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'End', bubbles: true }),
+    );
+    rendered = await settleVirtual(list);
+    const last = list.querySelector<LmOption>('lm-option[value="i99"]');
+    expect(last).not.toBeNull();
+    expect(document.activeElement).toBe(last);
+    expect(list.value).toBe('i99');
+    expect(semantic(last as LmOption).getAttribute('aria-setsize')).toBe('100');
+    expect(listViewport(list).scrollTop).toBeGreaterThan(0);
+
+    last?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }));
+    rendered = await settleVirtual(list);
+    expect(document.activeElement).toBe(rendered[0]);
+    expect(list.value).toBe('i0');
+  });
+
+  it('keeps actions, inline editing and drop targets working in virtual rows', async () => {
+    const list = createVirtualList(80, { editable: true, dropTargets: true });
+    await settleVirtual(list);
+    const action = list.children[0]?.querySelector<HTMLButtonElement>('button[slot="actions"]');
+    expect(action?.getAttribute('aria-label')).toBe('Rename Item 0');
+    action?.click();
+    await settleVirtual(list);
+    expect(list.value).toBe('');
+
+    expect(list.startEdit('i50')).toBe(true);
+    await settleVirtual(list);
+    expect(list.editingValue).toBe('i50');
+    const editing = list.querySelector<LmOption>('lm-option[value="i50"]');
+    expect(editing).not.toBeNull();
+    const input = editing?.shadowRoot?.querySelector<HTMLInputElement>('[part~="editor"]');
+    expect(input).not.toBeNull();
+    if (input) input.value = 'Renamed';
+    expect(list.commitEdit()).toBe(true);
+    await settleVirtual(list);
+    expect(list.editingValue).toBeNull();
+
+    const target = list.children[0] as LmOption;
+    const transfer = fakeTransfer();
+    const over = dragEvent('dragover', 0, transfer);
+    target.dispatchEvent(over);
+    expect(over.defaultPrevented).toBe(true);
+    expect(target.hasAttribute('data-drop-target')).toBe(true);
+    const drops: Array<{ value: string; position: string; source: string }> = [];
+    list.addEventListener('lm-drop', (event) => {
+      const detail = (event as CustomEvent<ListDropDetail>).detail;
+      drops.push({ value: detail.value, position: detail.position, source: detail.source });
+    });
+    const drop = dragEvent('drop', 0, transfer);
+    target.dispatchEvent(drop);
+    await settleVirtual(list);
+    expect(drop.defaultPrevented).toBe(true);
+    expect(drops).toEqual([{ value: target.value, position: 'inside', source: 'pointer' }]);
+    expect(list.requestDrop('i79', 'after', { source: 'menu' })).toBe(true);
+    expect(drops[1]).toEqual({ value: 'i79', position: 'after', source: 'menu' });
+    const current = list.children[0] as LmOption;
+    current.focus();
+    current.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'ArrowDown',
+        altKey: true,
+        bubbles: true,
+        composed: true,
+        cancelable: true,
+      }),
+    );
+    await settleVirtual(list);
+    expect(drops[2]).toEqual({
+      value: current.value,
+      position: 'after',
+      source: 'keyboard',
+    });
+  });
+
+  it('reconciles virtual rows preserving state and restores the full DOM when disabled', async () => {
+    const list = createVirtualList(100);
+    await settleVirtual(list);
+    const viewport = listViewport(list);
+    viewport.scrollTop = 48 * 32;
+    viewport.dispatchEvent(new Event('scroll'));
+    let rendered = await settleVirtual(list);
+    list.select('i50');
+    await settleVirtual(list);
+    const active = list.querySelector<LmOption>('lm-option[value="i50"]');
+    expect(active).not.toBeNull();
+    active?.focus();
+    const scrollTop = viewport.scrollTop;
+
+    const result = list.reconcile([
+      { key: 'new', update: (item) => (item.label = 'New file') },
+      ...[...Array.from({ length: 100 }, (_, index) => `i${index}`)].reverse().map((key) => ({
+        key,
+      })),
+    ]);
+    rendered = await settleVirtual(list);
+    expect(result.created).toEqual(['new']);
+    expect(result.elements).toHaveLength(101);
+    expect(result.elements[50]).toBe(active);
+    expect(list.querySelector('lm-option[value="i50"]')).toBe(active);
+    expect(active?.selected).toBe(true);
+    expect(list.value).toBe('i50');
+    expect(document.activeElement).toBe(active);
+    expect(viewport.scrollTop).toBe(scrollTop);
+    expect(list.querySelector<LmOption>('lm-option[value="i50"]')?.label).toBe('Item 50');
+
+    list.virtual = false;
+    await list.updateComplete;
+    const all = [...list.querySelectorAll<LmOption>('lm-option')];
+    expect(all).toHaveLength(101);
+    expect(all[0]?.value).toBe('new');
+    expect(all[0]?.label).toBe('New file');
+    expect(active?.hasAttribute('data-lm-virtual')).toBe(false);
+    expect(active?.parentElement).toBe(list);
   });
 });
