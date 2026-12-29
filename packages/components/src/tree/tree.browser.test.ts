@@ -84,6 +84,49 @@ function fakeTransfer(): DataTransfer {
   } as unknown as DataTransfer;
 }
 
+
+function createVirtualBrowserTree(): LmTree {
+  const main = document.createElement('main');
+  const tree = document.createElement('lm-tree') as LmTree;
+  tree.label = 'Project files';
+  tree.selectionMode = 'single';
+  tree.editable = true;
+  tree.dropTargets = true;
+  tree.virtual = true;
+  tree.rowHeight = 32;
+  tree.overscan = 2;
+  tree.style.maxBlockSize = '160px';
+  tree.style.overflow = 'auto';
+  const children = Array.from(
+    { length: 5 },
+    (_, index) =>
+      `<lm-tree-item value="src-${index}" label="src-${index}"></lm-tree-item>`,
+  ).join('');
+  const files = Array.from(
+    { length: 300 },
+    (_, index) =>
+      `<lm-tree-item value="f${index}" label="File ${index}"><button slot="actions" type="button" aria-label="Rename File ${index}">Rename</button></lm-tree-item>`,
+  ).join('');
+  tree.innerHTML = `<lm-tree-item value="src" label="src" expanded><button slot="actions" type="button" aria-label="Rename src">Rename</button>${children}</lm-tree-item>${files}`;
+  main.append(tree);
+  document.body.append(main);
+  return tree;
+}
+
+function semantic(item: LmTreeItem): HTMLElement {
+  const element = item.shadowRoot?.querySelector<HTMLElement>('[data-lm-semantic]');
+  if (!element) throw new Error('Missing semantic treeitem surface');
+  return element;
+}
+
+async function settleVirtualTreeBrowser(tree: LmTree): Promise<void> {
+  await tree.updateComplete;
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  await tree.updateComplete;
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  await tree.updateComplete;
+}
+
 afterEach(() => {
   document.body.replaceChildren();
   document.documentElement.removeAttribute('data-lm-theme');
@@ -398,5 +441,108 @@ describe('lm-tree in the browser', () => {
     expect(parent.expanded).toBe(true);
     expect(parent.querySelector('lm-tree-item[value="nested"]')).not.toBeNull();
     await expectAxeClean();
+  });
+
+  it('virtualizes a large tree across viewports, RTL, forced colors and axe', async () => {
+    const tree = createVirtualBrowserTree();
+    await settleVirtualTreeBrowser(tree);
+    expect(tree.clientHeight).toBeGreaterThan(0);
+    const initial = [...tree.querySelectorAll<LmTreeItem>('lm-tree-item')];
+    expect(initial.length).toBeGreaterThan(0);
+    expect(initial.length).toBeLessThan(20);
+    expect(initial.length).toBeLessThan(306 / 10);
+    const root = initial[0] as LmTreeItem;
+    expect(root.value).toBe('src');
+    expect(root.hasAttribute('data-lm-virtual-children')).toBe(true);
+    expect(semantic(root).getAttribute('aria-setsize')).toBe('306');
+    expect(semantic(root).getAttribute('aria-posinset')).toBe('1');
+    expect(semantic(initial[1] as LmTreeItem).getAttribute('aria-level')).toBe('2');
+    expect(initial[1]?.style.getPropertyValue('--lm-tree-depth')).toBe('1');
+    expect(tree.querySelector('lm-tree-item[value="f250"]')).toBeNull();
+
+    for (const viewportMode of ['desktop', 'tablet', 'mobile'] as const) {
+      setViewport(viewportMode);
+      await settleVirtualTreeBrowser(tree);
+      await expectAxeClean();
+    }
+
+    document.documentElement.dir = 'rtl';
+    await settleVirtualTreeBrowser(tree);
+    expect(tree.matches(':dir(rtl)')).toBe(true);
+    expect(root.matches(':dir(rtl)')).toBe(true);
+    const styles = `${treeStyles.cssText}\n${treeItemStyles.cssText}`;
+    expect(styles).toContain('forced-colors: active');
+    expect(styles).toContain('--lm-tree-depth');
+    expect(styles).toContain('Highlight');
+    await expectAxeClean();
+
+    root.focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await settleVirtualTreeBrowser(tree);
+    expect(root.expanded).toBe(false);
+    expect(semantic(root).getAttribute('aria-setsize')).toBe('301');
+    expect(tree.querySelector('lm-tree-item[value="src-0"]')).toBeNull();
+    await userEvent.keyboard('{ArrowRight}');
+    await settleVirtualTreeBrowser(tree);
+    expect(root.expanded).toBe(true);
+    expect(semantic(root).getAttribute('aria-setsize')).toBe('306');
+    expect(tree.querySelector('lm-tree-item[value="src-0"]')).not.toBeNull();
+
+    tree.scrollTop = 200 * 32;
+    tree.dispatchEvent(new Event('scroll'));
+    await settleVirtualTreeBrowser(tree);
+    const scrolled = [...tree.querySelectorAll<LmTreeItem>('lm-tree-item')];
+    expect(scrolled[0]?.value).not.toBe(root.value);
+    expect(tree.querySelector('lm-tree-item[value="src"]')).toBeNull();
+
+    const active = scrolled[0] as LmTreeItem;
+    active.focus();
+    await userEvent.keyboard('{End}');
+    await settleVirtualTreeBrowser(tree);
+    const last = tree.querySelector<LmTreeItem>('lm-tree-item[value="f299"]');
+    expect(last).not.toBeNull();
+    expect(document.activeElement).toBe(last);
+    expect(tree.scrollTop).toBeGreaterThan(200 * 32);
+
+    last?.focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await settleVirtualTreeBrowser(tree);
+    expect(last?.expanded).toBe(false);
+
+    const action = tree.querySelector<HTMLButtonElement>('button[slot="actions"]');
+    expect(action).not.toBeNull();
+    const selectedBeforeAction = tree.value;
+    action?.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(tree.value).toBe(selectedBeforeAction);
+    action?.click();
+    expect(tree.value).toBe(selectedBeforeAction);
+
+    const visible = tree.querySelector<LmTreeItem>('lm-tree-item[value="f299"]') as LmTreeItem;
+    expect(tree.startEdit(visible.value)).toBe(true);
+    await settleVirtualTreeBrowser(tree);
+    const input = visible.shadowRoot?.querySelector<HTMLInputElement>('[part~="editor"]');
+    expect(input).not.toBeNull();
+    await expectAxeClean();
+    input?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }),
+    );
+    await settleVirtualTreeBrowser(tree);
+
+    const row = visible.shadowRoot?.querySelector<HTMLElement>('[part~="row"]');
+    if (!row) throw new Error('Missing tree row');
+    const rect = row.getBoundingClientRect();
+    const transfer = fakeTransfer();
+    visible.dispatchEvent(dragEvent('dragover', rect.top + rect.height * 0.9, transfer));
+    expect(visible.getAttribute('data-drop-position')).toBe('after');
+    let dropped = '';
+    tree.addEventListener('lm-drop', (event) => {
+      dropped = (event as CustomEvent<{ value: string }>).detail.value;
+    });
+    const drop = dragEvent('drop', rect.top + rect.height * 0.9, transfer);
+    visible.dispatchEvent(drop);
+    expect(drop.defaultPrevented).toBe(true);
+    expect(dropped).toBe(visible.value);
+    expect(tree.children.length).toBeLessThan(20);
   });
 });

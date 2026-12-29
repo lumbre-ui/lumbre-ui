@@ -4,7 +4,8 @@ Status: **experimental**.
 
 `<lm-list>` is a vertical list of `<lm-option>` elements with optional single
 or multiple selection, row actions, inline editing, per-row drop targets,
-keyed child reconciliation and roving keyboard focus.
+keyed child reconciliation, roving keyboard focus and an opt-in virtual window
+for large collections.
 
 ## Installation
 
@@ -99,6 +100,47 @@ requests `before`, `Alt+ArrowDown` requests `after`, `Alt+Enter` requests
 `requestDrop(value, position, { source: 'menu' })`. Keyboard and menu requests
 are announced in a polite live region.
 
+Virtualized large list:
+
+```html
+<lm-list
+  id="large-files"
+  virtual
+  row-height="36"
+  overscan="4"
+  selection-mode="single"
+  editable
+  drop-targets
+  label="Project files"
+  style="max-block-size: 22rem"
+>
+  <!-- keep the collection in memory and reconcile it; only the visible window
+       plus overscan is mounted -->
+</lm-list>
+```
+
+```ts
+const files = document.querySelector('#large-files');
+files.reconcile(
+  filePaths.map((path) => ({
+    key: path,
+    update: (option) => {
+      option.label = path;
+      option.textContent = path.split('/').pop() ?? path;
+    },
+  })),
+);
+```
+
+With `virtual`, the list keeps the full logical collection in memory and mounts
+only the visible rows plus `overscan` rows above and below. Set a block size or
+`max-block-size` on the list so the viewport is bounded; `VirtualWindowWatcher`
+is used to calculate the window. Update the collection through `reconcile`
+while virtualized so element identity, expansion, selection, focus and scroll
+survive data changes. Actions, inline editing and drop targets work on the
+mounted rows just as in the non-virtual list. See the
+[file explorer and project tree recipe](../recipes/file-explorer.md).
+
 Reconcile children by value instead of replacing the whole DOM:
 
 ```ts
@@ -128,6 +170,9 @@ collections.
 | `label`          | `label`         | `string`                     | `""`    | Accessible list name                |
 | `editable`       | `editable`      | `boolean`                    | `false` | Enables inline editing with F2      |
 | `drop-targets`   | `dropTargets`   | `boolean`                    | `false` | Enables per-row drop targets        |
+| `virtual`        | `virtual`       | `boolean`                    | `false` | Mounts only the visible row window  |
+| `row-height`     | `rowHeight`     | `number` (px)                | `36`    | Fixed row height when virtual       |
+| `overscan`       | `overscan`      | `number`                     | `4`     | Rows mounted above and below window |
 
 Methods and properties:
 
@@ -228,6 +273,13 @@ Parts: `base`, `item`, `media`, `content`, `actions`, `editor`.
 - `reconcile` keeps existing elements, selection, active focus and scroll, and
   the active item falls back to the selected enabled item or the first enabled
   item when removed.
+- With `virtual`, only the mounted window is in the light DOM; rows expose
+  `aria-setsize` and `aria-posinset` so screen readers still announce the full
+  collection size and position, while the roving tab stop stays on a mounted
+  enabled row. Keyboard navigation, Home/End, typeahead, selection, editing,
+  actions and drop targets search the full logical collection and scroll the
+  window to the active row. The active item, focus and scroll position survive
+  `reconcile` updates; use `reconcile` for data changes in virtual mode.
 - Disabled items are skipped by keyboard navigation.
 - The default accessible name is localized (`Lista` in Spanish); item labels
   come from the application.
@@ -244,3 +296,4 @@ Parts: `base`, `item`, `media`, `content`, `actions`, `editor`.
 
 - [Option](./option.md)
 - [Menu](./menu.md)
+- [File explorer and project tree recipe](../recipes/file-explorer.md)

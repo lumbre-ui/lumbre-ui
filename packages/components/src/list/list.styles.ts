@@ -25,8 +25,18 @@ export const listStyles = css`
     padding: var(--lm-space-1, 0.25rem);
   }
 
+  :host([virtual]) .base {
+    box-sizing: border-box;
+    gap: 0;
+  }
+
   ::slotted(lm-option) {
     margin: 0;
+  }
+
+  :host([virtual]) ::slotted(lm-option) {
+    flex: none;
+    block-size: var(--lm-row-height);
   }
 
   .status {

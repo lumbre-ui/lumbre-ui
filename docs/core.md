@@ -572,7 +572,8 @@ the scroll listener and `scrollToIndex()`; the host renders only `startIndex` to
 const window = new VirtualWindowWatcher({
   count: () => items.length,
   rowHeight: () => 38,
-  windowSize: 20,
+  windowSize: () => visibleRows() + overscan() * 2,
+  overscan: () => overscan(),
   scrollElement: () => viewport,
   onChange: () => this.requestUpdate(),
 });
@@ -581,11 +582,15 @@ window.alignTo(selectedIndex);
 window.scrollToIndex(selectedIndex);
 ```
 
+- `windowSize` and `overscan` accept numbers or getters, so hosts can resize the
+  window as the viewport or row height changes.
+- `overscanRows` reports the configured scroll overscan after clamping.
 - `alignTo(index)` positions the window without notifying.
 - `scrollToIndex(index)` centers the index in the viewport.
 - `refresh()` re-reads the scroll element, which may live in another shadow root.
 - `destroy()` detaches the scroll listener.
-- Time list, timezone list and future long data views reuse it.
+- Time list, timezone list, phone input and the opt-in virtualization modes of
+  `lm-list` and `lm-tree` reuse it.
 
 ## ResizeGesture
 

@@ -24,6 +24,7 @@ The same pages are published by `apps/site` (`bun run dev`, route `/docs`), whic
 - [Component DoD checklist](./component-dod.md) — evidence matrix and manual audit checklist for every public custom element.
 - [Markdown conformance](./markdown-conformance.md) — L1 scope and the L2/L3 roadmap.
 - [Table ↔ cards recipe](./recipes/table-cards.md) — responsive switch from a table to cards.
+- [File explorer and project tree recipe](./recipes/file-explorer.md) — virtualized large list/tree with row actions, inline editing and drop targets.
 - [Scheduler editor recipe](./recipes/scheduler-editor.md) — controlled scheduler editor with pickers, overlays, host validation and discard confirmation.
 - [Roadmap detail recipe](./recipes/roadmap-detail.md) — controlled roadmap filters, actions and item detail with overlays.
 - [REPL recipe](./recipes/repl.md) — prompt, console and an injected evaluator.

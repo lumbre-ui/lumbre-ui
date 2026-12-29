@@ -109,6 +109,9 @@ focus returns to the option and IME composition is respected.
   `data-drop-target` and `data-drop-position` (`before`, `after` or `inside`)
   while dragging; built-in before/after lines and an inside dashed outline use
   semantic tokens and map to `Highlight` in forced-colors mode.
+- Inside a virtualized `lm-list`, rows use the configured fixed row height,
+  keep actions, editing and drop indicators aligned, and expose the collection
+  position through `aria-setsize`/`aria-posinset` on the option surface.
 - Media and content use logical flex order, mirroring in RTL, and labels truncate
   with ellipsis instead of overflowing narrow containers.
 - Forced-colors mode keeps description text readable with `CanvasText` and the

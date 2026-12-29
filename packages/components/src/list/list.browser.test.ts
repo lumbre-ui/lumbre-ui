@@ -72,6 +72,46 @@ function fakeTransfer(): DataTransfer {
   } as unknown as DataTransfer;
 }
 
+
+function createVirtualBrowserList(): LmList {
+  const main = document.createElement('main');
+  const list = document.createElement('lm-list') as LmList;
+  list.label = 'Project files';
+  list.selectionMode = 'single';
+  list.editable = true;
+  list.dropTargets = true;
+  list.virtual = true;
+  list.rowHeight = 32;
+  list.overscan = 2;
+  list.style.maxBlockSize = '160px';
+  list.innerHTML = Array.from({ length: 300 }, (_, index) => {
+    const label = index === 290 ? 'Zebra 290' : `Item ${index}`;
+    return `<lm-option value="i${index}" label="${label}"><span slot="label">${label}</span><button slot="actions" type="button" aria-label="Rename ${label}">Rename</button></lm-option>`;
+  }).join('');
+  main.append(list);
+  document.body.append(main);
+  return list;
+}
+
+async function settleVirtualBrowser(list: LmList): Promise<void> {
+  await list.updateComplete;
+  const scrollbar = list.shadowRoot?.querySelector('lm-scrollbar') as
+    | (HTMLElement & { updateComplete?: Promise<unknown> })
+    | null;
+  await scrollbar?.updateComplete;
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  await list.updateComplete;
+  await new Promise((resolve) => requestAnimationFrame(resolve));
+  await list.updateComplete;
+}
+
+function virtualViewport(list: LmList): HTMLElement {
+  const scrollbar = list.shadowRoot?.querySelector('lm-scrollbar');
+  const viewport = scrollbar?.shadowRoot?.querySelector<HTMLElement>('[part~="viewport"]');
+  if (!viewport) throw new Error('Missing list viewport');
+  return viewport;
+}
+
 afterEach(() => {
   document.body.replaceChildren();
   document.documentElement.removeAttribute('data-lm-theme');
@@ -348,5 +388,102 @@ describe('lm-list in the browser', () => {
     expect(viewport.scrollTop).toBe(60);
     expect(list.querySelector<LmOption>('lm-option[value="i8"]')?.label).toBe('Item 8');
     await expectAxeClean();
+  });
+
+  it('virtualizes a large list across viewports, RTL, forced colors and axe', async () => {
+    const list = createVirtualBrowserList();
+    await settleVirtualBrowser(list);
+    const viewport = virtualViewport(list);
+    expect(viewport.clientHeight).toBeGreaterThan(0);
+    const initial = [...list.querySelectorAll<LmOption>('lm-option')];
+    expect(initial.length).toBeGreaterThan(0);
+    expect(initial.length).toBeLessThan(20);
+    expect(initial.length).toBeLessThan(300 / 10);
+    const first = initial[0] as LmOption;
+    expect(first.getAttribute('role')).toBe('row');
+    expect(first.getAttribute('aria-setsize')).toBe('300');
+    expect(first.getAttribute('aria-posinset')).toBe('1');
+    expect(list.querySelector('lm-option[value="i250"]')).toBeNull();
+
+    for (const viewportMode of ['desktop', 'tablet', 'mobile'] as const) {
+      setViewport(viewportMode);
+      await settleVirtualBrowser(list);
+      await expectAxeClean();
+    }
+
+    document.documentElement.dir = 'rtl';
+    await settleVirtualBrowser(list);
+    expect(list.matches(':dir(rtl)')).toBe(true);
+    expect(list.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth + 1);
+    const styles = `${listStyles.cssText}\n${optionStyles.cssText}`;
+    expect(styles).toContain('forced-colors: active');
+    expect(styles).toContain('--lm-row-height');
+    expect(styles).toContain('Highlight');
+    await expectAxeClean();
+
+    viewport.scrollTop = 180 * 32;
+    viewport.dispatchEvent(new Event('scroll'));
+    await settleVirtualBrowser(list);
+    const scrolled = [...list.querySelectorAll<LmOption>('lm-option')];
+    expect(scrolled[0]?.value).not.toBe(first.value);
+    const posinset = Number(scrolled[0]?.getAttribute('aria-posinset') ?? 0);
+    expect(posinset).toBeGreaterThan(100);
+    expect(list.querySelector('lm-option[value="i10"]')).toBeNull();
+
+    const target = scrolled[0] as LmOption;
+    target.focus();
+    await userEvent.keyboard('{End}');
+    await settleVirtualBrowser(list);
+    const last = list.querySelector<LmOption>('lm-option[value="i299"]');
+    expect(last).not.toBeNull();
+    expect(document.activeElement).toBe(last);
+    expect(viewport.scrollTop).toBeGreaterThan(180 * 32);
+
+    last?.focus();
+    await userEvent.keyboard('z');
+    await settleVirtualBrowser(list);
+    const zebra = list.querySelector<LmOption>('lm-option[value="i290"]');
+    expect(zebra).not.toBeNull();
+    expect(document.activeElement).toBe(zebra);
+
+    const visible = [...list.querySelectorAll<LmOption>('lm-option')].find(
+      (item) => item.value !== 'i290',
+    ) as LmOption;
+    const action = visible.querySelector<HTMLButtonElement>('button[slot="actions"]');
+    expect(action).not.toBeNull();
+    const selectedBeforeAction = list.value;
+    action?.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(list.value).toBe(selectedBeforeAction);
+    action?.click();
+    expect(list.value).toBe(selectedBeforeAction);
+
+    expect(list.startEdit(visible.value)).toBe(true);
+    await settleVirtualBrowser(list);
+    const input = list
+      .querySelector<LmOption>(`lm-option[value="${visible.value}"]`)
+      ?.shadowRoot?.querySelector<HTMLInputElement>('[part~="editor"]');
+    expect(input).not.toBeNull();
+    await expectAxeClean();
+    input?.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true }),
+    );
+    await settleVirtualBrowser(list);
+
+    const row = list.querySelector<LmOption>(`lm-option[value="${visible.value}"]`);
+    if (!row) throw new Error('Missing virtual row');
+    const rect = row.getBoundingClientRect();
+    const transfer = fakeTransfer();
+    row.dispatchEvent(dragEvent('dragover', rect.top + rect.height * 0.9, transfer));
+    expect(row.getAttribute('data-drop-position')).toBe('after');
+    let dropped = '';
+    list.addEventListener('lm-drop', (event) => {
+      dropped = (event as CustomEvent<{ value: string }>).detail.value;
+    });
+    const drop = dragEvent('drop', rect.top + rect.height * 0.9, transfer);
+    row.dispatchEvent(drop);
+    expect(drop.defaultPrevented).toBe(true);
+    expect(dropped).toBe(row.value);
+    expect(list.children.length).toBeLessThan(20);
   });
 });

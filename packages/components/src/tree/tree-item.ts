@@ -68,6 +68,7 @@ export class LmTreeItem extends LumbreItemElement {
   get hasNestedItems(): boolean {
     return (
       this.hasChildren ||
+      this.hasAttribute('data-lm-virtual-children') ||
       (this.hasUpdated && [...this.children].some((child) => child.localName === 'lm-tree-item'))
     );
   }
