@@ -20,6 +20,7 @@ import { optionStyles } from './option.styles.js';
  * @slot label - Primary text.
  * @slot description - Secondary text.
  * @slot actions - Optional row actions such as rename or delete buttons.
+ * @slot selected - Optional representation used by `lm-select` in the trigger when selected. Falls back to `label` text.
  *
  * @part base - The item row.
  * @part item - The semantic option surface.

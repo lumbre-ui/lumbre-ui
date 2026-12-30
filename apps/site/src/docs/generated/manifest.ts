@@ -10574,6 +10574,12 @@ export const components: ComponentDoc[] = [
         "type": "",
         "default": "",
         "description": "Optional visual content such as an avatar or icon."
+      },
+      {
+        "name": "selected",
+        "type": "",
+        "default": "",
+        "description": "Optional representation used by `lm-select` in the trigger when selected. Falls back to `label` text."
       }
     ],
     "parts": [
@@ -14547,7 +14553,7 @@ export const components: ComponentDoc[] = [
         "name": "option-content",
         "type": "",
         "default": "",
-        "description": "Cloned rich option content."
+        "description": "Cloned rich option content for the dropdown row."
       },
       {
         "name": "popover",
@@ -14589,7 +14595,7 @@ export const components: ComponentDoc[] = [
         "name": "value-content",
         "type": "",
         "default": "",
-        "description": "Cloned selected option content."
+        "description": "Cloned `slot=\"selected\"` option content for the trigger."
       }
     ],
     "cssProperties": [

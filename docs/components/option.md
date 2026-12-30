@@ -50,6 +50,18 @@ they are exposed inside the row's gridcell):
 </lm-option>
 ```
 
+When an option is selected in `lm-select`, the trigger renders only the
+option `label` unless a child with `slot="selected"` provides a different
+representation. The selected content is hidden in listbox rows:
+
+```html
+<lm-option value="ada" label="Ada Lovelace">
+  <span slot="label">Ada Lovelace</span>
+  <span slot="description">ada@example.com</span>
+  <span slot="selected"><strong>AL</strong> · ada@example.com</span>
+</lm-option>
+```
+
 ## API
 
 ### Attributes and properties
@@ -70,13 +82,14 @@ focus returns to the option and IME composition is respected.
 
 ### Slots
 
-| Slot          | Description                                  |
-| ------------- | -------------------------------------------- |
-| default       | Arbitrary content                            |
-| `media`       | Avatar, icon or other visual content         |
-| `label`       | Primary text                                 |
-| `description` | Secondary text                               |
-| `actions`     | Row action buttons outside the option subtree |
+| Slot          | Description                                                             |
+| ------------- | ----------------------------------------------------------------------- |
+| default       | Arbitrary content                                                       |
+| `media`       | Avatar, icon or other visual content                                    |
+| `label`       | Primary text                                                            |
+| `description` | Secondary text                                                          |
+| `actions`     | Row action buttons outside the option subtree                           |
+| `selected`    | Optional `lm-select` trigger representation; falls back to `label` text |
 
 ### Parts
 

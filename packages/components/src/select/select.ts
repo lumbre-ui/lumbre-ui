@@ -37,8 +37,8 @@ type SelectOption = ItemCollectionItem;
  * @part value - The selected label or placeholder.
  * @part listbox - The option list.
  * @part option - An option.
- * @part option-content - Cloned rich option content.
- * @part value-content - Cloned selected option content.
+ * @part option-content - Cloned rich option content for the dropdown row.
+ * @part value-content - Cloned `slot="selected"` option content for the trigger.
  * @part help-text - The help or error message.
  * @part surface - The floating surface.
  * @part popover - The anchored popover panel.
@@ -577,6 +577,13 @@ export class LmSelect extends LumbreFormControl {
     `;
   }
 
+  private selectedViews(option: SelectOption): Element[] {
+    if (option.element.localName === 'option') return [];
+    return Array.from(option.element.children).filter(
+      (child) => child.getAttribute('slot') === 'selected',
+    );
+  }
+
   private syncOptionContent(): void {
     if (!this.open) this.optionContentSignature = '';
 
@@ -590,7 +597,11 @@ export class LmSelect extends LumbreFormControl {
         const option = options[index];
         content.replaceChildren();
         if (option && option.element.localName !== 'option') {
-          content.append(option.element.cloneNode(true));
+          const clone = option.element.cloneNode(true) as HTMLElement;
+          for (const child of Array.from(clone.children)) {
+            if (child.getAttribute('slot') === 'selected') child.remove();
+          }
+          content.append(clone);
         }
       }
     }
@@ -603,8 +614,9 @@ export class LmSelect extends LumbreFormControl {
     if (!selectedContent) return;
 
     selectedContent.replaceChildren();
-    if (this.selectedOption && this.selectedOption.element.localName !== 'option') {
-      selectedContent.append(this.selectedOption.element.cloneNode(true));
+    if (!this.selectedOption) return;
+    for (const view of this.selectedViews(this.selectedOption)) {
+      selectedContent.append(view.cloneNode(true));
     }
   }
 
@@ -638,9 +650,9 @@ export class LmSelect extends LumbreFormControl {
     const describedBy = this.field.describedBy;
     const activeId =
       this.open && this.activeIndex >= 0 ? this.optionId(this.activeIndex) : undefined;
-    const hasRichValue = Boolean(
-      this.selectedOption && this.selectedOption.element.localName !== 'option',
-    );
+    const hasRichValue = this.selectedOption
+      ? this.selectedViews(this.selectedOption).length > 0
+      : false;
 
     return html`
       <div part="field" class="field">
