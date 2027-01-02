@@ -119,4 +119,96 @@ describe('lm-checkbox', () => {
     expect(document.activeElement).toBe(element);
     expect(element.shadowRoot?.activeElement?.tagName).toBe('INPUT');
   });
+
+  it('delegates form-control accessors and focus methods', async () => {
+    const form = document.createElement('form');
+    const element = document.createElement('lm-checkbox') as LmCheckbox;
+    element.label = 'Accept';
+    form.append(element);
+    document.body.append(form);
+    await element.updateComplete;
+
+    expect(element.form).toBe(form);
+    element.setCustomValidity('Required');
+    await element.updateComplete;
+    expect(element.invalid).toBe(true);
+    expect(element.errorMessage).toBe('Required');
+    expect(element.validationMessage).toBeTypeOf('string');
+
+    element.focus();
+    expect(element.shadowRoot?.activeElement?.tagName).toBe('INPUT');
+    element.blur();
+    element.click();
+    await element.updateComplete;
+    expect(element.checked).toBe(true);
+
+    element.setCustomValidity('');
+    await element.updateComplete;
+    expect(element.invalid).toBe(false);
+  });
+
+  it('restores default and state-restored checkedness', async () => {
+    const element = document.createElement('lm-checkbox') as LmCheckbox;
+    element.setAttribute('checked', '');
+    document.body.append(element);
+    await element.updateComplete;
+
+    expect(element.checked).toBe(true);
+    element.checked = false;
+    await element.updateComplete;
+
+    element.formResetCallback();
+    await element.updateComplete;
+    expect(element.checked).toBe(true);
+
+    element.formStateRestoreCallback(null);
+    await element.updateComplete;
+    expect(element.checked).toBe(false);
+
+    element.formStateRestoreCallback('on');
+    await element.updateComplete;
+    expect(element.checked).toBe(true);
+  });
+
+  it('validates touched updates and without a native input', async () => {
+    const element = createCheckbox();
+    element.label = 'Confirm';
+    element.required = true;
+    element.invalid = true;
+    element.errorMessage = 'Bad value';
+    await element.updateComplete;
+    expect(element.invalid).toBe(true);
+
+    element.remove();
+    document.body.append(element);
+    await element.updateComplete;
+
+    (element as unknown as { field: { markTouched(): void } }).field.markTouched();
+    element.value = 'yes';
+    element.name = 'confirm';
+    await element.updateComplete;
+
+    element.setCustomValidity('');
+    await element.updateComplete;
+    element.requestUpdate();
+    await element.updateComplete;
+    element.requestUpdate();
+    await element.updateComplete;
+
+    const field = (element as unknown as { field: { reset(): void } }).field;
+    field.reset();
+    element.invalid = true;
+    element.errorMessage = 'Again';
+    await element.updateComplete;
+    element.invalid = false;
+    element.errorMessage = '';
+    await element.updateComplete;
+    element.requestUpdate();
+    await element.updateComplete;
+
+    element.shadowRoot?.querySelector('input')?.remove();
+    (element as unknown as { validate(): void }).validate();
+    await element.updateComplete;
+    expect(element.invalid).toBe(false);
+  });
 });

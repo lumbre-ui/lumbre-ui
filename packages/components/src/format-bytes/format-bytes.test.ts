@@ -40,4 +40,41 @@ describe('lm-format-bytes', () => {
     await element.updateComplete;
     expect(element.shadowRoot?.querySelector('[part="base"]')?.textContent).toBe('512 bytes');
   });
+
+  it('renders an empty base for non-finite values', async () => {
+    const element = createBytes();
+    element.value = Number.NaN;
+    await element.updateComplete;
+
+    expect(element.shadowRoot?.querySelector('[part="base"]')?.textContent).toBe('');
+  });
+
+  it('falls back to an empty label when formatting fails', async () => {
+    const element = createBytes();
+    element.value = 1024;
+    element.locale = '!!!';
+    await element.updateComplete;
+
+    expect(element.shadowRoot?.querySelector('[part="base"]')?.textContent).toBe('');
+  });
+
+  it('caps large values at the largest unit', async () => {
+    const element = createBytes();
+    element.value = 1024 ** 6;
+    element.display = 'long';
+    await element.updateComplete;
+
+    expect(
+      element.shadowRoot?.querySelector('[part="base"]')?.textContent?.toLowerCase(),
+    ).toContain('petabyte');
+  });
+
+  it('formats sub-byte values without scaling', async () => {
+    const element = createBytes();
+    element.value = 0.5;
+    element.display = 'long';
+    await element.updateComplete;
+
+    expect(element.shadowRoot?.querySelector('[part="base"]')?.textContent).toContain('byte');
+  });
 });

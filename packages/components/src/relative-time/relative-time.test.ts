@@ -59,4 +59,45 @@ describe('lm-relative-time', () => {
     await element.updateComplete;
     expect(element.shadowRoot?.querySelector('[part="base"]')?.textContent).toBe('1 minute ago');
   });
+
+  it('formats month and week thresholds', async () => {
+    const month = createRelativeTime('2023-11-10T12:00:00Z');
+    await month.updateComplete;
+    expect(month.shadowRoot?.querySelector('[part="base"]')?.textContent).toBe('2 months ago');
+
+    const week = createRelativeTime('2024-01-01T12:00:00Z');
+    await week.updateComplete;
+    expect(week.shadowRoot?.querySelector('[part="base"]')?.textContent).toBe('1 week ago');
+  });
+
+  it('starts the sync timer on connection and falls back for an invalid locale', async () => {
+    const element = createRelativeTime('2024-01-10T11:59:30Z');
+    element.sync = true;
+    document.body.append(element);
+    await element.updateComplete;
+
+    element.remove();
+    element.locale = '!!!';
+    document.body.append(element);
+    await element.updateComplete;
+    expect(element.shadowRoot?.querySelector('[part="base"]')?.textContent).toBe('');
+  });
+
+  it('stops the sync timer when window is unavailable', async () => {
+    const element = createRelativeTime('2024-01-10T11:59:30Z');
+    element.sync = true;
+    await element.updateComplete;
+    const internal = element as unknown as { timer?: number; stopTimer(): void };
+    expect(internal.timer).toBeDefined();
+
+    const win = globalThis.window;
+    Object.defineProperty(globalThis, 'window', { configurable: true, value: undefined });
+    try {
+      internal.stopTimer();
+    } finally {
+      Object.defineProperty(globalThis, 'window', { configurable: true, value: win });
+    }
+    expect(internal.timer).toBeUndefined();
+    element.remove();
+  });
 });

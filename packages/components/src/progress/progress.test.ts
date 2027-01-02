@@ -43,4 +43,39 @@ describe('lm-progress', () => {
     expect(svg?.hasAttribute('aria-valuenow')).toBe(false);
     expect(progress.hasAttribute('indeterminate')).toBe(true);
   });
+
+  it('clamps non-positive max and negative values', async () => {
+    const progress = document.createElement('lm-progress') as LmProgress;
+    progress.max = 0;
+    progress.value = 10;
+    document.body.append(progress);
+    await progress.updateComplete;
+    expect(progress.percent).toBe(0);
+
+    progress.max = 100;
+    progress.value = -10;
+    await progress.updateComplete;
+    expect(
+      progress.shadowRoot?.querySelector('[part~="base"]')?.getAttribute('aria-valuenow'),
+    ).toBe('0');
+  });
+
+  it('omits the value label when indeterminate and renders determinate circular progress', async () => {
+    const progress = document.createElement('lm-progress') as LmProgress;
+    progress.showValue = true;
+    progress.indeterminate = true;
+    document.body.append(progress);
+    await progress.updateComplete;
+    expect(progress.shadowRoot?.querySelector('[part~="value"]')).toBeNull();
+
+    progress.type = 'circular';
+    progress.indeterminate = false;
+    progress.value = 40;
+    await progress.updateComplete;
+    const svg = progress.shadowRoot?.querySelector('svg');
+    expect(svg?.getAttribute('aria-valuenow')).toBe('40');
+    expect(progress.shadowRoot?.querySelector('[part~="bar"]')?.getAttribute('style')).toContain(
+      'stroke-dasharray:40 100',
+    );
+  });
 });

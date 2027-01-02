@@ -41,4 +41,30 @@ describe('lm-alert', () => {
     expect(alert.open).toBe(false);
     expect(onClose).toHaveBeenCalledOnce();
   });
+
+  it('uses alert semantics for warnings as well as danger', async () => {
+    const alert = document.createElement('lm-alert') as LmAlert;
+    alert.tone = 'warning';
+    alert.dismissible = true;
+    document.body.append(alert);
+    await alert.updateComplete;
+
+    expect(alert.shadowRoot?.querySelector('[part~="base"]')?.getAttribute('role')).toBe('alert');
+    expect(alert.shadowRoot?.querySelector('[part~="close"]')).not.toBeNull();
+  });
+
+  it('ignores repeated close calls', async () => {
+    const alert = document.createElement('lm-alert') as LmAlert;
+    document.body.append(alert);
+    await alert.updateComplete;
+    const onClose = vi.fn();
+    alert.addEventListener('lm-close', onClose);
+
+    alert.close();
+    alert.close();
+    await alert.updateComplete;
+
+    expect(alert.open).toBe(false);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
 });

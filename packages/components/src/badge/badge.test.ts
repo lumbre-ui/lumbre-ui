@@ -39,4 +39,41 @@ describe('lm-badge', () => {
     expect(badge.getAttribute('size')).toBe('lg');
     expect(badge.hasAttribute('pill')).toBe(true);
   });
+
+  it('initializes tone, variant, size and pill from attributes', async () => {
+    const badge = document.createElement('lm-badge') as LmBadge;
+    badge.setAttribute('tone', 'warning');
+    badge.setAttribute('variant', 'outline');
+    badge.setAttribute('size', 'sm');
+    badge.setAttribute('pill', '');
+    document.body.append(badge);
+    await badge.updateComplete;
+
+    expect(badge.tone).toBe('warning');
+    expect(badge.variant).toBe('outline');
+    expect(badge.size).toBe('sm');
+    expect(badge.pill).toBe(true);
+  });
+
+  it('keeps non-interactive semantics with a single base part', async () => {
+    const badge = createBadge('Draft');
+    await badge.updateComplete;
+
+    expect(badge.shadowRoot?.querySelectorAll('[part~="base"]')).toHaveLength(1);
+    expect(badge.hasAttribute('tabindex')).toBe(false);
+    expect(badge.getAttribute('role')).toBeNull();
+  });
+
+  it('updates its content and removes reflected attributes', async () => {
+    const badge = createBadge('One');
+    badge.pill = true;
+    await badge.updateComplete;
+    expect(badge.hasAttribute('pill')).toBe(true);
+
+    badge.textContent = 'Two';
+    badge.pill = false;
+    await badge.updateComplete;
+    expect(badge.textContent).toBe('Two');
+    expect(badge.hasAttribute('pill')).toBe(false);
+  });
 });

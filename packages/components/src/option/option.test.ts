@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import './option.js';
 import type { LmOption } from './option.js';
 
@@ -84,5 +84,36 @@ describe('lm-option', () => {
 
     expect(commits).toEqual([expect.objectContaining({ label: 'Renamed' })]);
     expect(option.editing).toBe(false);
+  });
+
+  it('reflects its selected state', async () => {
+    const option = createOption();
+    option.selected = true;
+    await option.updateComplete;
+
+    expect(option.hasAttribute('selected')).toBe(true);
+    option.selected = false;
+    await option.updateComplete;
+    expect(option.hasAttribute('selected')).toBe(false);
+  });
+
+  it('cancels inline editing without changing the label', async () => {
+    const option = createOption();
+    option.value = 'ada';
+    option.label = 'Ada';
+    await option.updateComplete;
+
+    const onCancel = vi.fn();
+    option.addEventListener('lm-edit-cancel', onCancel);
+    expect(option.startEdit('Ada')).toBe(true);
+    await option.updateComplete;
+    expect(option.cancelEdit()).toBe(true);
+    await option.updateComplete;
+
+    expect(option.editing).toBe(false);
+    expect(option.label).toBe('Ada');
+    expect(onCancel).toHaveBeenCalledWith(
+      expect.objectContaining({ detail: { item: option, value: 'ada', label: 'Ada' } }),
+    );
   });
 });
