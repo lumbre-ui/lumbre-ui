@@ -51,12 +51,34 @@ tests.
 ## Commands
 
 ```bash
-bun run test          # unit
-bun run test:browser  # Chromium + Firefox + WebKit + axe
+bun run test            # unit
+bun run test:coverage   # unit + V8 coverage report and thresholds
+bun run coverage:components # per-component coverage and unit test counts
+bun run test:browser    # Chromium + Firefox + WebKit + axe
 bun run size          # build + per-entry size budget
 bun run typecheck
 bun run lint
 ```
+
+## Code coverage
+
+Unit tests collect V8 coverage with `bun run test:coverage` (also run in CI).
+Generated sources (`*.generated.ts`, `generated/`, icon and flag data) and test
+files are excluded; all other TypeScript sources in `packages/*/src` and
+`apps/site/src` are included. Reports are written to `coverage/unit/`
+(`text-summary`, `json-summary`, `lcov` and `html`, all gitignored).
+
+Global thresholds for statements, branches, functions and lines are enforced by
+`vitest.config.ts` so a PR cannot lower the measured baseline (current baseline:
+68.05% statements, 61.1% branches, 68.45% functions, 71.02% lines; floors set
+1–2 points below at 67/60/67/70). `bun run coverage:components` reads `coverage/unit/coverage-summary.json` and
+prints per-component coverage plus unit test counts for non-experimental
+components (`Keep`/`Review` in `docs/component-catalog.md`); pass `--all` to
+include experimental components. `node scripts/coverage-by-component.mjs --check`
+fails while any non-experimental component is below 100% coverage or fewer than
+5 unit tests. Browser tests provide behavioral, layout, keyboard, viewport and
+axe coverage across Chromium, Firefox and WebKit; they do not publish an
+instrumented coverage report.
 
 ## Viewport matrix
 

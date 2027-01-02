@@ -196,7 +196,7 @@ describe('lm-select in the browser', () => {
     );
   });
 
-  it('renders rich option content in the trigger and listbox', async () => {
+  it('renders rich option content in the listbox and label text in the trigger by default', async () => {
     const main = document.createElement('main');
     const select = document.createElement('lm-select') as LmSelect;
     select.label = 'Contact';
@@ -216,9 +216,11 @@ describe('lm-select in the browser', () => {
     document.body.append(main);
     await select.updateComplete;
 
-    const triggerOption = select.shadowRoot?.querySelector('.value-content lm-option');
-    expect(triggerOption?.textContent).toContain('Ada Lovelace');
-    expect(triggerOption?.textContent).toContain('ada@example.com');
+    const value = select.shadowRoot?.querySelector('.value') as HTMLElement;
+    expect(select.shadowRoot?.querySelector('.value-content lm-option')).toBeNull();
+    expect(value.classList.contains('has-rich')).toBe(false);
+    expect(value.textContent).toContain('Ada Lovelace');
+    expect(value.textContent).not.toContain('ada@example.com');
 
     select.click();
     await select.updateComplete;
@@ -231,9 +233,77 @@ describe('lm-select in the browser', () => {
     await select.updateComplete;
 
     expect(select.value).toBe('alan');
-    expect(select.shadowRoot?.querySelector('.value-content lm-option')?.textContent).toContain(
-      'Alan Turing',
+    expect(value.textContent).toContain('Alan Turing');
+    expect(value.textContent).not.toContain('alan@example.com');
+  });
+
+  it('uses slot="selected" content in the trigger and keeps the full option in the listbox', async () => {
+    const main = document.createElement('main');
+    const select = document.createElement('lm-select') as LmSelect;
+    select.label = 'Contact';
+    select.innerHTML = `
+      <lm-option value="ada" label="Ada Lovelace">
+        <span slot="media">A</span>
+        <span slot="label">Ada Lovelace</span>
+        <span slot="description">ada@example.com</span>
+        <span slot="selected"><strong>AL</strong> · ada@example.com</span>
+      </lm-option>
+      <lm-option value="alan" label="Alan Turing">
+        <span slot="label">Alan Turing</span>
+        <span slot="description">alan@example.com</span>
+      </lm-option>
+    `;
+    main.append(select);
+    document.body.append(main);
+    await select.updateComplete;
+
+    const value = select.shadowRoot?.querySelector('.value') as HTMLElement;
+    const fallback = select.shadowRoot?.querySelector('.value-fallback') as HTMLElement;
+    expect(value.classList.contains('has-rich')).toBe(true);
+    expect(select.shadowRoot?.querySelector('.value-content strong')?.textContent).toBe('AL');
+    expect(select.shadowRoot?.querySelector('.value-content')?.textContent).toContain(
+      'ada@example.com',
     );
+    expect(select.shadowRoot?.querySelector('.value-content')?.textContent).not.toContain(
+      'Ada Lovelace',
+    );
+    expect(getComputedStyle(fallback).display).toBe('none');
+
+    select.click();
+    await select.updateComplete;
+
+    const listOptions = select.shadowRoot?.querySelectorAll('.option-content lm-option');
+    expect(listOptions?.[0]?.textContent).toContain('Ada Lovelace');
+    expect(listOptions?.[0]?.textContent).toContain('ada@example.com');
+    expect(listOptions?.[0]?.querySelector('[slot="selected"]')).toBeNull();
+
+    (select.shadowRoot?.querySelectorAll('.option')[1] as HTMLElement).click();
+    await select.updateComplete;
+
+    expect(select.value).toBe('alan');
+    expect(value.classList.contains('has-rich')).toBe(false);
+    expect(select.shadowRoot?.querySelector('.value-content')?.childElementCount).toBe(0);
+    expect(value.textContent).toContain('Alan Turing');
+  });
+
+  it('refreshes slot="selected" content when the option collection changes', async () => {
+    const select = document.createElement('lm-select') as LmSelect;
+    select.label = 'Contact';
+    select.innerHTML = `
+      <lm-option value="ada" label="Ada Lovelace">
+        <span slot="selected">A1</span>
+      </lm-option>
+    `;
+    document.body.append(select);
+    await select.updateComplete;
+
+    expect(select.shadowRoot?.querySelector('.value-content')?.textContent).toBe('A1');
+
+    select.querySelector('lm-option [slot="selected"]')?.replaceChildren('A2');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await select.updateComplete;
+
+    expect(select.shadowRoot?.querySelector('.value-content')?.textContent).toBe('A2');
   });
 
   it('has no axe violations with rich options', async () => {
@@ -245,6 +315,7 @@ describe('lm-select in the browser', () => {
         <img slot="media" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" />
         <span slot="label">Ada Lovelace</span>
         <span slot="description">ada@example.com</span>
+        <span slot="selected">AL</span>
       </lm-option>
     `;
     main.append(select);

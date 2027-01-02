@@ -132,4 +132,52 @@ describe('lm-accordion', () => {
     expect(items[0]!.hasAttribute('last')).toBe(false);
     expect(items[2]!.hasAttribute('last')).toBe(true);
   });
+
+  it('marks the last child and removes listeners on disconnect', async () => {
+    const { accordion, items } = createAccordion();
+    await Promise.all(items.map((item) => item.updateComplete));
+    await accordion.updateComplete;
+
+    expect(items[0]?.hasAttribute('last')).toBe(false);
+    expect(items[2]?.hasAttribute('last')).toBe(true);
+
+    accordion.remove();
+    items[0]?.dispatchEvent(
+      new CustomEvent('lm-toggle', { bubbles: true, detail: { open: true } }),
+    );
+    await items[0]!.updateComplete;
+    expect(items[0]?.open).toBe(false);
+  });
+
+  it('ignores toggle events without detail or from outside direct children', async () => {
+    const { accordion } = createAccordion();
+    await accordion.updateComplete;
+
+    accordion.dispatchEvent(new CustomEvent('lm-toggle', { bubbles: true }));
+    const wrapper = document.createElement('div');
+    const foreign = document.createElement('lm-details');
+    wrapper.append(foreign);
+    accordion.append(wrapper);
+    foreign.dispatchEvent(new CustomEvent('lm-toggle', { bubbles: true, detail: { open: true } }));
+    await accordion.updateComplete;
+    expect(foreign.hasAttribute('open')).toBe(false);
+  });
+
+  it('ignores non-details children when computing its items', async () => {
+    const { accordion, items } = createAccordion();
+    const note = document.createElement('p');
+    note.textContent = 'Note';
+    accordion.append(note);
+    await accordion.updateComplete;
+
+    expect(accordion.items).toEqual(items);
+    expect(items[2]?.hasAttribute('last')).toBe(true);
+
+    Object.defineProperty(accordion, 'children', { configurable: true, value: undefined });
+    try {
+      expect(accordion.items).toEqual([]);
+    } finally {
+      delete (accordion as { children?: HTMLCollection }).children;
+    }
+  });
 });

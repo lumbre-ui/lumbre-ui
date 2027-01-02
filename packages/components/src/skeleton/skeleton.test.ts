@@ -65,4 +65,41 @@ describe('lm-skeleton', () => {
       'pulse',
     );
   });
+
+  it('renders shimmer when animated overrides none and labels the status', async () => {
+    const element = document.createElement('lm-skeleton') as LmSkeleton;
+    element.variant = 'text';
+    element.lines = 2;
+    element.animated = true;
+    element.animation = 'none';
+    element.label = 'Loading results';
+    document.body.append(element);
+    await element.updateComplete;
+
+    const lines = element.shadowRoot?.querySelector('.lines');
+    expect(lines?.getAttribute('role')).toBe('status');
+    expect(lines?.getAttribute('aria-label')).toBe('Loading results');
+    expect(lines?.hasAttribute('aria-hidden')).toBe(false);
+    const spans = [...(element.shadowRoot?.querySelectorAll('.skeleton') ?? [])];
+    expect(spans.map((span) => span.getAttribute('data-animation'))).toEqual([
+      'shimmer',
+      'shimmer',
+    ]);
+    expect(spans[1]?.getAttribute('style')).toContain('--lm-skeleton-width:60%');
+  });
+
+  it('uses the full width for multi-line non-text variants and honors height', async () => {
+    const element = document.createElement('lm-skeleton') as LmSkeleton;
+    element.variant = 'rect';
+    element.lines = 2;
+    element.height = '1rem';
+    document.body.append(element);
+    await element.updateComplete;
+
+    const last = [...(element.shadowRoot?.querySelectorAll('.skeleton') ?? [])].at(-1);
+    expect(last?.getAttribute('style')).toContain('--lm-skeleton-width:100%');
+    expect(element.shadowRoot?.querySelector('.lines')?.getAttribute('style')).toContain(
+      '--lm-skeleton-height:1rem',
+    );
+  });
 });

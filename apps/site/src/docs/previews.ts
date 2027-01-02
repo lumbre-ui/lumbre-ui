@@ -534,10 +534,12 @@ export const COMPONENT_PREVIEWS: Record<string, ComponentPreview> = {
       <lm-option value="ada" label="Ada Lovelace">
         <span slot="label">Ada Lovelace</span>
         <span slot="description">ada@example.com</span>
+        <span slot="selected"><strong>AL</strong> · ada@example.com</span>
       </lm-option>
       <lm-option value="alan" label="Alan Turing">
         <span slot="label">Alan Turing</span>
         <span slot="description">alan@example.com</span>
+        <span slot="selected"><strong>AT</strong> · alan@example.com</span>
       </lm-option>
     </lm-select>`,
     load: () => Promise.all([entries.select(), entries.option()]),

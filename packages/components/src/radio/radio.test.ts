@@ -97,4 +97,43 @@ describe('lm-radio', () => {
     await radio.updateComplete;
     expect(radio.shadowRoot?.querySelector('input')?.tabIndex).toBe(0);
   });
+
+  it('renders localized error text and delegates blur', async () => {
+    const radio = createRadio();
+    radio.invalid = true;
+    radio.errorMessage = 'Choose one';
+    await radio.updateComplete;
+
+    const input = radio.shadowRoot?.querySelector('input');
+    const help = radio.shadowRoot?.querySelector('[part="help-text"]');
+    expect(input?.getAttribute('aria-invalid')).toBe('true');
+    expect(input?.getAttribute('aria-describedby')).toBe(help?.id);
+    expect(help?.textContent).toContain('Choose one');
+
+    radio.focus();
+    radio.blur();
+    expect(radio.shadowRoot?.activeElement).toBeNull();
+  });
+
+  it('ignores change events for unchecked inputs and clears deselected inputs', async () => {
+    const radio = createRadio();
+    radio.value = 'a';
+    radio.checked = true;
+    await radio.updateComplete;
+    const input = radio.shadowRoot?.querySelector('input');
+    const onSelect = vi.fn();
+    const onDeselect = vi.fn();
+    radio.addEventListener('lm-radio-select', onSelect);
+    radio.addEventListener('lm-radio-deselect', onDeselect);
+
+    input!.checked = false;
+    input?.dispatchEvent(new Event('change'));
+    expect(onSelect).not.toHaveBeenCalled();
+
+    radio.checked = true;
+    await radio.updateComplete;
+    radio.click();
+    await Promise.resolve();
+    expect(onDeselect).toHaveBeenCalledOnce();
+  });
 });

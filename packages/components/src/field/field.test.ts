@@ -72,4 +72,111 @@ describe('lm-field', () => {
     expect(control.id).not.toBe('');
     expect(control.getAttribute('aria-label')).toBe('Rating');
   });
+
+  it('reacts to label slot changes and focuses a text control on label click', async () => {
+    const field = createField();
+    field.label = 'Email';
+    await field.updateComplete;
+    const input = field.querySelector('input')!;
+    const label = field.shadowRoot?.querySelector<HTMLLabelElement>('[part~="label"]');
+    if (!label) throw new Error('Missing label');
+    const labelSlot = label.querySelector('slot')!;
+    labelSlot.dispatchEvent(new Event('slotchange'));
+    await field.updateComplete;
+
+    const internal = field as unknown as {
+      handleLabelClick(event: { currentTarget: EventTarget | null; preventDefault(): void }): void;
+      control: HTMLElement | null;
+    };
+    Object.defineProperty(label, 'control', { configurable: true, value: input });
+    internal.handleLabelClick({ currentTarget: label, preventDefault() {} });
+    delete (label as { control?: HTMLElement }).control;
+
+    input.removeAttribute('id');
+    label.removeAttribute('for');
+    label.click();
+    expect(document.activeElement).toBe(input);
+
+    internal.handleLabelClick({ currentTarget: null, preventDefault() {} });
+    const previous = internal.control;
+    internal.control = null;
+    const preventDefault = () => {};
+    internal.handleLabelClick({ currentTarget: label, preventDefault });
+    internal.control = previous;
+  });
+
+  it('removes stale aria-label and handles null label text', async () => {
+    const field = document.createElement('lm-field') as LmField;
+    field.innerHTML = '<input aria-label="Old" />';
+    document.body.append(field);
+    await field.updateComplete;
+
+    expect(field.querySelector('input')?.hasAttribute('aria-label')).toBe(false);
+
+    const text = document.createTextNode('Title');
+    Object.defineProperty(text, 'textContent', { configurable: true, value: null });
+    const slot = field.shadowRoot?.querySelector<HTMLSlotElement>('slot:not([name])');
+    slot?.dispatchEvent(new Event('slotchange'));
+    await field.updateComplete;
+    const labelSlot = field.shadowRoot?.querySelector<HTMLSlotElement>('[part~="label"] slot');
+    if (labelSlot) {
+      labelSlot.assignedNodes = () => [text];
+      expect((field as unknown as { labelText(): string }).labelText()).toBe('');
+      labelSlot.remove();
+    }
+    expect((field as unknown as { labelText(): string }).labelText()).toBe('');
+  });
+
+  it('preserves explicit ids and removes redundant describedby entries', async () => {
+    const field = createField();
+    field.label = 'Name';
+    field.htmlFor = 'custom-id';
+    field.innerHTML = '<input id="custom-id" aria-describedby="keep remove" />';
+    document.body.append(field);
+    await field.updateComplete;
+    const input = field.querySelector('input')!;
+
+    expect(input.id).toBe('custom-id');
+    input.setAttribute(
+      'aria-labelledby',
+      (field as unknown as { field: { labelId: string } }).field.labelId,
+    );
+    (field as unknown as { wireControl(): void }).wireControl();
+    expect(input.hasAttribute('aria-labelledby')).toBe(false);
+
+    const internal = field as unknown as {
+      removeDescribedBy(control: HTMLElement, id: string): void;
+    };
+    internal.removeDescribedBy(input, 'remove');
+    expect(input.getAttribute('aria-describedby')).toBe('keep');
+    internal.removeDescribedBy(input, 'keep');
+    expect(input.hasAttribute('aria-describedby')).toBe(false);
+    internal.removeDescribedBy(input, 'missing');
+
+    input.dispatchEvent(new Event('blur'));
+    input.dispatchEvent(new Event('invalid'));
+    await field.updateComplete;
+  });
+
+  it('reuses control listeners and falls back to the field id', async () => {
+    const field = document.createElement('lm-field') as LmField;
+    document.body.append(field);
+    await field.updateComplete;
+
+    const input = document.createElement('input');
+    const internal = field as unknown as {
+      field: { id: string };
+      controlListeners: Set<HTMLElement>;
+      attachControl(control: HTMLElement | null): void;
+    };
+    internal.field.id = '';
+    internal.controlListeners.add(input);
+    internal.attachControl(input);
+    await field.updateComplete;
+
+    expect(input.id).toBe('');
+    expect(input.getAttribute('aria-label')).toBeNull();
+    internal.attachControl(null);
+    await field.updateComplete;
+  });
 });

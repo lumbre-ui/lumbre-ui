@@ -121,4 +121,56 @@ describe('lm-dialog', () => {
     expect(dialog.resolvedLayout).toBe('fullscreen');
     expect(dialog.dataset.layout).toBe('fullscreen');
   });
+
+  it('responds to ResizeObserver updates for narrow and wide containers', async () => {
+    setViewport('desktop');
+    const original = globalThis.ResizeObserver;
+    Object.defineProperty(globalThis, 'ResizeObserver', {
+      configurable: true,
+      value: undefined,
+    });
+    try {
+      const unobserved = createDialog();
+      unobserved.dialog.layout = 'task';
+      await unobserved.dialog.updateComplete;
+      expect(unobserved.dialog.resolvedLayout).toBe('task');
+    } finally {
+      Object.defineProperty(globalThis, 'ResizeObserver', {
+        configurable: true,
+        value: original,
+      });
+    }
+    let callback: ResizeObserverCallback | undefined;
+    class MockResizeObserver {
+      constructor(cb: ResizeObserverCallback) {
+        callback = cb;
+      }
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    }
+    Object.defineProperty(globalThis, 'ResizeObserver', {
+      configurable: true,
+      value: MockResizeObserver,
+    });
+    try {
+      const { dialog } = createDialog();
+      dialog.layout = 'task';
+      await dialog.updateComplete;
+      expect(callback).toBeDefined();
+      callback?.([] as unknown as ResizeObserverEntry[], {} as ResizeObserver);
+      await dialog.updateComplete;
+      callback?.(
+        [{ contentRect: { width: 800 } } as unknown as ResizeObserverEntry],
+        {} as ResizeObserver,
+      );
+      await dialog.updateComplete;
+      expect(dialog.resolvedLayout).toBe('task');
+    } finally {
+      Object.defineProperty(globalThis, 'ResizeObserver', {
+        configurable: true,
+        value: original,
+      });
+    }
+  });
 });

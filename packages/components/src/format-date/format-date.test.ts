@@ -52,4 +52,37 @@ describe('lm-format-date', () => {
     await element.updateComplete;
     expect(element.shadowRoot?.querySelector('[part="base"]')?.textContent).toBe('');
   });
+
+  it('renders an empty base for an invalid date', async () => {
+    const element = createDate();
+    element.date = 'not-a-date';
+    await element.updateComplete;
+
+    expect(element.shadowRoot?.querySelector('[part="base"]')?.textContent).toBe('');
+  });
+
+  it('uses a 12-hour clock and falls back for an invalid time zone', async () => {
+    const element = createDate();
+    element.hour = 'numeric';
+    element.hourFormat = '12';
+    await element.updateComplete;
+    expect(element.shadowRoot?.querySelector('[part="base"]')?.textContent).toContain('12');
+
+    element.timeZone = 'Invalid/Zone';
+    await element.updateComplete;
+    expect(element.shadowRoot?.querySelector('[part="base"]')?.textContent).toBe('');
+  });
+
+  it('formats era, seconds and time zone name without an explicit zone', async () => {
+    const element = createDate();
+    element.era = 'short';
+    element.second = '2-digit';
+    element.timeZoneName = 'short';
+    element.timeZone = '';
+    await element.updateComplete;
+
+    const text = element.shadowRoot?.querySelector('[part="base"]')?.textContent ?? '';
+    expect(text).toContain('AD');
+    expect(text).toMatch(/\d{2}/);
+  });
 });

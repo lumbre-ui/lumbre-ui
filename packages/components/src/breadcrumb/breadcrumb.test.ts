@@ -108,4 +108,68 @@ describe('lm-breadcrumb-item', () => {
 
     expect(items[1]?.shadowRoot?.querySelector('[part="separator"]')?.textContent).toBe('/');
   });
+
+  it('honors an explicit current item and clears it when disabled', async () => {
+    const { breadcrumb, items } = createBreadcrumb();
+    await breadcrumb.updateComplete;
+    expect(items[2]?.current).toBe(true);
+
+    items[2]!.current = false;
+    items[0]!.current = true;
+    await breadcrumb.updateComplete;
+    await Promise.all(items.map((item) => item.updateComplete));
+    expect(items[0]?.current).toBe(true);
+    expect(items[2]?.current).toBe(false);
+
+    items[0]!.current = false;
+    breadcrumb.autoCurrent = false;
+    await breadcrumb.updateComplete;
+    breadcrumb.autoCurrent = true;
+    await breadcrumb.updateComplete;
+    expect(items[2]?.current).toBe(true);
+
+    breadcrumb.autoCurrent = false;
+    await breadcrumb.updateComplete;
+    expect(items[2]?.current).toBe(false);
+  });
+
+  it('moves the automatic current marker when the last item changes', async () => {
+    const breadcrumb = document.createElement('lm-breadcrumb') as LmBreadcrumb;
+    breadcrumb.innerHTML = '<lm-breadcrumb-item>One</lm-breadcrumb-item>';
+    document.body.append(breadcrumb);
+    await breadcrumb.updateComplete;
+    const first = breadcrumb.querySelector('lm-breadcrumb-item') as LmBreadcrumbItem;
+    expect(first.current).toBe(true);
+
+    const second = document.createElement('lm-breadcrumb-item') as LmBreadcrumbItem;
+    second.textContent = 'Two';
+    breadcrumb.append(second);
+    await breadcrumb.updateComplete;
+    await second.updateComplete;
+    expect(first.current).toBe(false);
+    expect(second.current).toBe(true);
+
+    first.current = true;
+    breadcrumb.requestUpdate();
+    await breadcrumb.updateComplete;
+    await Promise.all([first.updateComplete, second.updateComplete]);
+    expect(second.current).toBe(false);
+
+    breadcrumb.shadowRoot?.querySelector('slot')?.dispatchEvent(new Event('slotchange'));
+    await breadcrumb.updateComplete;
+    Object.defineProperty(breadcrumb, 'children', { configurable: true, value: undefined });
+    try {
+      expect(breadcrumb.items).toEqual([]);
+    } finally {
+      delete (breadcrumb as { children?: HTMLCollection }).children;
+    }
+  });
+
+  it('stays empty without items', async () => {
+    const breadcrumb = document.createElement('lm-breadcrumb') as LmBreadcrumb;
+    document.body.append(breadcrumb);
+    await breadcrumb.updateComplete;
+
+    expect(breadcrumb.items).toEqual([]);
+  });
 });

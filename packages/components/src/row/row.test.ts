@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import './row.js';
-import type { LmRow } from './row.js';
+import { LmRow } from './row.js';
 
 function createRow(): LmRow {
   const row = document.createElement('lm-row') as LmRow;
@@ -34,5 +34,36 @@ describe('lm-row', () => {
     expect(row.getAttribute('gap')).toBe('sm');
     expect(row.getAttribute('align')).toBe('end');
     expect(row.getAttribute('justify')).toBe('around');
+  });
+
+  it('initializes layout properties from attributes', async () => {
+    const row = document.createElement('lm-row') as LmRow;
+    row.setAttribute('gap', 'lg');
+    row.setAttribute('align', 'start');
+    row.setAttribute('justify', 'between');
+    row.setAttribute('container', 'none');
+    document.body.append(row);
+    await row.updateComplete;
+
+    expect(row.gap).toBe('lg');
+    expect(row.align).toBe('start');
+    expect(row.justify).toBe('between');
+    expect(row.container).toBe('none');
+  });
+
+  it('updates alignment and spacing dynamically', async () => {
+    const row = createRow();
+    row.gap = 'xs';
+    row.align = 'end';
+    row.justify = 'center';
+    await row.updateComplete;
+
+    expect(row.getAttribute('gap')).toBe('xs');
+    expect(row.getAttribute('align')).toBe('end');
+    expect(row.getAttribute('justify')).toBe('center');
+  });
+
+  it('exposes the documented row gap token', () => {
+    expect(LmRow.styles.cssText).toContain('--lm-row-gap');
   });
 });

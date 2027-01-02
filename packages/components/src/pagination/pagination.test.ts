@@ -86,4 +86,65 @@ describe('lm-pagination', () => {
     await pagination.updateComplete;
     expect(pagination.page).toBe(1);
   });
+
+  it('ignores disabled or same-page clicks', async () => {
+    const pagination = createPagination();
+    pagination.total = 3;
+    pagination.page = 1;
+    await pagination.updateComplete;
+    const onChange = vi.fn();
+    pagination.addEventListener('lm-change', onChange);
+
+    pagination.shadowRoot?.querySelector<HTMLButtonElement>('[part="prev"]')?.click();
+    await pagination.updateComplete;
+    expect(onChange).not.toHaveBeenCalled();
+
+    pagination.disabled = true;
+    await pagination.updateComplete;
+    pagination.shadowRoot?.querySelector<HTMLButtonElement>('[part="next"]')?.click();
+    await pagination.updateComplete;
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('clamps invalid total, page, boundary and siblings values', async () => {
+    const pagination = createPagination();
+    pagination.total = Number.NaN;
+    pagination.page = Number.NaN;
+    pagination.boundary = Number.NaN;
+    pagination.siblings = Number.NaN;
+    await pagination.updateComplete;
+
+    expect(pagination.items).toEqual([1]);
+    expect(pagination.page).toBe(1);
+  });
+
+  it('handles prev, next, current and disabled clicks', async () => {
+    const pagination = createPagination();
+    pagination.total = 3;
+    pagination.page = 2;
+    await pagination.updateComplete;
+    const onChange = vi.fn();
+    pagination.addEventListener('lm-change', onChange);
+
+    pagination.shadowRoot?.querySelector<HTMLButtonElement>('[part="prev"]')?.click();
+    await pagination.updateComplete;
+    expect(pagination.page).toBe(1);
+
+    pagination.shadowRoot?.querySelector<HTMLButtonElement>('[part="next"]')?.click();
+    await pagination.updateComplete;
+    expect(pagination.page).toBe(2);
+
+    pagination.shadowRoot?.querySelector<HTMLButtonElement>('[part~="current"]')?.click();
+    await pagination.updateComplete;
+    expect(onChange).toHaveBeenCalledTimes(2);
+
+    pagination.disabled = true;
+    await pagination.updateComplete;
+    pagination.shadowRoot
+      ?.querySelector<HTMLButtonElement>('[part~="button"]')
+      ?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    (pagination as unknown as { setPage(page: number): void }).setPage(2);
+    await pagination.updateComplete;
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
 });

@@ -118,4 +118,54 @@ describe('lm-column', () => {
     await column.updateComplete;
     expect(column.hasAttribute('dragging')).toBe(true);
   });
+
+  it('derives its text from the header slot and reacts to mutations', async () => {
+    const column = createColumn();
+    const header = document.createElement('span');
+    header.setAttribute('slot', 'header');
+    header.textContent = '  In  review  ';
+    column.append(header);
+    await column.updateComplete;
+
+    expect(column.text).toBe('In review');
+    expect(column.shadowRoot?.querySelector('[part="base"]')?.getAttribute('aria-label')).toBe(
+      'In review',
+    );
+
+    header.textContent = 'Done';
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await column.updateComplete;
+    expect(column.text).toBe('Done');
+  });
+
+  it('connects safely without MutationObserver', async () => {
+    const original = globalThis.MutationObserver;
+    Object.defineProperty(globalThis, 'MutationObserver', {
+      configurable: true,
+      value: undefined,
+    });
+    try {
+      const column = document.createElement('lm-column') as LmColumn;
+      column.label = 'Fallback';
+      document.body.append(column);
+      await column.updateComplete;
+      expect(column.text).toBe('Fallback');
+    } finally {
+      Object.defineProperty(globalThis, 'MutationObserver', {
+        configurable: true,
+        value: original,
+      });
+    }
+  });
+
+  it('falls back to an empty header text when a slotted header has no text', async () => {
+    const column = createColumn();
+    const header = document.createElement('span');
+    header.setAttribute('slot', 'header');
+    Object.defineProperty(header, 'textContent', { configurable: true, value: null });
+    column.append(header);
+    await column.updateComplete;
+
+    expect(column.text).toBe('Column');
+  });
 });

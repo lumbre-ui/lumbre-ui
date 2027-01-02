@@ -57,4 +57,23 @@ describe('lm-format-number', () => {
     await element.updateComplete;
     expect(element.shadowRoot?.querySelector('[part="base"]')?.textContent).toBe('');
   });
+
+  it('honors minimum integer digits', async () => {
+    const element = createNumber();
+    element.value = 1234.5;
+    element.locale = 'en-US';
+    element.minimumIntegerDigits = 5;
+    await element.updateComplete;
+
+    expect(element.shadowRoot?.querySelector('[part="base"]')?.textContent).toBe('01,234.5');
+  });
+
+  it('falls back to an empty label when formatting options are invalid', async () => {
+    const element = createNumber();
+    element.value = 1;
+    element.maximumFractionDigits = 101;
+    await element.updateComplete;
+
+    expect(element.shadowRoot?.querySelector('[part="base"]')?.textContent).toBe('');
+  });
 });

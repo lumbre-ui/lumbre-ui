@@ -31,4 +31,44 @@ describe('lm-empty-state', () => {
     await element.updateComplete;
     expect(element.hasAttribute('compact')).toBe(true);
   });
+
+  it('renders empty headings and every documented part', async () => {
+    const element = document.createElement('lm-empty-state') as LmEmptyState;
+    document.body.append(element);
+    await element.updateComplete;
+
+    for (const part of ['base', 'icon', 'heading', 'description', 'actions']) {
+      expect(element.shadowRoot?.querySelector(`[part~="${part}"]`)).not.toBeNull();
+    }
+    expect(element.heading).toBe('');
+    expect(element.description).toBe('');
+  });
+
+  it('lets slotted content replace the heading and description', async () => {
+    const element = document.createElement('lm-empty-state') as LmEmptyState;
+    element.heading = 'Fallback';
+    element.innerHTML = `
+      <span slot="icon">★</span>
+      <h2 slot="heading">Custom heading</h2>
+      <p slot="description">Custom description</p>
+    `;
+    document.body.append(element);
+    await element.updateComplete;
+
+    expect(element.querySelector('[slot="heading"]')?.textContent).toBe('Custom heading');
+    expect(element.querySelector('[slot="description"]')?.textContent).toBe('Custom description');
+    expect(element.querySelector('[slot="icon"]')?.textContent).toBe('★');
+  });
+
+  it('toggles the compact reflection', async () => {
+    const element = document.createElement('lm-empty-state') as LmEmptyState;
+    document.body.append(element);
+    element.compact = true;
+    await element.updateComplete;
+    expect(element.hasAttribute('compact')).toBe(true);
+
+    element.compact = false;
+    await element.updateComplete;
+    expect(element.hasAttribute('compact')).toBe(false);
+  });
 });

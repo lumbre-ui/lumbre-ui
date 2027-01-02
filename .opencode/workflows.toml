@@ -1,14 +1,14 @@
 # opencode-workflows pipeline for this repository.
-[modules.review]
+[modules.reviewer]
 enabled = true
 # The review session starts only after CI has a result, and the watcher waits
 # for the complete review instead of waking on CI progress.
 wait_for_ci = true
 
-[modules.pr-maintainer]
+[modules.maintainer]
 enabled = true
 
-[modules.cleanup]
+[modules.cleaner]
 enabled = true
 dry_run = false
 older_than_days = 7

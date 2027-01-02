@@ -39,11 +39,13 @@ const markup = `
             <span slot="media" class="avatar">A</span>
             <span slot="label">Ada Lovelace</span>
             <span slot="description">ada@example.com</span>
+            <span slot="selected"><strong>AL</strong> · ada@example.com</span>
           </lm-option>
           <lm-option value="alan" label="Alan Turing">
             <span slot="media" class="avatar">B</span>
             <span slot="label">Alan Turing</span>
             <span slot="description">alan@example.com</span>
+            <span slot="selected"><strong>AT</strong> · alan@example.com</span>
           </lm-option>
         </lm-select>
       </div>
@@ -107,10 +109,12 @@ const markup = `
           <lm-option value="ada" label="Ada Lovelace">
             <span slot="label">Ada Lovelace</span>
             <span slot="description">ada@example.com</span>
+            <span slot="selected"><strong>AL</strong> · ada@example.com</span>
           </lm-option>
           <lm-option value="grace" label="Grace Hopper">
             <span slot="label">Grace Hopper</span>
             <span slot="description">grace@example.com</span>
+            <span slot="selected"><strong>GH</strong> · grace@example.com</span>
           </lm-option>
         </lm-select>
       </div>

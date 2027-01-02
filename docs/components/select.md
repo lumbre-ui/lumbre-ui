@@ -67,6 +67,24 @@ Rich options with media and two lines:
 </lm-select>
 ```
 
+By default the trigger renders the selected option's `label` text while the
+listbox renders the full option content. Use `slot="selected"` to render a
+different element in the trigger, such as a compact summary or key datum:
+
+```html
+<lm-select label="Contact" name="contact">
+  <lm-option value="ada" label="Ada Lovelace">
+    <img slot="media" src="/ada.jpg" alt="" />
+    <span slot="label">Ada Lovelace</span>
+    <span slot="description">ada@example.com</span>
+    <span slot="selected"><strong>AL</strong> · ada@example.com</span>
+  </lm-option>
+</lm-select>
+```
+
+Without `slot="selected"`, the trigger falls back to the option `label`. The
+selected content is not rendered in the listbox rows.
+
 See [Option](./option.md) for the rich option API.
 
 ## API
@@ -125,22 +143,22 @@ If no `value` is set and there is no placeholder, the first enabled option is se
 
 ### Parts
 
-| Part             | Description                     |
-| ---------------- | ------------------------------- |
-| `field`          | Label, trigger and help wrapper |
-| `label`          | Visible label                   |
-| `required`       | Required indicator              |
-| `trigger`        | Trigger button                  |
-| `value`          | Selected label or placeholder   |
-| `listbox`        | Option list                     |
-| `option`         | An option                       |
-| `option-content` | Cloned rich option content      |
-| `value-content`  | Cloned selected option content  |
-| `help-text`      | Help or error message           |
-| `surface`        | Floating surface                |
-| `popover`        | Anchored popover panel          |
-| `backdrop`       | Sheet backdrop                  |
-| `sheet`          | Sheet panel                     |
+| Part             | Description                                     |
+| ---------------- | ----------------------------------------------- |
+| `field`          | Label, trigger and help wrapper                 |
+| `label`          | Visible label                                   |
+| `required`       | Required indicator                              |
+| `trigger`        | Trigger button                                  |
+| `value`          | Selected label or placeholder                   |
+| `listbox`        | Option list                                     |
+| `option`         | An option                                       |
+| `option-content` | Cloned rich option content for the listbox row  |
+| `value-content`  | Cloned `slot="selected"` content in the trigger |
+| `help-text`      | Help or error message                           |
+| `surface`        | Floating surface                                |
+| `popover`        | Anchored popover panel                          |
+| `backdrop`       | Sheet backdrop                                  |
+| `sheet`          | Sheet panel                                     |
 
 ### CSS custom properties
 

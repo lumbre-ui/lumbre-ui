@@ -71,4 +71,35 @@ describe('lm-drawer', () => {
     expect(drawer.open).toBe(false);
     expect(onClose).toHaveBeenCalledWith(expect.objectContaining({ detail: { reason: 'escape' } }));
   });
+
+  it('defaults to an end-anchored medium drawer', async () => {
+    const { drawer } = createDrawer();
+    await drawer.updateComplete;
+
+    expect(drawer.placement).toBe('end');
+    expect(drawer.size).toBe('md');
+    expect(drawer.dataset.placement).toBe('end');
+    drawer.show();
+    await drawer.updateComplete;
+    expect(drawer.shadowRoot?.querySelector('[part~="dialog"]')).not.toBeNull();
+    expect(drawer.shadowRoot?.querySelector('[part~="close"]')?.getAttribute('aria-label')).toBe(
+      'Close',
+    );
+  });
+
+  it('lets the host cancel a close with lm-before-close', async () => {
+    const { drawer } = createDrawer();
+    await drawer.updateComplete;
+    drawer.show();
+    await drawer.updateComplete;
+
+    drawer.addEventListener('lm-before-close', (event) => event.preventDefault());
+    const onClose = vi.fn();
+    drawer.addEventListener('lm-close', onClose);
+
+    drawer.hide();
+    await drawer.updateComplete;
+    expect(drawer.open).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });

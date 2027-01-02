@@ -41,4 +41,35 @@ describe('lm-page-grid', () => {
     expect(grid.getAttribute('gap')).toBe('sm');
     expect(grid.getAttribute('container')).toBe('none');
   });
+
+  it('reflects the tablet viewport mode', async () => {
+    document.documentElement.dataset.viewport = 'tablet';
+    const grid = createGrid();
+    await grid.updateComplete;
+
+    expect(grid.dataset.viewport).toBe('tablet');
+  });
+
+  it('reflects the desktop viewport mode', async () => {
+    document.documentElement.dataset.viewport = 'desktop';
+    const grid = createGrid();
+    await grid.updateComplete;
+
+    expect(grid.dataset.viewport).toBe('desktop');
+    expect(grid.shadowRoot?.querySelector('slot')).not.toBeNull();
+  });
+
+  it('removes reflected gap and container attributes when cleared', async () => {
+    const grid = createGrid();
+    grid.gap = 'lg';
+    grid.container = 'none';
+    await grid.updateComplete;
+    expect(grid.getAttribute('gap')).toBe('lg');
+
+    grid.gap = undefined;
+    grid.container = 'inline-size';
+    await grid.updateComplete;
+    expect(grid.hasAttribute('gap')).toBe(false);
+    expect(grid.getAttribute('container')).toBe('inline-size');
+  });
 });

@@ -76,4 +76,45 @@ describe('lm-card', () => {
     expect(card.getAttribute('aria-current')).toBeNull();
     expect(card.hasAttribute('aria-label')).toBe(false);
   });
+
+  it('tracks slotted regions through slotchange', async () => {
+    const card = createCard();
+    card.innerHTML = `
+      <img slot="media" alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" />
+      <span slot="header">Header</span>
+      <button slot="actions" type="button">Edit</button>
+      <span slot="footer">Footer</span>
+      <p>Body</p>
+    `;
+    await card.updateComplete;
+    const root = card.shadowRoot;
+    const slots = [...(root?.querySelectorAll<HTMLSlotElement>('slot') ?? [])];
+    for (const slot of slots) slot.dispatchEvent(new Event('slotchange'));
+    await card.updateComplete;
+    const base = root?.querySelector('[part="base"]');
+    expect(base?.classList.contains('has-media')).toBe(true);
+    expect(base?.classList.contains('has-header')).toBe(true);
+    expect(base?.classList.contains('has-footer')).toBe(true);
+
+    card.replaceChildren();
+    for (const slot of slots) slot.dispatchEvent(new Event('slotchange'));
+    await card.updateComplete;
+    expect(base?.classList.contains('has-media')).toBe(false);
+    expect(base?.classList.contains('has-header')).toBe(false);
+    expect(base?.classList.contains('has-footer')).toBe(false);
+
+    (card as unknown as { handleSlotChange(event: Event): void }).handleSlotChange({
+      target: { name: 'other', assignedNodes: () => [] },
+    } as unknown as Event);
+  });
+
+  it('falls back from label to text content and value', async () => {
+    const card = createCard();
+    card.value = 'card-1';
+    card.textContent = '  Body  ';
+    expect(card.text).toBe('Body');
+
+    Object.defineProperty(card, 'textContent', { configurable: true, value: null });
+    expect(card.text).toBe('card-1');
+  });
 });

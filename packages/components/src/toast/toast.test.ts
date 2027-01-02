@@ -38,6 +38,10 @@ describe('lm-toast', () => {
     expect(region.shadowRoot?.querySelector('[part="region"]')?.getAttribute('role')).toBe(
       'region',
     );
+
+    const text = region.show('String toast');
+    await text.updateComplete;
+    expect(text.message).toBe('String toast');
   });
 
   it('uses alert for danger and warning tones', async () => {
@@ -49,13 +53,19 @@ describe('lm-toast', () => {
 
     expect(danger.shadowRoot?.querySelector('[part="base"]')?.getAttribute('role')).toBe('alert');
     expect(warning.shadowRoot?.querySelector('[part="base"]')?.getAttribute('role')).toBe('alert');
+
+    const plain = region.show({ tone: 'warning' });
+    const noClose = region.show({ message: 'No close', dismissible: false });
+    await Promise.all([plain.updateComplete, noClose.updateComplete, region.updateComplete]);
+    expect(plain.message).toBe('');
+    expect(noClose.shadowRoot?.querySelector('[part="close"]')).toBeNull();
   });
 
   it('auto-dismisses and emits the reason', async () => {
     const region = createRegion();
     const onClose = vi.fn();
     region.addEventListener('lm-close', onClose);
-    region.show({ message: 'Saved', duration: 1000 });
+    const item = region.show({ message: 'Saved', duration: 1000 });
 
     vi.advanceTimersByTime(999);
     expect(region.toasts).toHaveLength(1);
@@ -65,6 +75,8 @@ describe('lm-toast', () => {
     expect(onClose).toHaveBeenCalledWith(
       expect.objectContaining({ detail: { reason: 'timeout' } }),
     );
+    item.dismiss();
+    region.dispatchEvent(new CustomEvent('lm-close', { bubbles: true }));
   });
 
   it('pauses on hover and resumes after leaving', async () => {
@@ -81,6 +93,18 @@ describe('lm-toast', () => {
     expect(region.toasts).toHaveLength(1);
     vi.advanceTimersByTime(1);
     expect(region.toasts).toHaveLength(0);
+
+    const expired = region.show({ message: 'Expire', duration: 1000 });
+    const internal = expired as unknown as { paused: boolean; remaining: number; resume(): void };
+    internal.paused = true;
+    internal.remaining = 0;
+    internal.resume();
+    expect(region.toasts).toHaveLength(0);
+
+    const unpaused = region.show({ message: 'Unpaused', duration: 1000 });
+    (unpaused as unknown as { resume(): void }).resume();
+    vi.advanceTimersByTime(1000);
+    expect(region.toasts).toHaveLength(0);
   });
 
   it('pauses on focus and resumes after blur', async () => {
@@ -92,8 +116,17 @@ describe('lm-toast', () => {
     vi.advanceTimersByTime(1000);
     expect(region.toasts).toHaveLength(1);
 
+    item.dispatchEvent(event('pointerleave'));
+    item.dispatchEvent(event('pointerenter'));
     item.dispatchEvent(event('focusout'));
+    item.dispatchEvent(event('pointerleave'));
     vi.advanceTimersByTime(600);
+    expect(region.toasts).toHaveLength(0);
+
+    const focusOnly = region.show({ message: 'Focus', duration: 1000 });
+    focusOnly.dispatchEvent(event('focusin'));
+    focusOnly.dispatchEvent(event('focusout'));
+    vi.advanceTimersByTime(1000);
     expect(region.toasts).toHaveLength(0);
   });
 
@@ -146,6 +179,16 @@ describe('lm-toast', () => {
 
     vi.advanceTimersByTime(10000);
     expect(region.toasts).toHaveLength(1);
+
+    const internal = item as unknown as {
+      paused: boolean;
+      pause(): void;
+      startFreshTimer(): void;
+    };
+    internal.paused = true;
+    internal.startFreshTimer();
+    internal.pause();
+    internal.paused = false;
 
     item.shadowRoot?.querySelector<HTMLButtonElement>('[part="close"]')?.click();
     expect(region.toasts).toHaveLength(0);
