@@ -233,7 +233,8 @@ describe('lm-textarea', () => {
     element.select();
     element.blur();
 
-    const textarea = element.shadowRoot?.querySelector('textarea')!;
+    const textarea = element.shadowRoot?.querySelector('textarea');
+    if (!textarea) throw new Error('Missing native textarea');
     const onInput = vi.fn();
     const onChange = vi.fn();
     element.addEventListener('lm-input', onInput);
