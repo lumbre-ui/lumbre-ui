@@ -57,8 +57,8 @@ jobs:
       - name: Typecheck
         run: bun run typecheck
 
-      - name: Test (unit)
-        run: bun run test
+      - name: Test (unit + coverage)
+        run: bun run test:coverage
 
       - name: Test (browser)
         run: bun run test:browser

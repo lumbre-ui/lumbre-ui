@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import './date-range-picker.js';
 import type { LmCalendar } from '../calendar/calendar.js';
 import type { LmDateRangePicker } from './date-range-picker.js';
@@ -20,7 +20,13 @@ async function clickDay(picker: LmDateRangePicker, date: string): Promise<void> 
   await picker.updateComplete;
 }
 
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-01T12:00:00Z'));
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   document.body.replaceChildren();
 });
 

@@ -87,5 +87,26 @@ export default defineConfig({
     include: ['packages/**/*.test.ts', 'apps/**/*.test.ts', 'test-utils/**/*.test.ts'],
     exclude: ['**/*.browser.test.ts', '**/node_modules/**', '**/dist/**'],
     restoreMocks: true,
+    coverage: {
+      provider: 'v8',
+      include: ['packages/*/src/**/*.ts', 'apps/site/src/**/*.ts'],
+      exclude: [
+        '**/*.test.ts',
+        '**/*.browser.test.ts',
+        '**/*.generated.ts',
+        '**/generated/**',
+        '**/icon/icons.generated.ts',
+        '**/flag/flag-codes.generated.ts',
+        '**/flag/flags/**',
+      ],
+      reporter: ['text', 'text-summary', 'json-summary', 'lcov', 'html'],
+      reportsDirectory: './coverage/unit',
+      thresholds: {
+        statements: 67,
+        branches: 60,
+        functions: 67,
+        lines: 70,
+      },
+    },
   },
 });
