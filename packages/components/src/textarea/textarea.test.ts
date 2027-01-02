@@ -51,6 +51,66 @@ describe('lm-textarea', () => {
     expect(textarea?.maxLength).toBe(80);
     expect(textarea?.disabled).toBe(true);
     expect(textarea?.readOnly).toBe(true);
+
+    element.value = 'Updated';
+    element.required = true;
+    element.autocomplete = 'off';
+    element.minlength = undefined;
+    element.maxlength = undefined;
+    element.disabled = false;
+    element.readonly = false;
+    element.placeholder = '';
+    await element.updateComplete;
+    expect(textarea?.value).toBe('Updated');
+    expect(textarea?.required).toBe(true);
+    expect(textarea?.getAttribute('autocomplete')).toBe('off');
+    expect(textarea?.minLength).toBe(-1);
+    expect(textarea?.maxLength).toBe(-1);
+    expect(textarea?.disabled).toBe(false);
+    expect(textarea?.readOnly).toBe(false);
+
+    element.autocomplete = '';
+    await element.updateComplete;
+    expect(textarea?.hasAttribute('autocomplete')).toBe(false);
+
+    const native = textarea!;
+    const internal = element as unknown as { syncNativeTextarea(el: HTMLTextAreaElement): void };
+    Object.defineProperty(native, 'rows', { configurable: true, value: element.rows });
+    internal.syncNativeTextarea(native);
+    Object.defineProperty(native, 'rows', {
+      configurable: true,
+      writable: true,
+      value: 1,
+    });
+    element.autocomplete = 'on';
+    native.value = 'stale';
+    native.required = false;
+    native.readOnly = true;
+    native.disabled = true;
+    native.placeholder = 'stale';
+    native.rows = 6;
+    native.setAttribute('autocomplete', 'stale');
+    native.minLength = 3;
+    native.maxLength = 3;
+    internal.syncNativeTextarea(native);
+    expect(native.value).toBe('Updated');
+    expect(native.required).toBe(true);
+    expect(native.readOnly).toBe(false);
+    expect(native.disabled).toBe(false);
+    expect(native.placeholder).toBe('');
+    expect(Number(native.rows)).toBe(6);
+    expect(native.getAttribute('autocomplete')).toBe('on');
+    expect(native.minLength).toBe(-1);
+    expect(native.maxLength).toBe(-1);
+
+    element.autocomplete = '';
+    element.minlength = 4;
+    element.maxlength = 40;
+    native.setAttribute('autocomplete', 'stale');
+    internal.syncNativeTextarea(native);
+    expect(native.hasAttribute('autocomplete')).toBe(false);
+    expect(native.minLength).toBe(4);
+    expect(native.maxLength).toBe(40);
   });
 
   it('emits lm-input and lm-change with the current value', async () => {
@@ -151,5 +211,113 @@ describe('lm-textarea', () => {
     element.focus();
     expect(document.activeElement).toBe(element);
     expect(element.shadowRoot?.activeElement?.tagName).toBe('TEXTAREA');
+  });
+
+  it('delegates form accessors, selection, blur and custom validity', async () => {
+    const form = document.createElement('form');
+    const element = document.createElement('lm-textarea') as LmTextarea;
+    element.label = 'Notes';
+    form.append(element);
+    document.body.append(form);
+    await element.updateComplete;
+
+    expect(element.form).toBe(form);
+    element.setCustomValidity('Invalid note');
+    await element.updateComplete;
+    expect(element.invalid).toBe(true);
+    expect(element.errorMessage).toBe('Invalid note');
+    expect(element.validationMessage).toBeTypeOf('string');
+
+    element.focus();
+    expect(element.shadowRoot?.activeElement?.tagName).toBe('TEXTAREA');
+    element.select();
+    element.blur();
+
+    const textarea = element.shadowRoot?.querySelector('textarea')!;
+    const onInput = vi.fn();
+    const onChange = vi.fn();
+    element.addEventListener('lm-input', onInput);
+    element.addEventListener('lm-change', onChange);
+    textarea.value = 'Typed note';
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    textarea.dispatchEvent(new Event('change', { bubbles: true }));
+    textarea.dispatchEvent(new Event('blur'));
+    await element.updateComplete;
+    expect(onInput).toHaveBeenCalledOnce();
+    expect(onChange).toHaveBeenCalledOnce();
+    expect(element.value).toBe('Typed note');
+
+    element.setCustomValidity('');
+    await element.updateComplete;
+    expect(element.invalid).toBe(false);
+  });
+
+  it('handles declarative values, reconnection and native validity fallbacks', async () => {
+    const element = document.createElement('lm-textarea') as LmTextarea;
+    element.setAttribute('value', 'From attribute');
+    document.body.append(element);
+    await element.updateComplete;
+    expect(element.value).toBe('From attribute');
+    const textNode = document.createTextNode('ignored');
+    Object.defineProperty(textNode, 'textContent', { configurable: true, value: null });
+    element.append(textNode);
+    expect((element as unknown as { getInitialValue(): string }).getInitialValue()).toBe(
+      'From attribute',
+    );
+    textNode.remove();
+
+    const nullElement = document.createElement('lm-textarea') as LmTextarea;
+    const nullText = document.createTextNode('ignored');
+    Object.defineProperty(nullText, 'textContent', { configurable: true, value: null });
+    nullElement.append(nullText);
+    expect((nullElement as unknown as { getInitialValue(): string }).getInitialValue()).toBe('');
+
+    element.remove();
+    document.body.append(element);
+    await element.updateComplete;
+    expect(element.value).toBe('From attribute');
+
+    element.minlength = 10;
+    element.maxlength = 5;
+    await element.updateComplete;
+    element.requestUpdate();
+    await element.updateComplete;
+
+    const internal = element as unknown as {
+      field: { markTouched(): void; reset(): void };
+      validate(): void;
+    };
+    internal.field.markTouched();
+    element.setCustomValidity('Too long');
+    await element.updateComplete;
+    internal.field.reset();
+    element.setCustomValidity('');
+    await element.updateComplete;
+    element.requestUpdate();
+    await element.updateComplete;
+
+    internal.field.markTouched();
+    element.errorMessage = 'Changed';
+    await element.updateComplete;
+    expect(element.errorMessage).toBe('Changed');
+
+    const native = element.shadowRoot?.querySelector('textarea');
+    if (native) {
+      Object.defineProperty(native, 'validity', {
+        configurable: true,
+        value: { valueMissing: false, tooShort: true, tooLong: true },
+      });
+      Object.defineProperty(native, 'validationMessage', {
+        configurable: true,
+        value: 'Too short',
+      });
+      internal.validate();
+    }
+
+    element.shadowRoot?.querySelector('textarea')?.remove();
+    (element as unknown as { updated(changed: Map<string, unknown>): void }).updated(new Map());
+    internal.validate();
+    await element.updateComplete;
+    expect(element.invalid).toBe(false);
   });
 });
